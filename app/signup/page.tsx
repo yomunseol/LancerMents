@@ -14,11 +14,11 @@ import FeedbackBanner, {
 } from "@/app/components/FeedbackBanner";
 
 const fieldClass =
-  "w-full rounded-lg border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] px-4 py-3 text-sm text-[#1E131B] placeholder:text-[#1E131B]/70 focus:outline-none focus:ring-2 focus:ring-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:text-[#F6EFF4] dark:placeholder:text-[#DF9EC0]/70 dark:focus:ring-[#120D11]";
+  "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/70 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/70 dark:focus:ring-[#120D11]";
 const primaryButtonClass =
-  "w-full rounded-lg bg-[#DF9EC0] px-4 py-3 text-sm font-semibold text-[#120D11] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#DF9EC0] dark:text-[#120D11]";
+  "w-full rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-[#120D11] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11]";
 const otpInputClass =
-  "w-full max-w-[280px] mx-auto rounded-xl border border-[rgba(138,67,104,0.28)] bg-[#F3E7EE] px-4 py-4 text-center font-mono text-2xl tracking-[0.5em] text-[#1E131B] outline-none focus:ring-2 focus:ring-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:text-[#F6EFF4] dark:focus:ring-[#120D11]";
+  "w-full max-w-[280px] mx-auto rounded-xl border border-[#E2D8E0] bg-[#F8F4F7] px-4 py-4 text-center font-mono text-2xl tracking-[0.5em] text-[#151115] outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:ring-[#120D11]";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -120,18 +120,18 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="mx-auto mt-20 max-w-md rounded-2xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-8 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]">
+    <div className="mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
       {step === "credentials" ? (
         <>
-          <h1 className="text-2xl font-bold text-[#1E131B] dark:text-[#F6EFF4]">
+          <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
             {t("signup_title")}
           </h1>
-          <p className="mt-2 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+          <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
             {t("signup_sub")}
           </p>
 
           <form onSubmit={handleSignup} className="mt-6 flex flex-col gap-4">
-            <label className="flex flex-col gap-1 text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]">
+            <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
               {t("email")}
               <input
                 type="email"
@@ -143,7 +143,7 @@ export default function SignupPage() {
                 className={fieldClass}
               />
             </label>
-            <label className="flex flex-col gap-1 text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]">
+            <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
               {t("password")}
               <input
                 type="password"
@@ -157,7 +157,7 @@ export default function SignupPage() {
               />
             </label>
             <PasswordStrengthBar password={password} />
-            <label className="flex flex-col gap-1 text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]">
+            <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
               {t("confirm_password")}
               <input
                 type="password"
@@ -189,11 +189,11 @@ export default function SignupPage() {
             )}
           </form>
 
-          <p className="mt-6 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+          <p className="mt-6 text-sm text-[#151115]/70 dark:text-white/75">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-medium text-[#1E131B] hover:underline dark:text-[#F6EFF4]"
+              className="font-medium text-[#151115] hover:underline dark:text-[#F8F4F7]"
             >
               {t("login")}
             </Link>
@@ -202,12 +202,12 @@ export default function SignupPage() {
       ) : (
         <>
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-[#1E131B] dark:text-[#F6EFF4]">
+            <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
               {t("verify_title")}
             </h1>
-            <p className="mt-2 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+            <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
               We sent a 6-digit code to{" "}
-              <span className="font-medium text-[#1E131B] dark:text-[#F6EFF4]">
+              <span className="font-medium text-[#151115] dark:text-[#F8F4F7]">
                 {email}
               </span>
               . Enter it below to verify.
@@ -231,7 +231,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full max-w-[280px] rounded-lg bg-[#DF9EC0] px-4 py-3 text-sm font-semibold text-[#120D11] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#DF9EC0] dark:text-[#120D11]"
+              className="w-full max-w-[280px] rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-[#120D11] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11]"
             >
               {loading ? "Verifying…" : "Verify"}
             </button>
@@ -251,7 +251,7 @@ export default function SignupPage() {
               type="button"
               onClick={handleResend}
               disabled={resendIn > 0}
-              className="text-sm font-medium text-[#1E131B] transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#F6EFF4]"
+              className="text-sm font-medium text-[#151115] transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#F8F4F7]"
             >
               {resendIn > 0 ? `Resend in ${resendIn}s...` : "Didn't get the code? Resend"}
             </button>

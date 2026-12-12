@@ -108,17 +108,17 @@ function Sidebar() {
     <div
       role="group"
       aria-label={dark ? t("daylight") : t("late_night")}
-      className="flex h-9 items-center gap-0.5 rounded-md border border-[#1E131B]/50 p-0.5 dark:border-[#DF9EC0]/50"
+      className="flex h-9 items-center gap-0.5 rounded-full border border-[#151115]/50 p-0.5 dark:border-[#D8A8D3]/50"
     >
       <button
         type="button"
         onClick={() => chooseTheme("light")}
         aria-pressed={!dark}
         aria-label={t("daylight")}
-        className={`flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E131B] dark:focus-visible:ring-[#120D11] ${
+        className={`flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#151115] dark:focus-visible:ring-[#120D11] ${
           dark
-            ? "text-[#1E131B]/80 hover:text-[#1E131B] dark:text-[#DF9EC0]/80 dark:hover:text-[#F6EFF4]"
-            : "bg-[#1E131B]/15 text-[#1E131B] dark:bg-[#DF9EC0]/20 dark:text-[#F6EFF4]"
+            ? "text-[#151115]/80 hover:text-[#151115] dark:text-white/75 dark:hover:text-[#F8F4F7]"
+            : "bg-[#151115]/15 text-[#151115] dark:bg-[#D8A8D3]/20 dark:text-[#F8F4F7]"
         }`}
       >
         <SunIcon />
@@ -128,10 +128,10 @@ function Sidebar() {
         onClick={() => chooseTheme("dark")}
         aria-pressed={dark}
         aria-label={t("late_night")}
-        className={`flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E131B] dark:focus-visible:ring-[#120D11] ${
+        className={`flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#151115] dark:focus-visible:ring-[#120D11] ${
           dark
-            ? "bg-[#1E131B]/15 text-[#1E131B] dark:bg-[#DF9EC0]/20 dark:text-[#F6EFF4]"
-            : "text-[#1E131B]/80 hover:text-[#1E131B] dark:text-[#DF9EC0]/80 dark:hover:text-[#F6EFF4]"
+            ? "bg-[#151115]/15 text-[#151115] dark:bg-[#D8A8D3]/20 dark:text-[#F8F4F7]"
+            : "text-[#151115]/80 hover:text-[#151115] dark:text-white/75 dark:hover:text-[#F8F4F7]"
         }`}
       >
         <MoonIcon />
@@ -140,7 +140,7 @@ function Sidebar() {
   );
 
   return (
-    <aside className="sticky top-0 flex h-screen w-full shrink-0 flex-col overflow-y-auto border-b border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-6 md:w-64 md:border-b-0 md:border-e dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]">
+    <aside className="sticky top-0 flex h-screen w-full shrink-0 flex-col overflow-y-auto border-b border-[#E2D8E0] bg-[#FFFFFF] p-6 md:w-64 md:border-b-0 md:border-e dark:border-[#4A2E46] dark:bg-[#221C21]">
       <Link href="/" className="flex items-center gap-2.5 pt-5 pb-3">
         <Image
           src="/icon.png"
@@ -150,7 +150,7 @@ function Sidebar() {
           height={24}
           className="h-6 w-6 shrink-0 object-contain"
         />
-        <span className="text-xl font-extrabold tracking-tight text-[#1E131B] dark:text-[#F6EFF4]">
+        <span className="text-xl font-extrabold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
           LancerMents
         </span>
       </Link>
@@ -163,7 +163,7 @@ function Sidebar() {
         {NAV_GROUPS.map((group, index) => (
           <div key={group.labelKey} className="flex flex-col gap-1">
             <p
-              className={`px-3 pb-1 text-[11px] tracking-normal text-[#1E131B]/80 dark:text-[#DF9EC0]/80 ${
+              className={`px-3 pb-1 text-[11px] tracking-normal text-[#151115]/80 dark:text-white/75 ${
                 index === NAV_GROUPS.length - 1 ? "pt-3" : ""
               }`}
             >
@@ -182,8 +182,8 @@ function Sidebar() {
                   href={item.href}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ${
                     active
-                      ? "bg-[#1E131B]/10 font-semibold text-[#1E131B] dark:bg-[#DF9EC0]/10 dark:text-[#F6EFF4]"
-                      : "font-medium text-[#1E131B]/80 hover:bg-[#1E131B]/10 dark:text-[#DF9EC0]/80 dark:hover:bg-[#171016]/10"
+                      ? "bg-[#151115]/10 font-semibold text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]"
+                      : "font-medium text-[#151115]/80 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
                   }`}
                 >
                   <NavIconSvg icon={item.icon} />
@@ -196,7 +196,7 @@ function Sidebar() {
         ))}
       </nav>
 
-      <p className="mt-4 px-1 text-xs text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
+      <p className="mt-4 px-1 text-xs text-[#151115]/80 dark:text-white/75">
         Public beta · Free
       </p>
 
@@ -205,7 +205,7 @@ function Sidebar() {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex-1 rounded-lg border border-[rgba(138,67,104,0.28)] px-3 py-2 text-sm font-semibold text-[#1E131B] transition-all duration-200 hover:shadow-lg dark:border-[rgba(223,158,192,0.24)] dark:text-[#F6EFF4]"
+          className="flex-1 rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
         >
           {t("logout")}
         </button>
@@ -221,7 +221,7 @@ export default function DashboardLayout({
 }) {
   return (
     <WorkspaceProvider>
-      <div className="flex min-h-screen flex-col bg-[#F3E7EE] text-[#1E131B] transition-colors duration-300 md:flex-row dark:bg-[#171016] dark:text-[#F6EFF4]">
+      <div className="flex min-h-screen flex-col bg-[#F8F4F7] text-[#151115] transition-colors duration-300 md:flex-row dark:bg-[#151115] dark:text-[#F8F4F7]">
         <Sidebar />
         <main className="min-w-0 flex-1 px-4 pt-8 pb-12 md:px-10">{children}</main>
       </div>

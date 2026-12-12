@@ -11,10 +11,10 @@ export default function DashboardPage() {
 
   return (
     <>
-      <h1 className="font-sans text-2xl font-light tracking-[-0.025em] text-[#1E131B] sm:text-3xl dark:text-[#F6EFF4]">
+      <h1 className="font-sans text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
         {t("welcome")}
       </h1>
-      <p className="mt-1 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+      <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">
         {activeWorkspace?.name ?? t("no_workspaces")}
       </p>
 

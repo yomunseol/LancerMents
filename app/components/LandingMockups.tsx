@@ -139,11 +139,11 @@ function WindowTitle({ title }: { title: string }) {
           {[0, 1, 2].map((dot) => (
             <span
               key={dot}
-              className="h-2.5 w-2.5 rounded-md bg-[#1E131B]/10 dark:bg-[#DF9EC0]/15"
+              className="h-2.5 w-2.5 rounded-md bg-[#151115]/10 dark:bg-[#D8A8D3]/15"
             />
           ))}
         </span>
-        <p className="min-w-0 flex-1 truncate text-center text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+        <p className="min-w-0 flex-1 truncate text-center text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
           {title}
         </p>
         <span className="w-[42px]" aria-hidden="true" />
@@ -175,14 +175,14 @@ export function DemoVideoWindow({
           playsInline
           preload="metadata"
           poster={poster}
-          className="block aspect-video w-full bg-[#1E131B] object-cover dark:bg-black"
+          className="block aspect-video w-full bg-[#151115] object-cover dark:bg-black"
         >
           {webm && <source src={webm} type="video/webm" />}
           {src && <source src={src} type="video/mp4" />}
         </video>
       ) : (
-        <div className="flex aspect-video w-full items-center justify-center bg-[#F3E7EE] dark:bg-[#2B1E29] dark:text-[#F6EFF4]">
-          <p className={`text-xs tracking-normal ${MUTED} opacity-65`}>
+        <div className="flex aspect-video w-full items-center justify-center bg-[#F8F4F7] dark:bg-[#221C21] dark:text-[#F8F4F7]">
+          <p className={`text-xs tracking-normal ${MUTED} dark:opacity-100`}>
             Screen recording coming soon
           </p>
         </div>
@@ -220,7 +220,7 @@ export function DailyGridMockup() {
             <p className={MONO_LABEL}>{TEXT.today}</p>
             <p
               aria-live="polite"
-              className={`text-xs tracking-normal ${MUTED} opacity-65`}
+              className={`text-xs tracking-normal ${MUTED} dark:opacity-100`}
             >
               {done}/{tasks.length} {TEXT.done}
             </p>
@@ -239,13 +239,13 @@ export function DailyGridMockup() {
                       ),
                     )
                   }
-                  className={`flex w-full min-w-0 items-center gap-3 rounded-lg py-2.5 ps-2.5 pe-3 text-left transition-colors duration-200 hover:bg-[#1E131B]/5 dark:hover:bg-[#171016]/10 ${FOCUS_ROW}`}
+                  className={`flex w-full min-w-0 items-center gap-3 rounded-lg py-2.5 ps-2.5 pe-3 text-left transition-colors duration-200 hover:bg-[#151115]/5 dark:hover:bg-[#151115]/10 ${FOCUS_ROW}`}
                 >
                   <span
                     aria-hidden="true"
                     className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-200 ${
                       task.done
-                        ? "border-2 border-[#1E131B] bg-[#1E131B] dark:border-[#DF9EC0] dark:bg-[#DF9EC0] dark:text-[#120D11]"
+                        ? "border-2 border-[#151115] bg-[#151115] dark:border-[#D8A8D3] dark:bg-[#D8A8D3] dark:text-[#120D11]"
                         : "border-2 border-black/35 dark:border-white/35"
                     }`}
                   >
@@ -259,7 +259,7 @@ export function DailyGridMockup() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
-                      className={`transition-transform duration-300 ease-spring text-[#FCF7FA] dark:text-[#120D11] ${
+                      className={`transition-transform duration-300 ease-spring text-[#FFFFFF] dark:text-[#120D11] ${
                         task.done ? "scale-100" : "scale-0"
                       }`}
                     >
@@ -271,13 +271,13 @@ export function DailyGridMockup() {
                       className={`block truncate text-sm ${
                         task.done
                           ? `line-through ${MUTED}`
-                          : "text-[#1E131B] dark:text-[#F6EFF4]"
+                          : "text-[#151115] dark:text-[#F8F4F7]"
                       }`}
                     >
                       {task.title}
                     </span>
                     <span
-                      className={`block truncate text-xs tracking-normal ${MUTED} opacity-65`}
+                      className={`block truncate text-xs tracking-normal ${MUTED} dark:opacity-100`}
                     >
                       {task.client}
                     </span>
@@ -287,16 +287,16 @@ export function DailyGridMockup() {
             ))}
           </ul>
 
-          <div className="rounded-xl border border-[#8A4368]/30 p-4 dark:border-[#DF9EC0]/30">
+          <div className="rounded-xl border border-[#85587D]/30 p-4 dark:border-[#D8A8D3]/30">
             <p className={MONO_LABEL}>{TEXT.notes}</p>
-            <p className="mt-2 text-sm leading-[1.6] text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
+            <p className="mt-2 text-sm leading-[1.6] text-[#151115]/80 dark:text-white/75">
               {TEXT.notesBody}
             </p>
           </div>
         </div>
 
         <div
-          className={`flex min-w-0 flex-col gap-4 border-t bg-[#FCF7FA] p-6 dark:bg-[#211720] md:border-t-0 ${BORDER}`}
+          className={`flex min-w-0 flex-col gap-4 border-t bg-[#FFFFFF] p-6 dark:bg-[#221C21] md:border-t-0 ${BORDER}`}
         >
           <p className={MONO_LABEL}>{TEXT.clientTitle}</p>
 
@@ -311,18 +311,18 @@ export function DailyGridMockup() {
                     onClick={() => setSelected(item.name)}
                     className={`flex w-full min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors duration-200 ${FOCUS_ROW} ${
                       active
-                        ? "border-[#DF9EC0]/60 bg-[#DF9EC0]/[0.16] dark:border-[#DF9EC0]/60 dark:bg-[#DF9EC0]/[0.16]"
-                        : "border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] hover:border-[#8A4368]/40 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#2B1E29] dark:hover:border-[#DF9EC0]/40"
+                        ? "border-[#85587D]/60 bg-[#85587D]/[0.16] dark:border-[#D8A8D3]/60 dark:bg-[#D8A8D3]/[0.16]"
+                        : "border-[#E2D8E0] bg-[#FFFFFF] hover:border-[#85587D]/40 dark:border-[#4A2E46] dark:bg-[#221C21] dark:hover:border-[#D8A8D3]/40"
                     }`}
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#1E131B]/15 text-xs font-bold text-[#1E131B] dark:bg-[#DF9EC0]/10 dark:text-[#F6EFF4]"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#151115]/15 text-xs font-bold text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]"
                     >
                       {item.initials}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+                      <span className="block text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
                         {item.name}
                       </span>
                       <span className={`block text-xs ${MUTED}`}>{item.email}</span>
@@ -337,19 +337,19 @@ export function DailyGridMockup() {
           <dl key={client.name} className="flex animate-fade-up flex-col gap-3">
             <div className="flex items-baseline justify-between gap-4">
               <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientEmailLabel}</dt>
-              <dd className="min-w-0 break-all text-right text-sm text-[#1E131B] dark:text-[#F6EFF4]">
+              <dd className="min-w-0 break-all text-right text-sm text-[#151115] dark:text-[#F8F4F7]">
                 {client.email}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-4">
               <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientAddressLabel}</dt>
-              <dd className="min-w-0 text-right text-sm text-[#1E131B] dark:text-[#F6EFF4]">
+              <dd className="min-w-0 text-right text-sm text-[#151115] dark:text-[#F8F4F7]">
                 {client.address}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-4">
               <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientSinceLabel}</dt>
-              <dd className="min-w-0 text-right text-sm text-[#1E131B] dark:text-[#F6EFF4]">
+              <dd className="min-w-0 text-right text-sm text-[#151115] dark:text-[#F8F4F7]">
                 {client.since}
               </dd>
             </div>
@@ -357,7 +357,7 @@ export function DailyGridMockup() {
 
           <button
             type="button"
-            className={`flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold text-[#8A4368] transition-colors duration-200 hover:bg-[#8A4368]/5 dark:text-[#DF9EC0] dark:hover:bg-[#DF9EC0]/10 ${BORDER} ${FOCUS_ROW}`}
+            className={`mb-2 flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold text-[#85587D] transition-colors duration-200 hover:bg-[#85587D]/5 dark:text-[#D8A8D3] dark:hover:bg-[#D8A8D3]/10 ${BORDER} ${FOCUS_ROW}`}
           >
             {TEXT.newInvoiceFor(client.name)}
           </button>
@@ -365,7 +365,7 @@ export function DailyGridMockup() {
           <div className={`mt-auto flex items-center justify-between gap-3 border-t pt-4 ${BORDER}`}>
             <div className="min-w-0">
               <p className={MONO_LABEL}>{TEXT.timer}</p>
-              <p className="truncate text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+              <p className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
                 {client.name}
               </p>
             </div>
@@ -373,7 +373,7 @@ export function DailyGridMockup() {
               <span
                 role="timer"
                 aria-label={TEXT.timerAriaFor(client.name)}
-                className="whitespace-nowrap font-mono text-lg font-semibold tabular-nums text-[#1E131B] dark:text-[#F6EFF4]"
+                className="whitespace-nowrap font-mono text-lg font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]"
               >
                 {formatClock(seconds)}
               </span>
@@ -381,7 +381,7 @@ export function DailyGridMockup() {
                 type="button"
                 onClick={() => setRunning((value) => !value)}
                 aria-label={running ? TEXT.pause : TEXT.start}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#8A4368] text-[#FCF7FA] transition-all duration-200 hover:brightness-110 active:translate-y-px dark:bg-[#DF9EC0] dark:text-[#120D11] ${FOCUS_ROW}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#85587D] text-[#FFFFFF] transition-all duration-200 hover:brightness-110 active:translate-y-px dark:bg-[#D8A8D3] dark:text-[#120D11] ${FOCUS_ROW}`}
               >
                 {running ? <PauseIcon /> : <PlayIcon />}
               </button>
@@ -400,7 +400,7 @@ export function InvoiceMockup() {
 
       <div className={`flex flex-wrap items-start justify-between gap-4 border-b px-6 py-5 ${BORDER}`}>
         <div className="min-w-0">
-          <p className="text-lg font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+          <p className="text-lg font-semibold text-[#151115] dark:text-[#F8F4F7]">
             {TEXT.invoiceClient}
           </p>
           <p className={`mt-1 font-mono text-xs ${MUTED}`}>{TEXT.invoiceNumber}</p>
@@ -411,16 +411,16 @@ export function InvoiceMockup() {
         </div>
       </div>
 
-      <ul className="divide-y divide-[rgba(138,67,104,0.28)] px-6 dark:divide-[rgba(223,158,192,0.24)]">
+      <ul className="divide-y divide-[#E2D8E0] px-6 dark:divide-[#4A2E46]">
         {TEXT.invoiceItems.map((item) => (
           <li
             key={item.label}
             className="flex items-center justify-between gap-4 py-3 text-sm"
           >
-            <span className="min-w-0 text-[#1E131B] dark:text-[#F6EFF4]">
+            <span className="min-w-0 text-[#151115] dark:text-[#F8F4F7]">
               {item.label}
             </span>
-            <span className="shrink-0 tabular-nums text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
+            <span className="shrink-0 tabular-nums text-[#151115]/80 dark:text-white/75">
               {item.amount}
             </span>
           </li>
@@ -429,7 +429,7 @@ export function InvoiceMockup() {
 
       <div className={`flex items-center justify-between border-t px-6 py-4 ${BORDER}`}>
         <span className={MONO_LABEL}>{TEXT.invoiceTotal}</span>
-        <span className="text-2xl font-semibold tabular-nums text-[#1E131B] dark:text-[#F6EFF4]">
+        <span className="text-2xl font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
           {TEXT.invoiceTotalValue}
         </span>
       </div>
@@ -449,11 +449,11 @@ export function ClientCardMockup() {
       <div className="flex items-center gap-3 px-5 py-5">
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#1E131B]/15 text-sm font-bold text-[#1E131B] dark:bg-[#DF9EC0]/10 dark:text-[#F6EFF4]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#151115]/15 text-sm font-bold text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]"
         >
           {CLIENTS[0].initials}
         </span>
-        <p className="min-w-0 flex-1 truncate text-lg font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+        <p className="min-w-0 flex-1 truncate text-lg font-semibold text-[#151115] dark:text-[#F8F4F7]">
           {TEXT.clientName}
         </p>
         <span className={BADGE}>{TEXT.clientStatus}</span>
@@ -462,19 +462,19 @@ export function ClientCardMockup() {
       <dl className={`flex flex-col gap-3 border-t px-5 py-4 text-sm ${BORDER}`}>
         <div className="flex items-baseline justify-between gap-4">
           <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientEmailLabel}</dt>
-          <dd className="min-w-0 break-all text-right text-[#1E131B] dark:text-[#F6EFF4]">
+          <dd className="min-w-0 break-all text-right text-[#151115] dark:text-[#F8F4F7]">
             {TEXT.clientEmail}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4">
           <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientAddressLabel}</dt>
-          <dd className="min-w-0 truncate text-right text-[#1E131B] dark:text-[#F6EFF4]">
+          <dd className="min-w-0 truncate text-right text-[#151115] dark:text-[#F8F4F7]">
             {TEXT.clientAddress}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4">
           <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientSinceLabel}</dt>
-          <dd className="min-w-0 truncate text-right text-[#1E131B] dark:text-[#F6EFF4]">
+          <dd className="min-w-0 truncate text-right text-[#151115] dark:text-[#F8F4F7]">
             {TEXT.clientSince}
           </dd>
         </div>
@@ -492,15 +492,15 @@ export function ClientCardMockup() {
                 aria-hidden="true"
                 className={`h-2 w-2 shrink-0 rounded-md ${
                   step.state === "Now"
-                    ? "bg-[#1E131B] dark:bg-[#DF9EC0] dark:text-[#120D11]"
-                    : "bg-[rgba(138,67,104,0.28)] dark:bg-[rgba(223,158,192,0.24)]"
+                    ? "bg-[#151115] dark:bg-[#D8A8D3] dark:text-[#120D11]"
+                    : "bg-[#E2D8E0] dark:bg-[#4A2E46]"
                 }`}
               />
-              <span className="min-w-0 flex-1 truncate text-sm text-[#1E131B] dark:text-[#F6EFF4]">
+              <span className="min-w-0 flex-1 truncate text-sm text-[#151115] dark:text-[#F8F4F7]">
                 {step.label}
               </span>
               <span
-                className={`text-xs tracking-normal ${MUTED} opacity-65`}
+                className={`text-xs tracking-normal ${MUTED} dark:opacity-100`}
               >
                 {step.state}
               </span>

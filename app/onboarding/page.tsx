@@ -47,8 +47,8 @@ const CARD_BASE =
 
 function businessCardClass(selected: boolean): string {
   return selected
-    ? "border-2 border-[#1E131B] bg-[#1E131B]/5 dark:border-[#DF9EC0] dark:bg-[#DF9EC0] dark:text-[#120D11]"
-    : "border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]";
+    ? "border-2 border-[#151115] bg-[#151115]/5 dark:border-[#D8A8D3] dark:bg-[#D8A8D3] dark:text-[#120D11]"
+    : "border border-[#E2D8E0] bg-[#FFFFFF] dark:border-[#4A2E46] dark:bg-[#221C21]";
 }
 
 function Spinner() {
@@ -180,12 +180,12 @@ export default function OnboardingPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-20">
-      <p className="mb-2 text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+      <p className="mb-2 text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
         Step {step} of 2
       </p>
-      <div className="h-1 w-full rounded-md bg-[rgba(138,67,104,0.28)] dark:bg-[rgba(223,158,192,0.24)]">
+      <div className="h-1 w-full rounded-md bg-[#E2D8E0] dark:bg-[#4A2E46]">
         <div
-          className={`h-1 rounded-md bg-[#1E131B] transition-all duration-500 dark:bg-[#DF9EC0] dark:text-[#120D11] ${
+          className={`h-1 rounded-md bg-[#151115] transition-all duration-500 dark:bg-[#D8A8D3] dark:text-[#120D11] ${
             editMode || step === 2 ? "w-full" : "w-1/2"
           }`}
         />
@@ -193,7 +193,7 @@ export default function OnboardingPage() {
 
       {step === 1 ? (
         <section className="mt-12">
-          <h1 className="text-3xl font-bold text-[#1E131B] dark:text-[#F6EFF4]">
+          <h1 className="text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">
             {t("work_title")}
           </h1>
           <p className="mt-2 opacity-70">
@@ -211,7 +211,7 @@ export default function OnboardingPage() {
                   onClick={() => setBusinessType(type.id)}
                   className={`${CARD_BASE} ${businessCardClass(selected)}`}
                 >
-                  <span className="block text-lg font-bold text-[#1E131B] dark:text-[#F6EFF4]">
+                  <span className="block text-lg font-bold text-[#151115] dark:text-[#F8F4F7]">
                     {type.title}
                   </span>
                   <span className="mt-1 block text-sm opacity-70">
@@ -227,7 +227,7 @@ export default function OnboardingPage() {
               type="button"
               disabled={!businessType}
               onClick={() => setStep(2)}
-              className="w-full rounded-lg bg-[#DF9EC0] px-6 py-2.5 text-base font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto dark:bg-[#DF9EC0] dark:text-[#120D11]"
+              className="w-full rounded-lg bg-[#85587D] px-6 py-2.5 text-base font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto dark:bg-[#D8A8D3] dark:text-[#120D11]"
             >
               {t("continue")}
             </button>
@@ -235,10 +235,10 @@ export default function OnboardingPage() {
         </section>
       ) : (
         <section className="mt-12">
-          <h1 className="text-2xl font-light tracking-[-0.025em] text-[#1E131B] sm:text-3xl dark:text-[#F6EFF4]">
+          <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
             {t("plan_title")}
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-[1.6] text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
+          <p className="mt-3 max-w-2xl text-sm leading-[1.6] text-[#151115]/80 dark:text-white/75">
             {t("pricing_beta_note")}
           </p>
 
@@ -260,7 +260,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="w-full rounded-lg border border-[rgba(138,67,104,0.28)] px-6 py-2.5 text-base font-semibold text-[#1E131B] transition-all duration-200 hover:shadow-lg md:w-auto dark:border-[rgba(223,158,192,0.24)] dark:text-[#F6EFF4]"
+                className="w-full rounded-lg border border-[#E2D8E0] px-6 py-2.5 text-base font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg md:w-auto dark:border-[#4A2E46] dark:text-[#F8F4F7]"
               >
                 {t("back")}
               </button>
@@ -269,7 +269,7 @@ export default function OnboardingPage() {
               type="button"
               onClick={finishOnboarding}
               disabled={loading || !planType}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#DF9EC0] px-6 py-2.5 text-base font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto dark:bg-[#DF9EC0] dark:text-[#120D11]"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#85587D] px-6 py-2.5 text-base font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto dark:bg-[#D8A8D3] dark:text-[#120D11]"
             >
               {loading ? (
                 <>

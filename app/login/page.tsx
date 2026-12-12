@@ -11,9 +11,9 @@ import FeedbackBanner, {
 } from "@/app/components/FeedbackBanner";
 
 const fieldClass =
-  "w-full rounded-lg border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] px-4 py-3 text-sm text-[#1E131B] placeholder:text-[#1E131B]/70 focus:outline-none focus:ring-2 focus:ring-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#DF9EC0] dark:text-[#120D11] dark:placeholder:text-[#DF9EC0]/70 dark:focus:ring-[#120D11]";
+  "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/70 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#D8A8D3] dark:text-[#120D11] dark:placeholder:text-[#D8A8D3]/70 dark:focus:ring-[#120D11]";
 const primaryButtonClass =
-  "w-full rounded-lg bg-[#DF9EC0] px-4 py-3 text-sm font-semibold text-[#120D11] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#DF9EC0] dark:text-[#120D11]";
+  "w-full rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-[#120D11] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11]";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -141,18 +141,18 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto mt-20 max-w-md rounded-2xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-8 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]">
+    <div className="mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
       {step === "credentials" ? (
         <>
-          <h1 className="text-2xl font-bold text-[#1E131B] dark:text-[#F6EFF4]">
+          <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
             {t("welcome")}
           </h1>
-          <p className="mt-2 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+          <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
             {t("login_sub")}
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 flex flex-col gap-4">
-            <label className="flex flex-col gap-1 text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]">
+            <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
               {t("email")}
               <input
                 type="email"
@@ -164,7 +164,7 @@ export default function LoginPage() {
                 className={fieldClass}
               />
             </label>
-            <label className="flex flex-col gap-1 text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]">
+            <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
               {t("password")}
               <input
                 type="password"
@@ -193,11 +193,11 @@ export default function LoginPage() {
             </div>
           )}
 
-          <p className="mt-6 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+          <p className="mt-6 text-sm text-[#151115]/70 dark:text-white/75">
             Need an account?{" "}
             <Link
               href="/signup"
-              className="font-medium text-[#1E131B] hover:underline dark:text-[#F6EFF4]"
+              className="font-medium text-[#151115] hover:underline dark:text-[#F8F4F7]"
             >
               {t("signup")}
             </Link>
@@ -205,15 +205,15 @@ export default function LoginPage() {
         </>
       ) : (
         <>
-          <h1 className="text-2xl font-bold text-[#1E131B] dark:text-[#F6EFF4]">
+          <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
             {t("two_factor")}
           </h1>
-          <p className="mt-2 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+          <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
             {t("verify_sub")}
           </p>
 
           <form onSubmit={handleVerify} className="mt-6 flex flex-col gap-4">
-            <label className="flex flex-col gap-1 text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]">
+            <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
               6-digit code
               <input
                 inputMode="numeric"
@@ -244,7 +244,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => setStep("credentials")}
-            className="mt-6 text-sm font-medium text-[#1E131B]/70 hover:opacity-70 dark:text-[#DF9EC0]/70"
+            className="mt-6 text-sm font-medium text-[#151115]/70 hover:opacity-70 dark:text-white/75"
           >
             {t("back_to_login")}
           </button>

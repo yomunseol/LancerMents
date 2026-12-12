@@ -53,17 +53,17 @@ function GateCard({
   return (
     <div className="py-16">
       <div
-        className={`mx-auto max-w-2xl rounded-2xl border border-[#1E131B]/40 bg-gradient-to-br from-[#1E131B]/10 via-transparent to-transparent p-10 transition-all duration-200 dark:border-[#DF9EC0]/40 dark:from-[#120D11]/10 ${
+        className={`mx-auto max-w-2xl rounded-2xl border border-[#151115]/40 bg-gradient-to-br from-[#151115]/10 via-transparent to-transparent p-10 transition-all duration-200 dark:border-[#D8A8D3]/40 dark:from-[#120D11]/10 ${
           shown ? "scale-100 opacity-100" : "scale-[0.98] opacity-0"
         }`}
       >
-        <h2 className="text-3xl font-bold text-[#1E131B] dark:text-[#F6EFF4]">
+        <h2 className="text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">
           {heading}
         </h2>
         <p className="mt-3 max-w-xl text-sm leading-6 opacity-70">{body}</p>
         <Link
           href={href}
-          className="mt-8 inline-block rounded-lg bg-[#DF9EC0] px-5 py-2.5 font-semibold text-[#120D11] transition hover:brightness-110 dark:bg-[#DF9EC0] dark:text-[#120D11]"
+          className="mt-8 inline-block rounded-lg bg-[#85587D] px-5 py-2.5 font-semibold text-[#120D11] transition hover:brightness-110 dark:bg-[#D8A8D3] dark:text-[#120D11]"
         >
           {cta}
         </Link>
@@ -82,12 +82,12 @@ function CompactGate({
   href: string;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-[rgba(138,67,104,0.28)] p-3 dark:border-[rgba(223,158,192,0.24)]">
+    <div className="flex items-center gap-3 rounded-lg border border-[#E2D8E0] p-3 dark:border-[#4A2E46]">
       <LockIcon />
       <span className="min-w-0 flex-1 truncate text-xs opacity-60">{body}</span>
       <Link
         href={href}
-        className="shrink-0 text-xs font-semibold text-[#1E131B] underline transition-colors duration-200 dark:text-[#F6EFF4]"
+        className="shrink-0 text-xs font-semibold text-[#151115] underline transition-colors duration-200 dark:text-[#F8F4F7]"
       >
         {cta}
       </Link>
@@ -132,7 +132,7 @@ export default function TierGate({
 
   if (loading) {
     return (
-      <div className="h-64 animate-pulse rounded-2xl border border-[rgba(138,67,104,0.28)] bg-[rgba(138,67,104,0.28)]/40 dark:border-[rgba(223,158,192,0.24)] dark:bg-[rgba(223,158,192,0.24)]/30" />
+      <div className="h-64 animate-pulse rounded-2xl border border-[#E2D8E0] bg-[#E2D8E0]/40 dark:border-[#4A2E46] dark:bg-[#4A2E46]/30" />
     );
   }
 

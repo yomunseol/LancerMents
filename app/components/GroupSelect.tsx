@@ -61,7 +61,7 @@ export default function GroupSelect({
   }, [open]);
 
   const current = groups.find((group) => group.id === value) ?? null;
-  const itemClass = `block w-full rounded-lg px-3 py-2 text-left text-sm text-[#1E131B]/80 transition-colors duration-200 hover:bg-[#1E131B]/10 hover:text-[#1E131B] dark:text-[#DF9EC0]/80 dark:hover:bg-[#171016]/10 dark:hover:text-[#F6EFF4]`;
+  const itemClass = `block w-full rounded-lg px-3 py-2 text-left text-sm text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7]`;
 
   return (
     <div ref={wrapper} className="relative">
@@ -72,9 +72,9 @@ export default function GroupSelect({
         aria-expanded={open}
         aria-label={t("groups.select")}
         disabled={disabled}
-        className={`flex h-10 max-w-[11rem] items-center gap-1.5 rounded-lg border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] px-2.5 text-sm text-[#1E131B] transition-colors duration-200 hover:border-[#1E131B] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:text-[#F6EFF4] dark:hover:border-[#120D11] ${FOCUS_ROW}`}
+        className={`flex h-10 max-w-[11rem] items-center gap-1.5 rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-2.5 text-sm text-[#151115] transition-colors duration-200 hover:border-[#151115] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:hover:border-[#120D11] ${FOCUS_ROW}`}
       >
-        <FolderIcon className="h-4 w-4 shrink-0 text-[#1E131B] dark:text-[#F6EFF4]" />
+        <FolderIcon className="h-4 w-4 shrink-0 text-[#151115] dark:text-[#F8F4F7]" />
         <span className="truncate">{current?.name ?? t("groups.noGroup")}</span>
         <Chevron />
       </button>
@@ -90,7 +90,7 @@ export default function GroupSelect({
                 setOpen(false);
                 onChange(null);
               }}
-              className={`${itemClass} ${value === null ? "font-semibold text-[#1E131B] dark:text-[#F6EFF4]" : ""}`}
+              className={`${itemClass} ${value === null ? "font-semibold text-[#151115] dark:text-[#F8F4F7]" : ""}`}
             >
               {t("groups.noGroup")}
             </button>
@@ -105,7 +105,7 @@ export default function GroupSelect({
                   setOpen(false);
                   onChange(group.id);
                 }}
-                className={`${itemClass} ${group.id === value ? "font-semibold text-[#1E131B] dark:text-[#F6EFF4]" : ""}`}
+                className={`${itemClass} ${group.id === value ? "font-semibold text-[#151115] dark:text-[#F8F4F7]" : ""}`}
               >
                 {group.name}
               </button>

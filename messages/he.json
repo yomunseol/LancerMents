@@ -242,7 +242,7 @@
   "per_month": "/חודש",
   "per_year": "/שנה",
   "trust_tls": "מוצפן בהעברה (TLS/HTTPS)",
-  "trust_stripe": "Stripe תטפל בתשלומי כרטיס. איננו שומרים נתוני כרטיס גולמיים.",
+  "trust_lemon_squeezy": "Lemon Squeezy תטפל בתשלומי כרטיס. איננו שומרים נתוני כרטיס גולמיים.",
   "trust_founder": "תמיכה ישירה מהמייסד ופיתוח שקוף.",
   "footer_privacy": "מדיניות פרטיות",
   "footer_terms": "תנאי שימוש",

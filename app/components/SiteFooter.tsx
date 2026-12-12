@@ -14,7 +14,7 @@ const ALSO_BUILDING = "Also building";
 const SUPPORT_EMAIL = "support@lancerments.online";
 
 const pillClass =
-  "flex h-9 items-center gap-2 rounded-md border border-[#1E131B]/50 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1E131B] transition-all duration-150 hover:bg-[#1E131B]/10 focus:outline-none focus:ring-2 focus:ring-[#1E131B] dark:border-[#DF9EC0]/50 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10 dark:focus:ring-[#120D11]";
+  "flex h-9 items-center gap-2 rounded-full border border-[#85587D]/50 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#85587D] transition-all duration-150 hover:bg-[#85587D]/10 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-[#D8A8D3]/50 dark:text-[#D8A8D3] dark:hover:bg-[#D8A8D3]/10 dark:focus:ring-[#D8A8D3]";
 
 function GlobeIcon() {
   return (
@@ -40,7 +40,7 @@ export default function SiteFooter() {
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
   const linkClass =
-    "text-[#1E131B]/70 transition-colors duration-200 hover:text-[#1E131B] dark:text-[#DF9EC0]/70 dark:hover:text-[#F6EFF4]";
+    "text-[#151115]/70 transition-colors duration-200 hover:text-[#85587D] dark:text-white/75 dark:hover:text-[#D8A8D3]";
 
   useEffect(() => {
     if (!langOpen) return;
@@ -81,14 +81,14 @@ export default function SiteFooter() {
   }
 
   return (
-    <footer className="border-t border-[rgba(138,67,104,0.28)] py-10 dark:border-[rgba(223,158,192,0.24)]">
+    <footer className="border-t border-[#E2D8E0] py-10 dark:border-[#4A2E46]">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
-            <p className="text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+            <p className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
               LancerMents
             </p>
-            <p className="mt-2 text-xs leading-5 text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+            <p className="mt-2 text-xs leading-5 text-[#151115]/70 dark:text-white/75">
               {t("billing_after_beta")}
             </p>
           </div>
@@ -112,7 +112,7 @@ export default function SiteFooter() {
                 <div
                   role="listbox"
                   aria-label={t("language")}
-                  className="absolute bottom-full left-0 z-50 mb-2 max-h-80 w-44 origin-bottom overflow-auto rounded-xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-1 shadow-xl transition-all duration-200 md:left-auto md:right-0 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]"
+                  className="absolute bottom-full left-0 z-50 mb-2 max-h-80 w-44 origin-bottom overflow-auto rounded-xl border border-[#E2D8E0] bg-white p-1 shadow-xl transition-all duration-200 md:left-auto md:right-0 dark:border-[#4A2E46] dark:bg-[#221C21]"
                 >
                   {LOCALE_ORDER.map((code) => {
                     const active = code === activeLocale;
@@ -125,8 +125,8 @@ export default function SiteFooter() {
                         onClick={() => chooseLocale(code)}
                         className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors duration-200 ${
                           active
-                            ? "text-[#1E131B] dark:text-[#F6EFF4]"
-                            : "text-[#1E131B] hover:bg-[#1E131B]/10 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10"
+                            ? "text-[#85587D] dark:text-[#D8A8D3]"
+                            : "text-[#151115] hover:bg-[#85587D]/10 dark:text-[#F8F4F7] dark:hover:bg-[#D8A8D3]/10"
                         }`}
                       >
                         <span className="truncate">{LOCALE_LABELS[code]}</span>
@@ -165,17 +165,17 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <p className="text-xs leading-5 text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
+        <p className="text-xs leading-5 text-[#151115]/60 dark:text-[#DFD8DD]">
           {PAYMENT_NOTE}
         </p>
 
-        <p className="text-xs text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
+        <p className="text-xs text-[#151115]/60 dark:text-[#DFD8DD]">
           2026{" "}
           <a
             href="https://github.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-[#1E131B] hover:underline dark:text-[#F6EFF4]"
+            className="font-medium text-[#85587D] hover:underline dark:text-[#D8A8D3]"
           >
             Yomunseol
           </a>{" "}
@@ -184,7 +184,7 @@ export default function SiteFooter() {
             href="https://caremunicate.online"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-[#1E131B] hover:underline dark:text-[#F6EFF4]"
+            className="font-medium text-[#85587D] hover:underline dark:text-[#D8A8D3]"
           >
             Caremunicate
           </a>

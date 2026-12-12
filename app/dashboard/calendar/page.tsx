@@ -132,10 +132,10 @@ export default function CalendarPage() {
   if (fb?.kind === "error") {
     return (
       <>
-        <h1 className="text-2xl font-light tracking-[-0.025em] text-[#1E131B] sm:text-3xl dark:text-[#F6EFF4]">
+        <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
           {t("calendar")}
         </h1>
-        <p className="mt-1 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+        <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">
           {t("cal_sub")}
         </p>
         <div className="mt-8">
@@ -152,14 +152,14 @@ export default function CalendarPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#1E131B] sm:text-3xl dark:text-[#F6EFF4]">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
         {t("calendar")}
       </h1>
-      <p className="mt-1 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+      <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">
         {t("cal_sub")}
       </p>
 
-      <section className="mt-8 rounded-2xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-6 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]">
+      <section className="mt-8 rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-6 dark:border-[#4A2E46] dark:bg-[#221C21]">
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -171,11 +171,11 @@ export default function CalendarPage() {
                   : { ...current, month: current.month - 1 },
               )
             }
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#1E131B] transition-all duration-200 hover:bg-[#1E131B]/10 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
           >
             <Chevron dir="left" />
           </button>
-          <span className="text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+          <span className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
             {MONTHS[cursor.month]} {cursor.year}
           </span>
           <button
@@ -188,7 +188,7 @@ export default function CalendarPage() {
                   : { ...current, month: current.month + 1 },
               )
             }
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#1E131B] transition-all duration-200 hover:bg-[#1E131B]/10 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
           >
             <Chevron dir="right" />
           </button>
@@ -198,7 +198,7 @@ export default function CalendarPage() {
           {WEEKDAYS.map((day) => (
             <span
               key={day}
-              className="flex h-8 items-center justify-center text-xs tracking-normal text-[#1E131B]/80 dark:text-[#DF9EC0]/80"
+              className="flex h-8 items-center justify-center text-xs tracking-normal text-[#151115]/80 dark:text-white/75"
             >
               {day}
             </span>
@@ -215,15 +215,15 @@ export default function CalendarPage() {
                 onClick={() => setSelected(isSelected ? null : cell)}
                 className={`flex h-12 flex-col items-center justify-center rounded-lg text-sm transition-all duration-200 ${
                   isSelected
-                    ? "bg-[#DF9EC0] font-semibold text-[#120D11] dark:bg-[#DF9EC0] dark:text-[#120D11]"
-                    : "text-[#1E131B] hover:bg-[#1E131B]/10 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10"
-                } ${isToday && !isSelected ? "ring-1 ring-[#1E131B] dark:ring-[#DF9EC0]" : ""}`}
+                    ? "bg-[#85587D] font-semibold text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
+                    : "text-[#151115] hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+                } ${isToday && !isSelected ? "ring-1 ring-[#151115] dark:ring-[#D8A8D3]" : ""}`}
               >
                 {Number(cell.slice(8, 10))}
                 {count > 0 && (
                   <span
                     className={`mt-1 h-1.5 w-1.5 rounded-md ${
-                      isSelected ? "bg-[#FCF7FA] dark:bg-[#DF9EC0] dark:text-[#120D11]" : "bg-[#1E131B] dark:bg-[#DF9EC0] dark:text-[#120D11]"
+                      isSelected ? "bg-[#FFFFFF] dark:bg-[#D8A8D3] dark:text-[#120D11]" : "bg-[#151115] dark:bg-[#D8A8D3] dark:text-[#120D11]"
                     }`}
                   />
                 )}
@@ -235,7 +235,7 @@ export default function CalendarPage() {
 
       {selected && (
         <section className="mt-6">
-          <h2 className="text-xs tracking-normal text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
+          <h2 className="text-xs tracking-normal text-[#151115]/80 dark:text-white/75">
             {selected}
           </h2>
           {dayTasks.length > 0 ? (
@@ -243,10 +243,10 @@ export default function CalendarPage() {
               {dayTasks.map((task) => (
                 <li
                   key={task.id}
-                  className="flex items-center rounded-xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] px-5 py-4 transition-all duration-200 hover:border-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:hover:border-[#120D11]"
+                  className="flex items-center rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] px-5 py-4 transition-all duration-200 hover:border-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:hover:border-[#120D11]"
                 >
                   <span
-                    className={`flex-1 text-base text-[#1E131B] dark:text-[#F6EFF4] ${
+                    className={`flex-1 text-base text-[#151115] dark:text-[#F8F4F7] ${
                       task.is_completed ? "line-through opacity-60" : ""
                     }`}
                   >

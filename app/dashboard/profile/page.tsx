@@ -32,12 +32,12 @@ const PLAN_LABELS: Record<CanonicalPlan, { name: string; price: string }> = {
 };
 
 const fieldClass =
-  "w-full rounded-lg border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] px-4 py-3 text-sm text-[#1E131B] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:text-[#F6EFF4] dark:focus:ring-[#120D11]";
+  "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:ring-[#120D11]";
 
 const CARD =
-  "rounded-xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-6 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]";
+  "rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-6 dark:border-[#4A2E46] dark:bg-[#221C21]";
 
-const PRIMARY_BUTTON = `rounded-md bg-[#DF9EC0] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#DF9EC0] dark:text-[#120D11] dark:hover:opacity-100 ${FOCUS_ROW}`;
+const PRIMARY_BUTTON = `rounded-md bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11] dark:hover:opacity-100 ${FOCUS_ROW}`;
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -106,15 +106,15 @@ export default function ProfilePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#1E131B] sm:text-3xl dark:text-[#F6EFF4]">{t("profile")}</h1>
-      <p className="mt-1 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">{t("profile")}</h1>
+      <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">
         {t("profile_sub")}
       </p>
 
       <div className="mt-8 flex max-w-2xl flex-col gap-4">
         <SectionCard title={t("identity")}>
           <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-[#DF9EC0] text-lg font-bold text-[#120D11] dark:bg-[#DF9EC0] dark:text-[#120D11]">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-[#85587D] text-lg font-bold text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]">
               {initials || "?"}
             </span>
             <div className="min-w-0 flex-1">
@@ -134,7 +134,7 @@ export default function ProfilePage() {
             {t("save_name")}
           </button>
           <p className={`mt-4 text-xs tracking-normal ${MUTED_TEXT}`}>{t("email")}</p>
-          <p className="mt-1 text-sm text-[#1E131B] dark:text-[#F6EFF4]">{email || "—"}</p>
+          <p className="mt-1 text-sm text-[#151115] dark:text-[#F8F4F7]">{email || "—"}</p>
         </SectionCard>
 
         <SectionCard title={t("business_type")}>
@@ -148,8 +148,8 @@ export default function ProfilePage() {
                   onClick={() => save({ business_type: type.id })}
                   className={`rounded-md px-4 py-2 text-sm font-medium transition-all duration-200 ${FOCUS_ROW} ${
                     selected
-                      ? "bg-[#DF9EC0] text-[#120D11] dark:bg-[#DF9EC0] dark:text-[#120D11]"
-                      : "border border-[rgba(138,67,104,0.28)] text-[#1E131B]/80 hover:border-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:text-[#DF9EC0]/80 dark:hover:border-[#120D11]"
+                      ? "bg-[#85587D] text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
+                      : "border border-[#E2D8E0] text-[#151115]/80 hover:border-[#151115] dark:border-[#4A2E46] dark:text-white/75 dark:hover:border-[#120D11]"
                   }`}
                 >
                   {type.label}
@@ -160,18 +160,18 @@ export default function ProfilePage() {
         </SectionCard>
 
         <SectionCard title={t("plan")}>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1E131B] p-4 dark:border-[#DF9EC0]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#151115] p-4 dark:border-[#D8A8D3]">
             <div>
-              <p className="text-base font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+              <p className="text-base font-semibold text-[#151115] dark:text-[#F8F4F7]">
                 {plan?.name ?? "No plan selected"}
               </p>
-              <p className="text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
+              <p className="text-sm text-[#151115]/70 dark:text-white/75">
                 {plan?.price ?? "Free during Beta"}
               </p>
             </div>
             <Link
               href="/onboarding?edit=1&from=%2Fdashboard%2Fprofile"
-              className={`rounded-lg bg-[#DF9EC0] px-4 py-2 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#DF9EC0] dark:text-[#120D11] ${FOCUS_ROW}`}
+              className={`rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11] ${FOCUS_ROW}`}
             >
               {t("change_plan")}
             </Link>

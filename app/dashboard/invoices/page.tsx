@@ -55,11 +55,11 @@ function statusClass(status: string | null): string {
     case "paid":
       return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
     case "sent":
-      return `bg-[#1E131B]/15 text-[#1E131B] dark:bg-[#DF9EC0]/10 dark:text-[#F6EFF4]`;
+      return `bg-[#151115]/15 text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]`;
     case "overdue":
       return "bg-red-500/15 text-red-700 dark:text-red-400";
     default:
-      return "bg-[#1E131B]/10 text-[#1E131B]/70 dark:bg-[#DF9EC0]/10 dark:text-[#DF9EC0]/70";
+      return "bg-[#151115]/10 text-[#151115]/70 dark:bg-[#D8A8D3]/10 dark:text-white/75";
   }
 }
 
@@ -89,7 +89,7 @@ function SkeletonRows() {
     <ul className="mt-8 flex flex-col gap-3" aria-hidden="true">
       {[0, 1, 2].map((i) => (
         <li key={i} className={`h-[84px] animate-pulse rounded-2xl border ${HAIRLINE}`}>
-          <div className="h-full rounded-2xl bg-[rgba(138,67,104,0.28)]/50 dark:bg-[#DF9EC0]/5" />
+          <div className="h-full rounded-2xl bg-[#E2D8E0]/50 dark:bg-[#D8A8D3]/5" />
         </li>
       ))}
     </ul>
@@ -166,19 +166,19 @@ function InvoicesContent() {
   }
 
   if (!ws?.id) {
-    return <div className={`mt-8 h-40 animate-pulse rounded-2xl ${HAIRLINE} bg-[rgba(138,67,104,0.28)]/40 dark:bg-[#DF9EC0]/5`} />; // WS-GATE
+    return <div className={`mt-8 h-40 animate-pulse rounded-2xl ${HAIRLINE} bg-[#E2D8E0]/40 dark:bg-[#D8A8D3]/5`} />; // WS-GATE
   }
 
   return (
     <TierGate requiredTier="pipeline" featureKey="invoices">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-sans text-2xl font-light tracking-[-0.025em] text-[#1E131B] sm:text-3xl dark:text-[#F6EFF4]">
+        <h1 className="font-sans text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
           {t("invoices")}
         </h1>
         <button
           type="button"
           onClick={openCreate}
-          className={`inline-flex items-center gap-2 rounded-md bg-[#DF9EC0] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#DF9EC0] dark:text-[#120D11] dark:hover:opacity-100 dark:hover:brightness-95 ${FOCUS_ROW}`}
+          className={`inline-flex items-center gap-2 rounded-md bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11] dark:hover:opacity-100 dark:hover:brightness-95 ${FOCUS_ROW}`}
         >
           <PlusIcon />
           {t("new_invoice")}
@@ -215,7 +215,7 @@ function InvoicesContent() {
                 <p className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>
                   {invoiceNumber(row)}
                 </p>
-                <p className="truncate text-base font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+                <p className="truncate text-base font-semibold text-[#151115] dark:text-[#F8F4F7]">
                   {(row.client_id && clientNames[row.client_id]) || t("no_client")}
                 </p>
               </div>
@@ -229,7 +229,7 @@ function InvoicesContent() {
                     })}
                   </span>
                 )}
-                <span className="font-mono text-base font-semibold tabular-nums text-[#1E131B] dark:text-[#F6EFF4]">
+                <span className="font-mono text-base font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
                   {formatMoney(row.amount)}
                 </span>
                 <span

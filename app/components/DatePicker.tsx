@@ -134,12 +134,12 @@ export default function DatePicker({
 
   const triggerClass =
     variant === "pill"
-      ? `inline-flex items-center rounded-md border px-2.5 py-1 text-[11px] font-semibold tracking-widest transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#1E131B]/30 dark:focus:ring-[#120D11]/30 ${
+      ? `inline-flex items-center rounded-md border px-2.5 py-1 text-[11px] font-semibold tracking-widest transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115]/30 dark:focus:ring-[#120D11]/30 ${
           selected
-            ? "border-[#1E131B]/40 text-[#1E131B] hover:border-[#1E131B] dark:border-[#DF9EC0]/40 dark:text-[#F6EFF4] dark:hover:border-[#120D11]"
-            : "border-[rgba(138,67,104,0.28)] text-[#1E131B]/80 hover:border-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:text-[#DF9EC0]/80 dark:hover:border-[#120D11]"
+            ? "border-[#151115]/40 text-[#151115] hover:border-[#151115] dark:border-[#D8A8D3]/40 dark:text-[#F8F4F7] dark:hover:border-[#120D11]"
+            : "border-[#E2D8E0] text-[#151115]/80 hover:border-[#151115] dark:border-[#4A2E46] dark:text-white/75 dark:hover:border-[#120D11]"
         }`
-      : "flex h-10 w-full items-center gap-2 rounded-lg border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] px-3 text-left text-sm text-[#1E131B] transition-colors duration-200 hover:border-[#1E131B] focus:outline-none focus:ring-2 focus:ring-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:text-[#F6EFF4] dark:hover:border-[#120D11] dark:focus:ring-[#120D11]";
+      : "flex h-10 w-full items-center gap-2 rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-3 text-left text-sm text-[#151115] transition-colors duration-200 hover:border-[#151115] focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:hover:border-[#120D11] dark:focus:ring-[#120D11]";
 
   return (
     <div ref={wrapper} className="relative">
@@ -157,7 +157,7 @@ export default function DatePicker({
 
       {open && (
         <div
-          className={`absolute z-50 mt-2 w-72 origin-top rounded-2xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-4 shadow-2xl transition-all duration-200 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] ${
+          className={`absolute z-50 mt-2 w-72 origin-top rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 shadow-2xl transition-all duration-200 dark:border-[#4A2E46] dark:bg-[#221C21] ${
             variant === "pill" ? "end-0" : "start-0"
           }`}
         >
@@ -172,11 +172,11 @@ export default function DatePicker({
                 )
               }
               aria-label={t("prev_month")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#1E131B] transition-colors duration-200 hover:bg-[#1E131B]/10 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#151115] transition-colors duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
             >
               <Chevron dir="left" />
             </button>
-            <span className="text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+            <span className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
               {MONTHS[cursor.month]} {cursor.year}
             </span>
             <button
@@ -189,7 +189,7 @@ export default function DatePicker({
                 )
               }
               aria-label={t("next_month")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#1E131B] transition-colors duration-200 hover:bg-[#1E131B]/10 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#151115] transition-colors duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
             >
               <Chevron dir="right" />
             </button>
@@ -219,9 +219,9 @@ export default function DatePicker({
                   }}
                   className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm transition-colors duration-200 ${
                     isSelected
-                      ? "bg-[#DF9EC0] font-semibold text-[#120D11] dark:bg-[#DF9EC0] dark:text-[#120D11]"
-                      : "text-[#1E131B] hover:bg-[#1E131B]/10 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10"
-                  } ${isToday && !isSelected ? "ring-1 ring-[#1E131B] dark:ring-[#DF9EC0]" : ""}`}
+                      ? "bg-[#85587D] font-semibold text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
+                      : "text-[#151115] hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+                  } ${isToday && !isSelected ? "ring-1 ring-[#151115] dark:ring-[#D8A8D3]" : ""}`}
                 >
                   {Number(cell.slice(8, 10))}
                 </button>
@@ -237,7 +237,7 @@ export default function DatePicker({
                 setOpen(false);
                 onPick?.();
               }}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#1E131B]/70 transition-colors duration-200 hover:bg-[#1E131B]/10 dark:text-[#DF9EC0]/70 dark:hover:bg-[#171016]/10"
+              className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#151115]/70 transition-colors duration-200 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
             >
               {t("clear")}
             </button>
@@ -248,7 +248,7 @@ export default function DatePicker({
                 setOpen(false);
                 onPick?.();
               }}
-              className="rounded-lg px-3 py-1.5 text-sm font-semibold text-[#1E131B] transition-colors duration-200 hover:bg-[#1E131B]/10 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10"
+              className="rounded-lg px-3 py-1.5 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
             >
               {t("today")}
             </button>

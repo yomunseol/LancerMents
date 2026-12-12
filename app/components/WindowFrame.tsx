@@ -5,7 +5,7 @@ function Dots() {
   return (
     <span className="flex items-center gap-1.5" aria-hidden="true">
       {[0, 1, 2].map((dot) => (
-        <span key={dot} className="h-2.5 w-2.5 rounded-md bg-[#1E131B]/10 dark:bg-[#DF9EC0]/15" />
+        <span key={dot} className="h-2.5 w-2.5 rounded-md bg-[#151115]/10 dark:bg-[#D8A8D3]/15" />
       ))}
     </span>
   );
@@ -38,7 +38,7 @@ export default function WindowFrame({
       ) : (
         <div className="flex h-11 items-center gap-3 px-4">
           <Dots />
-          <p className="min-w-0 flex-1 truncate text-center text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+          <p className="min-w-0 flex-1 truncate text-center text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
             {title}
           </p>
           <span className="w-[42px]" aria-hidden="true" />
@@ -48,7 +48,7 @@ export default function WindowFrame({
         <div className={`border-t ${HAIRLINE}`} />
       ) : (
         <div
-          className="h-0.5 bg-[rgba(138,67,104,0.28)] dark:bg-[rgba(223,158,192,0.24)]"
+          className="h-0.5 bg-[#E2D8E0] dark:bg-[#4A2E46]"
           role="progressbar"
           aria-label={title}
           aria-valuemin={0}
@@ -56,7 +56,7 @@ export default function WindowFrame({
           aria-valuenow={Math.round(safe)}
         >
           <div
-            className="h-full bg-[#1E131B] transition-[width] duration-500 ease-out motion-reduce:transition-none dark:bg-[#DF9EC0] dark:text-[#120D11]"
+            className="h-full bg-[#151115] transition-[width] duration-500 ease-out motion-reduce:transition-none dark:bg-[#D8A8D3] dark:text-[#120D11]"
             style={{ width: `${safe}%` }}
           />
         </div>

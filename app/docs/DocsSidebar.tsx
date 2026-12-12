@@ -34,7 +34,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <mark className="rounded bg-[#1E131B]/20 px-0.5 text-[#1E131B] dark:bg-[#DF9EC0]/10 dark:text-[#F6EFF4]">
+      <mark className="rounded bg-[#151115]/20 px-0.5 text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]">
         {text.slice(at, at + query.length)}
       </mark>
       {text.slice(at + query.length)}
@@ -117,20 +117,20 @@ export default function DocsSidebar({ docs }: { docs: DocMeta[] }) {
               if (event.key === "Escape") setQuery("");
             }}
             placeholder={t("search_docs_hint")}
-            className="w-full rounded-lg border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] py-2 pl-3 pr-12 text-sm text-[#1E131B] placeholder:text-[#1E131B]/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:text-[#F6EFF4] dark:placeholder:text-[#DF9EC0]/80 dark:focus:ring-[#120D11]"
+            className="w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] py-2 pl-3 pr-12 text-sm text-[#151115] placeholder:text-[#151115]/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/80 dark:focus:ring-[#120D11]"
           />
-          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[rgba(138,67,104,0.28)] bg-[#F3E7EE] px-1.5 py-0.5 text-[10px] font-semibold text-[#1E131B]/80 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#DF9EC0] dark:text-[#120D11]">
+          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[#E2D8E0] bg-[#F8F4F7] px-1.5 py-0.5 text-[10px] font-semibold text-[#151115]/80 dark:border-[#4A2E46] dark:bg-[#D8A8D3] dark:text-[#120D11]">
             {SEARCH_SHORTCUT}
           </kbd>
 
           {results.length > 0 && (
-            <ul className="absolute left-0 right-0 z-40 mt-2 max-h-80 overflow-auto rounded-xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-1 shadow-xl dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]">
+            <ul className="absolute left-0 right-0 z-40 mt-2 max-h-80 overflow-auto rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-1 shadow-xl dark:border-[#4A2E46] dark:bg-[#221C21]">
               {results.map(({ entry, headings }) => (
                 <li key={entry.slug}>
                   <Link
                     href={`/docs/${entry.slug}`}
                     onClick={() => setQuery("")}
-                    className="block rounded-lg px-3 py-2 text-sm text-[#1E131B] transition-colors duration-200 hover:bg-[#1E131B]/10 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10"
+                    className="block rounded-lg px-3 py-2 text-sm text-[#151115] transition-colors duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
                   >
                     <Highlight text={entry.title} query={query} />
                     {headings.length > 0 && (
@@ -170,8 +170,8 @@ export default function DocsSidebar({ docs }: { docs: DocMeta[] }) {
                             href={`/docs/${doc.slug}`}
                             className={`block rounded-lg px-3 py-2 text-sm transition-all duration-200 ${
                               active
-                                ? "bg-[#1E131B]/10 font-semibold text-[#1E131B] dark:bg-[#DF9EC0]/10 dark:text-[#F6EFF4]"
-                                : "text-[#1E131B]/80 hover:bg-[#1E131B]/10 dark:text-[#DF9EC0]/80 dark:hover:bg-[#171016]/10"
+                                ? "bg-[#151115]/10 font-semibold text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]"
+                                : "text-[#151115]/80 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
                             }`}
                           >
                             {doc.title}

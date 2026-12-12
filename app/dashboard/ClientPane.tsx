@@ -23,7 +23,7 @@ type ClientRow = {
   created_at: string;
 };
 
-const BADGE = `rounded-md border border-[#1E131B]/40 px-2.5 py-1 text-xs tracking-normal ${ACCENT_TEXT} dark:border-[#DF9EC0]/40`;
+const BADGE = `rounded-md border border-[#151115]/40 px-2.5 py-1 text-xs tracking-normal ${ACCENT_TEXT} dark:border-[#D8A8D3]/40`;
 
 function initials(name: string): string {
   return name
@@ -125,7 +125,7 @@ export default function ClientPane({ query = "" }: { query?: string }) {
           {[0, 1].map((i) => (
             <div
               key={i}
-              className="h-[52px] animate-pulse rounded-xl border border-[rgba(138,67,104,0.28)]/70 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#DF9EC0]/5"
+              className="h-[52px] animate-pulse rounded-xl border border-[#E2D8E0]/70 dark:border-[#4A2E46] dark:bg-[#D8A8D3]/5"
             />
           ))}
         </div>
@@ -140,14 +140,14 @@ export default function ClientPane({ query = "" }: { query?: string }) {
           <button
             type="button"
             onClick={() => setAttempt((value) => value + 1)}
-            className={`mt-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 hover:bg-[#1E131B]/5 dark:hover:bg-[#171016]/10 ${HAIRLINE}`}
+            className={`mt-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 hover:bg-[#151115]/5 dark:hover:bg-[#151115]/10 ${HAIRLINE}`}
           >
             {t("retry")}
           </button>
         </div>
       ) : clients.length === 0 ? (
         <div className={`rounded-xl border p-4 ${HAIRLINE}`}>
-          <p className="text-sm leading-6 text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
+          <p className="text-sm leading-6 text-[#151115]/80 dark:text-white/75">
             {t("empty_clients")}
           </p>
           <Link
@@ -159,7 +159,7 @@ export default function ClientPane({ query = "" }: { query?: string }) {
         </div>
       ) : filtered.length === 0 ? (
         <div className={`rounded-xl border p-4 ${HAIRLINE}`}>
-          <p className="text-sm leading-6 text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
+          <p className="text-sm leading-6 text-[#151115]/80 dark:text-white/75">
             {t("grid.no_results")}
           </p>
         </div>
@@ -189,18 +189,18 @@ export default function ClientPane({ query = "" }: { query?: string }) {
                   onClick={() => pick(client)}
                   className={`flex w-full min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors duration-200 ${FOCUS_ROW} ${
                     selected
-                      ? "border-[#8A4368] bg-[#8A4368]/5 dark:border-[#DF9EC0] dark:bg-[#DF9EC0]/10"
+                      ? "border-[#85587D] bg-[#85587D]/5 dark:border-[#D8A8D3] dark:bg-[#D8A8D3]/10"
                       : `hover:border-[#161615]/40 dark:hover:border-[#F2F0EB]/40 ${HAIRLINE}`
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#1E131B]/15 text-xs font-bold text-[#1E131B] dark:bg-[#DF9EC0]/10 dark:text-[#F6EFF4]"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#151115]/15 text-xs font-bold text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]"
                   >
                     {initials(client.name)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+                    <span className="block truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
                       {client.name}
                     </span>
                     <span className={`block truncate text-xs ${MUTED_TEXT}`}>
@@ -219,13 +219,13 @@ export default function ClientPane({ query = "" }: { query?: string }) {
         <dl key={active.id} className="flex animate-fade-up flex-col gap-3">
           <div className="flex items-baseline justify-between gap-4">
             <dt className={`${PANE_LABEL} shrink-0`}>{t("email")}</dt>
-            <dd className="min-w-0 break-all text-right text-sm text-[#1E131B] dark:text-[#F6EFF4]">
+            <dd className="min-w-0 break-all text-right text-sm text-[#151115] dark:text-[#F8F4F7]">
               {active.email || "—"}
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-4">
             <dt className={`${PANE_LABEL} shrink-0`}>{t("grid.since")}</dt>
-            <dd className="min-w-0 text-right font-mono text-sm tabular-nums text-[#1E131B] dark:text-[#F6EFF4]">
+            <dd className="min-w-0 text-right font-mono text-sm tabular-nums text-[#151115] dark:text-[#F8F4F7]">
               {t("grid.client_since", {
                 date: new Date(active.created_at).toLocaleDateString(locale, {
                   month: "short",
@@ -237,11 +237,11 @@ export default function ClientPane({ query = "" }: { query?: string }) {
         </dl>
       )}
 
-      <div className="border-t border-dashed border-[#8A4368]/25 dark:border-[#DF9EC0]/25" />
+      <div className="border-t border-dashed border-[#85587D]/25 dark:border-[#D8A8D3]/25" />
 
       <Link
         href={invoiceHref}
-        className={`flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-center text-sm font-semibold transition-colors duration-200 hover:bg-[#1E131B]/5 dark:hover:bg-[#DF9EC0]/10 ${ACCENT_TEXT} ${HAIRLINE} ${FOCUS_ROW}`}
+        className={`flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-center text-sm font-semibold transition-colors duration-200 hover:bg-[#151115]/5 dark:hover:bg-[#D8A8D3]/10 ${ACCENT_TEXT} ${HAIRLINE} ${FOCUS_ROW}`}
       >
         {active
           ? t("grid.new_invoice_for", { client: active.name })
@@ -255,7 +255,7 @@ export default function ClientPane({ query = "" }: { query?: string }) {
               ? t("time.billable", { client: timer.clientName })
               : t("time.billable_idle")}
           </p>
-          <p className="truncate text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+          <p className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
             {timer.clientName ?? active?.name ?? t("time.noClients")}
           </p>
         </div>
@@ -263,7 +263,7 @@ export default function ClientPane({ query = "" }: { query?: string }) {
           <span
             role="timer"
             aria-live="off"
-            className="whitespace-nowrap font-mono text-lg font-semibold tabular-nums text-[#8A4368] dark:text-[#DF9EC0]"
+            className="whitespace-nowrap font-mono text-lg font-semibold tabular-nums text-[#85587D] dark:text-[#D8A8D3]"
           >
             {timer.formatted}
           </span>
@@ -271,8 +271,8 @@ export default function ClientPane({ query = "" }: { query?: string }) {
             type="button"
             onClick={handleToggle}
             aria-label={timer.running ? t("time.pause") : t("time.start")}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#8A4368] text-[#120D11] transition-all duration-200 hover:brightness-110 active:translate-y-px dark:bg-[#DF9EC0] dark:text-[#120D11] ${FOCUS_ROW} ${
-              timer.running ? "animate-pulse ring-2 ring-[#8A4368]/40 dark:ring-[#DF9EC0]/40" : ""
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#85587D] text-[#120D11] transition-all duration-200 hover:brightness-110 active:translate-y-px dark:bg-[#D8A8D3] dark:text-[#120D11] ${FOCUS_ROW} ${
+              timer.running ? "animate-pulse ring-2 ring-[#85587D]/40 dark:ring-[#D8A8D3]/40" : ""
             }`}
           >
             {timer.running ? <PauseIcon /> : <PlayIcon />}

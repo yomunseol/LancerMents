@@ -48,7 +48,7 @@ function PlusIcon() {
   );
 }
 
-const ICON_BUTTON = `flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#1E131B]/80 transition-colors duration-200 hover:bg-[#1E131B]/10 hover:text-[#1E131B] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:text-[#DF9EC0]/80 dark:hover:bg-[#171016]/10 dark:hover:text-[#F6EFF4] ${FOCUS_ROW}`;
+const ICON_BUTTON = `flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7] ${FOCUS_ROW}`;
 
 function toLines(items: Line[]): StoredLine[] {
   return items
@@ -176,11 +176,11 @@ export default function InvoiceModal({
     void save();
   }
 
-  const cancelClass = `rounded-md border px-6 py-2.5 text-sm font-semibold text-[#1E131B] transition-colors duration-200 hover:bg-[#1E131B]/5 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#F6EFF4] dark:hover:bg-[#171016]/10 ${HAIRLINE} ${FOCUS_ROW}`;
+  const cancelClass = `rounded-md border px-6 py-2.5 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#151115]/5 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10 ${HAIRLINE} ${FOCUS_ROW}`;
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-[#1E131B]/60 p-4 sm:items-center dark:bg-black/70"
+      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-[#151115]/60 p-4 sm:items-center dark:bg-black/70"
       onMouseDown={(event) => {
         if (!panelRef.current?.contains(event.target as Node)) onClose();
       }}
@@ -207,7 +207,7 @@ export default function InvoiceModal({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className={`mb-2 block text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]`}>
+                <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
                   {t("inv.client")}
                 </span>
                 <select
@@ -229,7 +229,7 @@ export default function InvoiceModal({
               </label>
 
               <div>
-                <span className={`mb-2 block text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]`}>
+                <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
                   {t("due_date")}
                 </span>
                 <DatePicker variant="field" value={due} onChange={setDue} />
@@ -237,7 +237,7 @@ export default function InvoiceModal({
             </div>
 
             <fieldset>
-              <legend className={`mb-2 block text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]`}>
+              <legend className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
                 {t("inv.items")}
               </legend>
               <ul className="flex flex-col gap-2">
@@ -283,7 +283,7 @@ export default function InvoiceModal({
               <button
                 type="button"
                 onClick={addLine}
-                className={`mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-[#1E131B]/10 dark:hover:bg-[#171016]/10 ${ACCENT_TEXT} ${FOCUS_ROW}`}
+                className={`mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-[#151115]/10 dark:hover:bg-[#151115]/10 ${ACCENT_TEXT} ${FOCUS_ROW}`}
               >
                 <PlusIcon />
                 {t("inv.add_item")}
@@ -295,7 +295,7 @@ export default function InvoiceModal({
 
             <div className={`flex items-center justify-between border-t pt-4 ${HAIRLINE}`}>
               <span className={PANE_LABEL}>{t("inv.total")}</span>
-              <span className="font-mono text-2xl font-semibold tabular-nums text-[#1E131B] dark:text-[#F6EFF4]">
+              <span className="font-mono text-2xl font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
                 ${total.toLocaleString("en-US", { minimumFractionDigits: 2 })}
               </span>
             </div>
@@ -316,7 +316,7 @@ export default function InvoiceModal({
               <button
                 type="submit"
                 disabled={saving || lines.length === 0}
-                className={`rounded-md bg-[#DF9EC0] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#DF9EC0] dark:text-[#120D11] dark:hover:opacity-100 dark:hover:brightness-95 ${FOCUS_ROW}`}
+                className={`rounded-md bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11] dark:hover:opacity-100 dark:hover:brightness-95 ${FOCUS_ROW}`}
               >
                 {t("save")}
               </button>
