@@ -6,11 +6,50 @@
 
 /* Deep Mauve Studio design tokens (v4 replaces theme.extend.colors). */
 @theme {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
   --color-background: #151115;
   --color-surface: #221c21;
   --color-primary-text: #f8f4f7;
   --color-accent-mauve: #d8a8d3;
   --color-deep-border: #4a2e46;
+
+  /* Landing page type + motion tokens. */
+  --tracking-display: -0.03em;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --shadow-window: 0 1px 2px rgb(21 17 21 / 0.05), 0 16px 40px -28px rgb(74 46 70 / 0.45);
+  --animate-fade-up: fade-up 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: var(--tracking-display);
+}
+
+/* Connected scripts and CJK read poorly with negative tracking. */
+:lang(ar),
+:lang(he),
+:lang(ja),
+:lang(ko),
+:lang(zh) {
+  --tracking-display: 0em;
 }
 
 @media (prefers-reduced-motion: reduce) {

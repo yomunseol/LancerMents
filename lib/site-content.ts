@@ -2,13 +2,12 @@ export const PAYMENT_NOTE =
   "When paid plans begin, card payments will be handled by Stripe. LancerMents never stores raw card numbers.";
 
 export const FOUNDER_NOTE = {
-  eyebrow: "From the founder",
-  heading: "Why I built LancerMents",
+  heading: "From the founder",
   paragraphs: [
-    "Most freelance tools are made for big agencies and packed with features you never touch. I just wanted one simple place to track my daily tasks, keep client notes organized, and send invoices without switching between four different tabs.",
-    "I’m building this solo and it’s still early. Everything is free while I test and improve things. If you run into a bug or want a feature added, send me an email and I’ll read it.",
+    "Most software packages are built with big agencies and corporations in mind and contain many functions; one-person jobs and small teams barely use any. All I needed was a straightforward system to manage my work, store customer information and issue bills, without having to toggle between 7 separate web pages that I needed to know the password of each one.",
+    "I am developing this all by myself at present. All services remain free while I develop and refine them. Feel free to email me if you come across any issues and/or wish to request additional functionality. I'll check them out, and get that done.",
   ],
-  signature: "Yomunseol",
+  signature: "- Yomunseol",
 };
 
 export type PolicySection = {

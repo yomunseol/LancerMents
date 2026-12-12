@@ -62,7 +62,7 @@ export default function PlanCard({
   const price = annual ? plan.annual : plan.monthly;
   const emphasized = plan.popular || selected;
 
-  const classes = `relative flex w-full flex-col rounded-2xl border border-[#E2D8E0] bg-white text-left transition-all duration-200 dark:border-[#4A2E46] dark:bg-[#221C21] ${
+  const classes = `relative flex w-full flex-col rounded-xl border border-[#85587D]/40 bg-white text-left transition-all duration-200 dark:border-[#D8A8D3]/40 dark:bg-[#221C21] ${
     compact ? "p-5" : "p-6"
   } ${emphasized ? "ring-2 ring-[#85587D] dark:ring-[#D8A8D3]" : ""} ${
     plan.comingSoon ? "opacity-90" : ""
@@ -86,20 +86,20 @@ export default function PlanCard({
         </span>
       )}
 
-      <h3 className="text-lg font-bold text-[#151115] dark:text-[#F8F4F7]">
+      <h3 className="text-lg font-light tracking-[-0.025em] text-[#151115] dark:text-[#F8F4F7]">
         {plan.name}
       </h3>
 
       <p className="mt-2 flex items-baseline gap-2">
         {annual && (
-          <span className="text-sm text-[#151115]/50 line-through dark:text-[#F8F4F7]/50">
+          <span className="text-sm text-[#151115]/60 line-through dark:text-[#F8F4F7]/60">
             ${plan.monthly * 12}
           </span>
         )}
         <span className="text-4xl font-extrabold text-[#151115] dark:text-[#F8F4F7]">
           ${price}
         </span>
-        <span className="text-sm opacity-60">
+        <span className="text-sm opacity-70">
           {annual ? t("per_year") : t("per_month")}
         </span>
       </p>
@@ -117,7 +117,7 @@ export default function PlanCard({
           </li>
         ))}
         {plan.lockedFeatures?.map((label) => (
-          <li key={label} className="flex items-center gap-2 opacity-60">
+          <li key={label} className="flex items-center gap-2 opacity-70">
             <LockIcon />
             <span>{label}</span>
           </li>

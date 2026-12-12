@@ -1,10 +1,23 @@
 import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { RTL_LOCALES } from "@/lib/i18n/vocab";
 import { ProfileProvider } from "@/app/dashboard/ProfileContext";
 import GlobalNav from "@/app/components/GlobalNav";
 import "./globals.css";
+
+const sans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "LancerMents",
@@ -24,7 +37,11 @@ export default async function RootLayout({
   const dir = RTL_LOCALES.includes(locale) ? "rtl" : "ltr";
 
   return (
-    <html lang={locale} dir={dir} className="dark">
+    <html
+      lang={locale}
+      dir={dir}
+      className={`dark ${sans.variable} ${mono.variable}`}
+    >
       <body className="bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#151115] dark:text-[#F8F4F7]">
         <NextIntlClientProvider>
           <ProfileProvider>
