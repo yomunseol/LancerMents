@@ -33,7 +33,7 @@
     "done": "hechas"
   },
   "tasks": {
-    "empty": "Nada para hoy. El grid está libre.",
+    "empty": "Nada en el tablero. Añade lo de hoy o tómate la tarde libre.",
     "edit": "Editar tarea",
     "delete": "Eliminar tarea",
     "deleted": "Tarea eliminada",
@@ -264,7 +264,9 @@
     "view": "Ver",
     "start": "Iniciar temporizador",
     "pause": "Pausar temporizador",
-    "reset": "Reiniciar"
+    "reset": "Reiniciar",
+    "billable": "Reloj facturable · {client}",
+    "billable_idle": "Reloj facturable"
   },
   "groups": {
     "new": "+ Nuevo grupo",
@@ -272,6 +274,26 @@
     "move": "Mover a grupo",
     "placeholder": "Nombre del grupo",
     "select": "Seleccionar grupo"
+  },
+  "grid": {
+    "client": "Cliente",
+    "since": "Desde",
+    "client_since": "Cliente desde {date}",
+    "new_invoice_for": "Nueva factura para {client} →",
+    "new_invoice": "Nueva factura →",
+    "search_placeholder": "Buscar en el grid diario...",
+    "clear_search": "Borrar búsqueda",
+    "no_results": "Sin coincidencias."
+  },
+  "inv": {
+    "client": "Cliente",
+    "items": "Conceptos",
+    "description": "Descripción",
+    "amount": "Importe",
+    "add_item": "Añadir concepto",
+    "remove_item": "Eliminar concepto",
+    "total": "Total",
+    "need_items": "Añade al menos un concepto con descripción e importe."
   },
   "price_includes_starter": "Todo lo de Starter",
   "price_includes_pro": "Todo lo de Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "Soporte prioritario",
   "feat_multiseat": "Acceso de equipo multiasiento",
   "feat_roles": "Permisos por rol",
-  "feat_white_label": "Portal de cliente con marca blanca"
+  "feat_white_label": "Portal de cliente con marca blanca",
+  "daylight": "Luz de día",
+  "late_night": "Noche"
 }

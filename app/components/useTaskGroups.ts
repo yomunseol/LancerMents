@@ -13,12 +13,14 @@ export function useTaskGroups(workspaceId: string) {
   const [groups, setGroups] = useState<TaskGroup[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [supported, setSupported] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!workspaceId) {
       setGroups([]);
       setLoaded(false);
       setSupported(false);
+      setError(null);
       return;
     }
 
@@ -27,20 +29,23 @@ export function useTaskGroups(workspaceId: string) {
       try {
         // The table is user-scoped (no workspace_id); RLS already limits rows to
         // the signed-in user, so a bare select returns exactly their groups.
-        const { data, error } = await supabase
+        const { data, error: loadError } = await supabase
           .from("task_groups")
           .select("id,name,position")
           .order("position", { ascending: true })
           .order("created_at", { ascending: true });
 
         if (!active) return;
-        if (error) throw error;
+        if (loadError) throw loadError;
         setGroups((data ?? []) as TaskGroup[]);
         setSupported(true);
-      } catch {
+        setError(null);
+      } catch (loadError) {
         if (active) {
           setGroups([]);
           setSupported(false);
+          // Keep the raw reason so the board can show why groups are unavailable.
+          setError(loadError instanceof Error ? loadError.message : String(loadError));
         }
       } finally {
         if (active) setLoaded(true);
@@ -123,5 +128,5 @@ export function useTaskGroups(workspaceId: string) {
     }
   }, [groups]);
 
-  return { groups, loaded, supported, createGroup, renameGroup, deleteGroup };
+  return { groups, loaded, supported, error, createGroup, renameGroup, deleteGroup };
 }

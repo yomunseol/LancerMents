@@ -33,7 +33,7 @@
     "done": "مكتملة"
   },
   "tasks": {
-    "empty": "لا مهام اليوم. الشبكة فارغة.",
+    "empty": "لا شيء على اللوحة. أضف تسليم اليوم أو خذ فترة راحة بعد الظهر.",
     "edit": "تعديل المهمة",
     "delete": "حذف المهمة",
     "deleted": "تم حذف المهمة",
@@ -264,7 +264,9 @@
     "view": "عرض",
     "start": "بدء المؤقت",
     "pause": "إيقاف المؤقت مؤقتاً",
-    "reset": "إعادة ضبط"
+    "reset": "إعادة ضبط",
+    "billable": "ساعة قابلة للفوترة · {client}",
+    "billable_idle": "ساعة قابلة للفوترة"
   },
   "groups": {
     "new": "+ مجموعة جديدة",
@@ -272,6 +274,26 @@
     "move": "نقل إلى مجموعة",
     "placeholder": "اسم المجموعة",
     "select": "اختر مجموعة"
+  },
+  "grid": {
+    "client": "العميل",
+    "since": "منذ",
+    "client_since": "عميل منذ {date}",
+    "new_invoice_for": "فاتورة جديدة لـ {client} →",
+    "new_invoice": "فاتورة جديدة →",
+    "search_placeholder": "ابحث في شبكة اليوم...",
+    "clear_search": "مسح البحث",
+    "no_results": "لا نتائج مطابقة."
+  },
+  "inv": {
+    "client": "العميل",
+    "items": "بنود الفاتورة",
+    "description": "الوصف",
+    "amount": "المبلغ",
+    "add_item": "إضافة بند",
+    "remove_item": "حذف البند",
+    "total": "الإجمالي",
+    "need_items": "أضف بندًا واحدًا على الأقل مع وصف ومبلغ."
   },
   "price_includes_starter": "كل ما في Starter",
   "price_includes_pro": "كل ما في Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "دعم ذو أولوية",
   "feat_multiseat": "وصول فريق متعدد المقاعد",
   "feat_roles": "أذونات الأدوار",
-  "feat_white_label": "بوابة عميل بعلامة بيضاء"
+  "feat_white_label": "بوابة عميل بعلامة بيضاء",
+  "daylight": "ضوء النهار",
+  "late_night": "الليل"
 }

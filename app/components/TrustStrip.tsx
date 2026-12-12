@@ -57,10 +57,10 @@ export default function TrustStrip() {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item) => (
           <div key={item.label} className="flex items-start gap-3">
-            <span className="mt-0.5 shrink-0 text-[#85587D] dark:text-[#D8A8D3]">
+            <span className="mt-0.5 shrink-0 text-[#1E131B] dark:text-[#F6EFF4]">
               {item.icon}
             </span>
-            <p className="text-sm leading-[1.6] text-[#151115]/80 dark:text-[#F8F4F7]/80">
+            <p className="text-sm leading-[1.6] text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
               {item.label}
             </p>
           </div>

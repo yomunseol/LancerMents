@@ -2,32 +2,29 @@
 
 import { useTranslations } from "next-intl";
 import TasksBoard from "./TasksBoard";
-import ClientTimerCard from "./ClientTimerCard";
-import InvoiceQuickView from "./InvoiceQuickView";
+import ClientPane from "./ClientPane";
 import { useWorkspace } from "./WorkspaceContext";
 
 export default function DashboardPage() {
   const t = useTranslations();
   const { activeWorkspace } = useWorkspace();
-  const workspaceId = activeWorkspace?.id ?? "";
 
   return (
     <>
-      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+      <h1 className="font-sans text-2xl font-light tracking-[-0.025em] text-[#1E131B] sm:text-3xl dark:text-[#F6EFF4]">
         {t("welcome")}
       </h1>
-      <p className="mt-1 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
+      <p className="mt-1 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
         {activeWorkspace?.name ?? t("no_workspaces")}
       </p>
 
-      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
-        <TasksBoard />
-
-        <div className="flex flex-col gap-6">
-          <ClientTimerCard workspaceId={workspaceId} />
-          <InvoiceQuickView workspaceId={workspaceId} />
-        </div>
-      </div>
+      <TasksBoard
+        className="mt-8"
+        frame={{
+          title: t("daily_grid"),
+          aside: (query) => <ClientPane query={query} />,
+        }}
+      />
     </>
   );
 }

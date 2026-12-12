@@ -33,7 +33,7 @@
     "done": "voltooi"
   },
   "tasks": {
-    "empty": "Niks vir vandag nie. Die rooster is oop.",
+    "empty": "Niks op die bord nie. Voeg vandag se aflewering by of neem die middag af.",
     "edit": "Wysig taak",
     "delete": "Verwyder taak",
     "deleted": "Taak verwyder",
@@ -264,7 +264,9 @@
     "view": "Bekyk",
     "start": "Begin timer",
     "pause": "Pouseer timer",
-    "reset": "Herstel"
+    "reset": "Herstel",
+    "billable": "Faktureerbare klok · {client}",
+    "billable_idle": "Faktureerbare klok"
   },
   "groups": {
     "new": "+ Nuwe groep",
@@ -272,6 +274,26 @@
     "move": "Skuif na groep",
     "placeholder": "Groepnaam",
     "select": "Kies groep"
+  },
+  "grid": {
+    "client": "Kliënt",
+    "since": "Sedert",
+    "client_since": "Kliënt sedert {date}",
+    "new_invoice_for": "Nuwe faktuur vir {client} →",
+    "new_invoice": "Nuwe faktuur →",
+    "search_placeholder": "Soek in daaglikse rooster...",
+    "clear_search": "Vee soektog uit",
+    "no_results": "Geen treffers."
+  },
+  "inv": {
+    "client": "Kliënt",
+    "items": "Faktuurposte",
+    "description": "Beskrywing",
+    "amount": "Bedrag",
+    "add_item": "Voeg pos by",
+    "remove_item": "Verwyder pos",
+    "total": "Totaal",
+    "need_items": "Voeg ten minste een pos met 'n beskrywing en bedrag by."
   },
   "price_includes_starter": "Alles in Starter",
   "price_includes_pro": "Alles in Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "Prioriteitsondersteuning",
   "feat_multiseat": "Span-toegang met veelvuldige sittings",
   "feat_roles": "Roltoestemmings",
-  "feat_white_label": "Wit-etiket kliëntportaal"
+  "feat_white_label": "Wit-etiket kliëntportaal",
+  "daylight": "Daglig",
+  "late_night": "Nag"
 }

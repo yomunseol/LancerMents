@@ -25,7 +25,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#151115",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F3E7EE" },
+    { media: "(prefers-color-scheme: dark)", color: "#171016" },
+  ],
 };
 
 export default async function RootLayout({
@@ -42,7 +45,7 @@ export default async function RootLayout({
       dir={dir}
       className={`dark ${sans.variable} ${mono.variable}`}
     >
-      <body className="bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#151115] dark:text-[#F8F4F7]">
+      <body className="bg-[#F3E7EE] text-[#1E131B] transition-colors duration-300 dark:bg-[#171016] dark:text-[#F6EFF4]">
         <NextIntlClientProvider>
           <ProfileProvider>
             <GlobalNav />

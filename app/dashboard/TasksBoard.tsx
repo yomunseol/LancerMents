@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import FeedbackBanner, {
@@ -9,7 +9,18 @@ import FeedbackBanner, {
 } from "@/app/components/FeedbackBanner";
 import DatePicker from "@/app/components/DatePicker";
 import FolderIcon from "@/app/components/FolderIcon";
+import GroupSelect from "@/app/components/GroupSelect";
 import TaskGroupMenu from "@/app/components/TaskGroupMenu";
+import WindowFrame from "@/app/components/WindowFrame";
+import {
+  ACCENT_TEXT,
+  FIELD,
+  FOCUS_ROW,
+  HAIRLINE,
+  MUTED_TEXT,
+  PANE_LABEL,
+  WINDOW,
+} from "@/app/components/dashboardStyles";
 import { useTaskGroups, type TaskGroup } from "@/app/components/useTaskGroups";
 import { useWorkspaceGate } from "./useWorkspaceData";
 
@@ -27,20 +38,16 @@ export type Task = {
 const TASK_COLUMNS = "id,workspace_id,title,due_date,created_at,is_completed";
 const TASK_COLUMNS_GROUP = `${TASK_COLUMNS},group_id`;
 
-const CARD =
-  "rounded-2xl border border-[#E2D8E0] bg-white shadow-xl dark:border-white/[0.08] dark:bg-[#141216]";
-const LABEL = "text-[11px] tracking-widest opacity-60";
-const HIT_LABEL =
-  "relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center";
-const ICON_BUTTON =
-  "flex h-7 w-7 items-center justify-center rounded-lg border border-[#85587D]/40 transition-colors duration-200 hover:border-[#85587D] dark:border-[#D8A8D3]/40 dark:hover:border-[#D8A8D3]";
-const ICON_BUTTON_ACTIVE =
-  "border-[#85587D] bg-[#85587D] text-white hover:bg-[#85587D] dark:border-[#D8A8D3] dark:bg-[#D8A8D3] dark:text-[#151115]";
-const ADD_BUTTON =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:focus:ring-[#D8A8D3]";
-const ADD_VISUAL =
-  "flex h-7 w-7 items-center justify-center rounded-lg bg-[#85587D] text-white transition-colors duration-200 hover:brightness-95 dark:bg-[#D8A8D3] dark:text-[#151115]";
-const ROW_GRID = "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-5";
+const ROW_GRID = "grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3";
+const ROW_HOVER =
+  "transition-colors duration-200 hover:bg-[#1E131B]/5 dark:hover:bg-[#171016]/10";
+const ROW_INSET = "rounded-lg py-2.5 ps-2.5 pe-3";
+const CHECK_BOX =
+  "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-2 transition-colors duration-200";
+const CHECK_ON =
+  "border-[#1E131B] bg-[#1E131B] dark:border-[#DF9EC0] dark:bg-[#DF9EC0] dark:text-[#120D11]";
+const CHECK_OFF = "border-black/35 dark:border-white/35";
+const PULSE = "animate-pulse bg-[rgba(138,67,104,0.28)]/70 dark:bg-[#DF9EC0]/10";
 
 function PlusIcon() {
   return (
@@ -62,6 +69,23 @@ function TrashIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
     </svg>
   );
 }
@@ -147,14 +171,11 @@ function TaskRow({
     setDraft(task.title);
   }
 
-  const actionButtonClass =
-    "flex h-7 w-7 items-center justify-center rounded-md text-[#151115]/40 transition-colors duration-200 hover:bg-[#85587D]/10 hover:text-[#85587D] focus:outline-none focus:ring-2 focus:ring-[#85587D]/30 dark:text-[#F8F4F7]/40 dark:hover:bg-[#D8A8D3]/10 dark:hover:text-[#D8A8D3] dark:focus:ring-[#D8A8D3]/30";
+  const actionButtonClass = `flex h-7 w-7 items-center justify-center rounded-md text-[#1E131B]/80 transition-colors duration-200 hover:bg-[#1E131B]/10 hover:text-[#1E131B] dark:text-[#DF9EC0]/80 dark:hover:bg-[#171016]/10 dark:hover:text-[#F6EFF4] ${FOCUS_ROW}`;
 
   return (
-    <li
-      className={`group ${ROW_GRID} rounded-xl py-6 transition-colors duration-200 hover:bg-[#85587D]/5 dark:hover:bg-[#D8A8D3]/10`}
-    >
-      <label className={HIT_LABEL}>
+    <li className={`group ${ROW_GRID} ${ROW_INSET} ${ROW_HOVER}`}>
+      <label className="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center">
         <input
           id={`task-${task.id}`}
           type="checkbox"
@@ -171,24 +192,24 @@ function TaskRow({
         />
         <span
           aria-hidden="true"
-          className={`${ICON_BUTTON} peer-focus-visible:ring-2 peer-focus-visible:ring-[#85587D] dark:peer-focus-visible:ring-[#D8A8D3] ${
-            checked ? ICON_BUTTON_ACTIVE : ""
+          className={`${CHECK_BOX} peer-focus-visible:ring-2 peer-focus-visible:ring-[#1E131B] dark:peer-focus-visible:ring-[#120D11] ${
+            checked ? CHECK_ON : CHECK_OFF
           }`}
         >
-          {checked && (
-            <svg
-              className="h-3.5 w-3.5 text-white dark:text-[#151115]"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12l4 4L19 6" />
-            </svg>
-          )}
+          <svg
+            className={`h-3 w-3 text-white transition-transform duration-300 ease-spring dark:text-[#F6EFF4] ${
+              checked ? "scale-100" : "scale-0"
+            }`}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12l4 4L19 6" />
+          </svg>
         </span>
       </label>
 
@@ -209,10 +230,10 @@ function TaskRow({
             }}
             onBlur={commitEdit}
             aria-label={t("tasks.edit")}
-            className="block w-full bg-transparent text-sm font-semibold text-[#151115] focus:outline-none dark:text-[#F8F4F7]"
+            className="block w-full bg-transparent text-sm font-semibold text-[#1E131B] focus:outline-none dark:text-[#F6EFF4]"
           />
           {subLabel && (
-            <span className="mt-0.5 block truncate text-xs opacity-60">
+            <span className={`mt-0.5 block truncate text-xs ${MUTED_TEXT}`}>
               {subLabel}
             </span>
           )}
@@ -220,15 +241,23 @@ function TaskRow({
       ) : (
         <label htmlFor={`task-${task.id}`} className="min-w-0 cursor-pointer">
           <span
-            className={`block truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7] ${
-              checked ? "line-through opacity-60" : ""
+            className={`relative block w-fit max-w-full truncate text-sm font-semibold transition-colors duration-300 ${
+              checked
+                ? "text-[#8A4368] dark:text-[#DF9EC0]"
+                : "text-[#1E131B] dark:text-[#F6EFF4]"
             }`}
           >
             {task.title}
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute start-0 top-1/2 h-px -translate-y-1/2 bg-[#8A4368] transition-[width] duration-300 ease-out motion-reduce:transition-none dark:bg-[#DF9EC0] ${
+                checked ? "w-full" : "w-0"
+              }`}
+            />
           </span>
           {subLabel && (
             <span
-              className={`mt-0.5 block truncate text-xs opacity-60 ${
+              className={`mt-0.5 block truncate text-xs ${MUTED_TEXT} ${
                 checked ? "line-through" : ""
               }`}
             >
@@ -275,7 +304,15 @@ function TaskRow({
   );
 }
 
-export default function TasksBoard({ className = "" }: { className?: string }) {
+export default function TasksBoard({
+  className = "",
+  frame,
+}: {
+  className?: string;
+  // Renders the board as a split-pane window: tasks on the left, `aside` on the right.
+  // `aside` may be a render function to receive the live search query.
+  frame?: { title: string; aside: ReactNode | ((query: string) => ReactNode) };
+}) {
   const t = useTranslations();
   const ws = useWorkspaceGate();
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -292,10 +329,12 @@ export default function TasksBoard({ className = "" }: { className?: string }) {
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [undoTask, setUndoTask] = useState<{ task: Task; index: number } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [query, setQuery] = useState("");
   const groupInputRef = useRef<HTMLInputElement>(null);
 
   const workspaceId = ws?.id ?? "";
-  const { groups, loaded: groupsLoaded, createGroup } = useTaskGroups(workspaceId);
+  const { groups, loaded: groupsLoaded, error: groupsError, createGroup } =
+    useTaskGroups(workspaceId);
 
   useEffect(() => {
     if (
@@ -362,17 +401,6 @@ export default function TasksBoard({ className = "" }: { className?: string }) {
   useEffect(() => {
     if (creatingGroup) groupInputRef.current?.focus();
   }, [creatingGroup]);
-
-  useEffect(() => {
-    if (
-      selectedGroupId &&
-      !groups.some(
-        (group) => group.id === selectedGroupId && (group.name ?? "").trim(),
-      )
-    ) {
-      setSelectedGroupId(null);
-    }
-  }, [groups, selectedGroupId]);
 
   async function handleToggle(task: Task) {
     setFb(null);
@@ -675,17 +703,29 @@ export default function TasksBoard({ className = "" }: { className?: string }) {
     }
   }
 
-  const visibleTasks = tasks.filter((task) => (task.title ?? "").trim().length > 0);
-  const validGroups = groups.filter((group) => (group.name ?? "").trim().length > 0);
+  const needle = query.trim().toLowerCase();
+  const matches = (text: string | null | undefined) =>
+    !needle || (text ?? "").toLowerCase().includes(needle);
+
+  const visibleTasks = tasks.filter(
+    (task) => (task.title ?? "").trim().length > 0 && matches(task.title),
+  );
+  const validGroups = groups.filter(
+    (group) =>
+      (group.name ?? "").trim().length > 0 &&
+      (!needle ||
+        matches(group.name) ||
+        visibleTasks.some((task) => task.group_id === group.id)),
+  );
   const groupIds = new Set(validGroups.map((group) => group.id));
   const rootTasks = visibleTasks.filter(
     (task) => !task.group_id || !groupIds.has(task.group_id),
   );
   const completedVisible = visibleTasks.filter((task) => task.is_completed).length;
   const busy = loading || !ws || !groupsLoaded;
-  const ADD_GRID =
-    "grid grid-cols-[2.75rem_minmax(0,1fr)_auto_auto] items-center gap-5";
   const showEmptyRoot = validGroups.length === 0 && rootTasks.length === 0;
+  const progress =
+    visibleTasks.length > 0 ? (completedVisible / visibleTasks.length) * 100 : 0;
 
   const rowFor = (task: Task) => (
     <TaskRow
@@ -701,106 +741,84 @@ export default function TasksBoard({ className = "" }: { className?: string }) {
     />
   );
 
-  if (loadFailed && fb) {
-    return (
-      <section className={`overflow-hidden ${CARD} ${className}`}>
-        <div className="border-b border-[#E2D8E0] px-6 py-5 dark:border-white/[0.08]">
-          <h2 className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
-            {t("dashboard.daily_tasks")}
-          </h2>
-        </div>
-        <div className="p-5">
-          <FeedbackBanner
-            kind={fb.kind}
-            label={fb.label}
-            raw={fb.raw}
-            onRetry={fb.onRetry}
-          />
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className={CARD}>
-      <div className="flex items-center justify-between border-b border-[#E2D8E0] px-6 py-5 dark:border-white/[0.08]">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-[#85587D] dark:bg-[#D8A8D3]" />
-          <h2 className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
-            {t("dashboard.daily_tasks")}
-          </h2>
-          <span className={`hidden sm:inline ${LABEL}`}>
-            {t("dashboard.today")}
-          </span>
-        </div>
-        <span className="shrink-0 text-xs opacity-60">
+  const pane = (
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className={PANE_LABEL}>{t("dashboard.today")}</p>
+        <p aria-live="polite" className={PANE_LABEL}>
           {completedVisible}/{visibleTasks.length} {t("dashboard.done")}
-        </span>
+        </p>
       </div>
 
-      {fb && (
-        <div className="fixed bottom-4 end-4 z-50 w-[min(22rem,calc(100vw-2rem))]">
-          <FeedbackBanner
-            kind={fb.kind}
-            label={fb.label}
-            raw={fb.raw}
-            onRetry={fb.onRetry}
-          />
-        </div>
-      )}
-
-      {busy ? (
-        <p className={`px-6 py-6 text-sm ${LABEL}`}>{t("loading")}</p>
+      {loadFailed && fb ? (
+        <FeedbackBanner
+          kind={fb.kind}
+          label={fb.label}
+          raw={fb.raw}
+          onRetry={fb.onRetry}
+        />
+      ) : busy ? (
+        <ul className="flex flex-col gap-1" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <li key={i} className={`${ROW_GRID} ${ROW_INSET}`}>
+              <span className={`h-[18px] w-[18px] justify-self-center rounded-[5px] ${PULSE}`} />
+              <span className={`h-4 rounded ${PULSE} ${i % 2 === 0 ? "w-4/5" : "w-3/5"}`} />
+              <span className={`h-6 w-24 rounded-md ${PULSE}`} />
+            </li>
+          ))}
+        </ul>
       ) : (
-        <>
-          <ul className="flex flex-col gap-1 px-6 py-3">
-            {validGroups.map((group) => {
-              const groupTasks = visibleTasks.filter(
-                (task) => task.group_id === group.id,
-              );
-              const groupDone = groupTasks.filter((task) => task.is_completed).length;
-              const open = !!expandedGroups[group.id];
+        <ul className="flex flex-col gap-1">
+          {validGroups.map((group) => {
+            const groupTasks = visibleTasks.filter(
+              (task) => task.group_id === group.id,
+            );
+            const groupDone = groupTasks.filter((task) => task.is_completed).length;
+            const open = !!expandedGroups[group.id] || (needle.length > 0 && groupTasks.length > 0);
 
-              return (
-                <li key={group.id}>
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => toggleGroup(group.id)}
-                    className={`${ROW_GRID} w-full rounded-xl py-6 text-left transition-colors duration-200 hover:bg-[#85587D]/5 dark:hover:bg-[#D8A8D3]/10`}
-                  >
-                    <span className="flex h-11 w-11 items-center justify-center text-[#151115]/60 dark:text-[#F8F4F7]/60">
-                      <ChevronIcon open={open} />
+            return (
+              <li key={group.id}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => toggleGroup(group.id)}
+                  className={`${ROW_GRID} ${ROW_INSET} ${ROW_HOVER} w-full text-left ${FOCUS_ROW}`}
+                >
+                  <span className="flex h-9 w-9 items-center justify-center text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
+                    <ChevronIcon open={open} />
+                  </span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <FolderIcon className={`h-4 w-4 shrink-0 ${ACCENT_TEXT}`} />
+                    <span className="truncate text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
+                      {group.name}
                     </span>
-                    <span className="flex min-w-0 items-center gap-2">
-                      <FolderIcon className="h-4 w-4 shrink-0 text-[#85587D] dark:text-[#D8A8D3]" />
-                      <span className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
-                        {group.name}
-                      </span>
-                    </span>
-                    <span className={`justify-self-end whitespace-nowrap ${LABEL}`}>
-                      {groupDone}/{groupTasks.length} {t("dashboard.done")}
-                    </span>
-                  </button>
-                  {open && groupTasks.length > 0 && (
-                    <ul className="pl-16">{groupTasks.map(rowFor)}</ul>
-                  )}
-                </li>
-              );
-            })}
-
-            {rootTasks.map(rowFor)}
-
-            {showEmptyRoot && (
-              <li className={`${ROW_GRID} py-6`}>
-                <span />
-                <p className={`truncate ${LABEL}`}>{t("tasks.empty")}</p>
-                <span />
+                  </span>
+                  <span className={`justify-self-end whitespace-nowrap ${PANE_LABEL}`}>
+                    {groupDone}/{groupTasks.length} {t("dashboard.done")}
+                  </span>
+                </button>
+                {open && groupTasks.length > 0 && (
+                  <ul className="ps-8">{groupTasks.map(rowFor)}</ul>
+                )}
               </li>
-            )}
+            );
+          })}
 
-            <li className="py-2">
-              {creatingGroup ? (
+          {rootTasks.map(rowFor)}
+
+          {showEmptyRoot && (
+            <li className={`${ROW_GRID} ${ROW_INSET}`}>
+              <span />
+              <p className={`truncate text-sm ${MUTED_TEXT}`}>
+                {needle ? t("grid.no_results") : t("tasks.empty")}
+              </p>
+              <span />
+            </li>
+          )}
+
+          <li className="flex flex-wrap items-center gap-2 py-1 ps-2.5">
+            {creatingGroup ? (
+              <>
                 <input
                   ref={groupInputRef}
                   value={groupName}
@@ -815,90 +833,172 @@ export default function TasksBoard({ className = "" }: { className?: string }) {
                     }
                   }}
                   placeholder={t("groups.placeholder")}
-                  className={`${LABEL} w-full border-none bg-transparent p-0 placeholder:opacity-40 focus:outline-none`}
+                  aria-label={t("groups.placeholder")}
+                  className={`${FIELD} w-56`}
                 />
-              ) : (
                 <button
                   type="button"
                   onClick={() => {
+                    setCreatingGroup(false);
                     setGroupName("");
-                    setCreatingGroup(true);
                   }}
-                  className={`${LABEL} transition-opacity duration-200 hover:opacity-100`}
+                  aria-label={t("cancel")}
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg text-[#1E131B]/80 transition-colors duration-200 hover:bg-[#1E131B]/10 hover:text-[#1E131B] dark:text-[#DF9EC0]/80 dark:hover:bg-[#171016]/10 dark:hover:text-[#F6EFF4] ${FOCUS_ROW}`}
                 >
-                  {t("groups.new")}
+                  <XIcon />
                 </button>
-              )}
-            </li>
-
-            <li className={`${ADD_GRID} py-6`}>
+              </>
+            ) : (
               <button
                 type="button"
-                onClick={handleAdd}
-                aria-label={t("add_task_aria")}
-                className={ADD_BUTTON}
-              >
-                <span className={ADD_VISUAL}>
-                  <PlusIcon />
-                </span>
-              </button>
-              <input
-                ref={titleInputRef}
-                value={newTitle}
-                onChange={(event) => setNewTitle(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") handleAdd();
+                onClick={() => {
+                  setGroupName("");
+                  setCreatingGroup(true);
                 }}
-                placeholder={t("dashboard.add_task_placeholder")}
-                className="h-10 w-full min-w-0 rounded-lg border border-[#E2D8E0] bg-white px-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-colors duration-200 focus:border-[#85587D] focus:outline-none focus:ring-2 focus:ring-[#85587D]/30 dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7] dark:placeholder:text-[#F8F4F7]/60 dark:focus:border-[#D8A8D3] dark:focus:ring-[#D8A8D3]/30"
-              />
-              <div className="flex h-10 items-center gap-1 rounded-lg border border-[#E2D8E0] bg-white px-2 dark:border-white/[0.08] dark:bg-[#141216]">
-                <FolderIcon className="h-4 w-4 shrink-0 text-[#85587D] dark:text-[#D8A8D3]" />
-                <select
-                  value={selectedGroupId ?? ""}
-                  onChange={(event) => setSelectedGroupId(event.target.value || null)}
-                  aria-label={t("groups.select")}
-                  className="h-full max-w-[9rem] cursor-pointer border-none bg-transparent pr-1 text-sm text-[#151115] focus:outline-none dark:text-[#F8F4F7]"
-                >
-                  <option value="">{t("groups.noGroup")}</option>
-                  {validGroups.map((group) => (
-                    <option key={group.id} value={group.id}>
-                      {group.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="font-mono tabular-nums">
-                <DatePicker
-                  value={newDue}
-                  onChange={setNewDue}
-                  placeholder={t("dashboard.due_date")}
-                  onPick={() => titleInputRef.current?.focus()}
-                />
-              </div>
-            </li>
-          </ul>
+                className={`rounded-lg px-2 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-[#1E131B]/10 dark:hover:bg-[#171016]/10 ${ACCENT_TEXT} ${FOCUS_ROW}`}
+              >
+                {t("groups.new")}
+              </button>
+            )}
+          </li>
 
-        </>
+          {groupsError && (
+            <li className="ps-2.5">
+              <p role="alert" className={`text-xs leading-5 ${MUTED_TEXT}`}>
+                {t("err_load")}{" "}
+                <span className="font-mono break-all text-red-600 dark:text-red-400">
+                  {groupsError}
+                </span>
+              </p>
+            </li>
+          )}
+
+          <li className="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={handleAdd}
+              aria-label={t("add_task_aria")}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${FOCUS_ROW}`}
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#DF9EC0] text-[#120D11] transition-all duration-200 hover:brightness-95 active:scale-95 dark:bg-[#DF9EC0] dark:text-[#120D11]">
+                <PlusIcon />
+              </span>
+            </button>
+            <input
+              ref={titleInputRef}
+              value={newTitle}
+              onChange={(event) => setNewTitle(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") handleAdd();
+              }}
+              placeholder={t("dashboard.add_task_placeholder")}
+              aria-label={t("dashboard.add_task_placeholder")}
+              className={`${FIELD} min-w-[10rem] flex-1`}
+            />
+            <GroupSelect
+              groups={validGroups}
+              value={selectedGroupId}
+              onChange={setSelectedGroupId}
+            />
+            <div className="font-mono tabular-nums">
+              <DatePicker
+                value={newDue}
+                onChange={setNewDue}
+                placeholder={t("dashboard.due_date")}
+                onPick={() => titleInputRef.current?.focus()}
+              />
+            </div>
+          </li>
+        </ul>
+      )}
+    </div>
+  );
+
+  const searchBar = (
+    <div className="relative flex items-center">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute start-3 flex text-[#1E131B]/80 dark:text-[#DF9EC0]/80"
+      >
+        <SearchIcon />
+      </span>
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={t("grid.search_placeholder")}
+        aria-label={t("grid.search_placeholder")}
+        className={`h-9 w-full rounded-lg bg-transparent ps-9 pe-9 text-sm text-[#1E131B] placeholder:text-[#1E131B]/45 transition-colors duration-200 hover:bg-[#1E131B]/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E131B] dark:text-[#F6EFF4] dark:placeholder:text-[#DF9EC0]/45 dark:hover:bg-[#171016]/5 dark:focus-visible:ring-[#120D11] [appearance:none] [&::-webkit-search-cancel-button]:appearance-none`}
+      />
+      {query && (
+        <button
+          type="button"
+          onClick={() => setQuery("")}
+          aria-label={t("grid.clear_search")}
+          className={`absolute end-2 flex h-6 w-6 items-center justify-center rounded-md text-[#1E131B]/80 transition-colors duration-200 hover:bg-[#1E131B]/10 hover:text-[#1E131B] dark:text-[#DF9EC0]/80 dark:hover:bg-[#171016]/10 dark:hover:text-[#F6EFF4] ${FOCUS_ROW}`}
+        >
+          <XIcon />
+        </button>
+      )}
+    </div>
+  );
+
+  const overlays = (
+    <>
+      {fb && !loadFailed && (
+        <div className="fixed bottom-4 end-4 z-50 w-[min(22rem,calc(100vw-2rem))]">
+          <FeedbackBanner
+            kind={fb.kind}
+            label={fb.label}
+            raw={fb.raw}
+            onRetry={fb.onRetry}
+          />
+        </div>
       )}
 
       {undoTask && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-lg border border-[#E2D8E0] bg-white px-4 py-2 shadow-xl dark:border-white/[0.08] dark:bg-[#141216]"
+          className={`fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-lg border bg-[#FCF7FA] px-4 py-2 shadow-xl ${HAIRLINE} dark:bg-[#211720]`}
         >
-          <span className={LABEL}>{t("tasks.deleted")}</span>
+          <span className={`text-xs tracking-normal ${MUTED_TEXT}`}>
+            {t("tasks.deleted")}
+          </span>
           <button
             type="button"
             onClick={() => void handleUndo()}
             disabled={deleting}
-            className="text-[11px] font-semibold tracking-widest text-[#85587D] hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#D8A8D3]"
+            className={`text-sm font-semibold hover:underline disabled:cursor-not-allowed disabled:opacity-50 ${ACCENT_TEXT}`}
           >
             {t("tasks.undo")}
           </button>
         </div>
       )}
+    </>
+  );
+
+  return (
+    <section className={className}>
+      <div className={WINDOW}>
+        <WindowFrame
+          title={frame?.title ?? t("dashboard.daily_tasks")}
+          progress={progress}
+          header={searchBar}
+        >
+          {frame ? (
+            <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr]">
+              <div className={`min-w-0 p-4 sm:p-6 md:border-e ${HAIRLINE}`}>{pane}</div>
+              <div className={`min-w-0 border-t p-4 sm:p-6 md:border-t-0 ${HAIRLINE}`}>
+                {typeof frame.aside === "function" ? frame.aside(query) : frame.aside}
+              </div>
+            </div>
+          ) : (
+            <div className="p-4 sm:p-6">{pane}</div>
+          )}
+        </WindowFrame>
+      </div>
+      {overlays}
     </section>
   );
 }

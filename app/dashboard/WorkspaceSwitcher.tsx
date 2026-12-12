@@ -79,7 +79,7 @@ export default function WorkspaceSwitcher() {
 
   if (!ready) {
     return (
-      <div className="h-12 w-full animate-pulse rounded-lg bg-[#E2D8E0] dark:bg-[#4A2E46]" />
+      <div className="h-12 w-full animate-pulse rounded-lg bg-[rgba(138,67,104,0.28)] dark:bg-[rgba(223,158,192,0.24)]" />
     );
   }
 
@@ -90,7 +90,7 @@ export default function WorkspaceSwitcher() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="flex w-full items-center justify-between rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm font-semibold text-[#151115] transition-all duration-200 dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7]"
+        className="flex w-full items-center justify-between rounded-lg border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] px-4 py-3 text-sm font-semibold text-[#1E131B] transition-all duration-200 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:text-[#F6EFF4]"
       >
         <span className="truncate">{activeWorkspace?.name ?? "No workspace"}</span>
         <Chevron open={open} />
@@ -99,7 +99,7 @@ export default function WorkspaceSwitcher() {
       {open && (
         <ul
           role="listbox"
-          className={`absolute left-0 right-0 z-40 mt-2 max-h-72 overflow-auto rounded-xl border border-[#E2D8E0] bg-white p-1 shadow-xl transition-all duration-200 origin-top dark:border-white/[0.08] dark:bg-[#141216] ${
+          className={`absolute left-0 right-0 z-40 mt-2 max-h-72 overflow-auto rounded-xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-1 shadow-xl transition-all duration-200 origin-top dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] ${
             shown ? "scale-100 opacity-100" : "scale-95 opacity-0"
           }`}
         >
@@ -118,10 +118,10 @@ export default function WorkspaceSwitcher() {
                     switchWorkspace(workspace.id);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-4 py-2.5 text-left text-sm transition-colors duration-200 hover:bg-[#85587D]/10 dark:hover:bg-[#D8A8D3]/10 ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-4 py-2.5 text-left text-sm transition-colors duration-200 hover:bg-[#1E131B]/10 dark:hover:bg-[#171016]/10 ${
                     active
-                      ? "font-semibold text-[#85587D] dark:text-[#D8A8D3]"
-                      : "text-[#151115] opacity-80 dark:text-[#F8F4F7]"
+                      ? "font-semibold text-[#1E131B] dark:text-[#F6EFF4]"
+                      : "text-[#1E131B] opacity-80 dark:text-[#F6EFF4]"
                   }`}
                 >
                   <span className="truncate">{workspace.name}</span>

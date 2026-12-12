@@ -62,9 +62,9 @@ export default function PasswordStrengthBar({
 
   return (
     <div>
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E2D8E0] dark:bg-[#4A2E46]">
+      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-md bg-[rgba(138,67,104,0.28)] dark:bg-[rgba(223,158,192,0.24)]">
         <div
-          className={`h-full rounded-full transition-all duration-500 ease-out ${
+          className={`h-full rounded-md transition-all duration-500 ease-out ${
             meta ? meta.color : ""
           }`}
           style={{ width: meta ? meta.width : "0%" }}

@@ -33,7 +33,7 @@
     "done": "zilizokamilika"
   },
   "tasks": {
-    "empty": "Hakuna kazi leo. Gridi iko wazi.",
+    "empty": "Hakuna kitu kwenye ubao. Ongeza kazi ya leo au pumzika mchana.",
     "edit": "Hariri kazi",
     "delete": "Futa kazi",
     "deleted": "Kazi imefutwa",
@@ -264,7 +264,9 @@
     "view": "Tazama",
     "start": "Anza kipima muda",
     "pause": "Simamisha kipima muda",
-    "reset": "Weka upya"
+    "reset": "Weka upya",
+    "billable": "Saa ya malipo · {client}",
+    "billable_idle": "Saa ya malipo"
   },
   "groups": {
     "new": "+ Kundi jipya",
@@ -272,6 +274,26 @@
     "move": "Hamisha kwenye kundi",
     "placeholder": "Jina la kundi",
     "select": "Chagua kundi"
+  },
+  "grid": {
+    "client": "Mteja",
+    "since": "Tangu",
+    "client_since": "Mteja tangu {date}",
+    "new_invoice_for": "Anzisha ankara kwa {client} →",
+    "new_invoice": "Anzisha ankara →",
+    "search_placeholder": "Tafuta kwenye gridi ya leo...",
+    "clear_search": "Futa utafutaji",
+    "no_results": "Hakuna matokeo."
+  },
+  "inv": {
+    "client": "Mteja",
+    "items": "Mistari ya ankara",
+    "description": "Maelezo",
+    "amount": "Kiasi",
+    "add_item": "Ongeza mstari",
+    "remove_item": "Ondoa mstari",
+    "total": "Jumla",
+    "need_items": "Ongeza mstari wenye maelezo na kiasi angalau moja."
   },
   "price_includes_starter": "Kila kitu cha Starter",
   "price_includes_pro": "Kila kitu cha Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "Msaada wa kipaumbele",
   "feat_multiseat": "Ufikiaji wa timu wa viti vingi",
   "feat_roles": "Ruhusa za majukumu",
-  "feat_white_label": "Tovuti ya mteja ya white-label"
+  "feat_white_label": "Tovuti ya mteja ya white-label",
+  "daylight": "Mchana",
+  "late_night": "Usiku"
 }

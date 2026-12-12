@@ -33,7 +33,7 @@
     "done": "erledigt"
   },
   "tasks": {
-    "empty": "Nichts für heute. Das Raster ist frei.",
+    "empty": "Nichts auf dem Brett. Trage das heutige Ergebnis ein oder nimm dir den Nachmittag frei.",
     "edit": "Aufgabe bearbeiten",
     "delete": "Aufgabe löschen",
     "deleted": "Aufgabe gelöscht",
@@ -264,7 +264,9 @@
     "view": "Ansehen",
     "start": "Timer starten",
     "pause": "Timer pausieren",
-    "reset": "Zurücksetzen"
+    "reset": "Zurücksetzen",
+    "billable": "Abrechenbare Uhr · {client}",
+    "billable_idle": "Abrechenbare Uhr"
   },
   "groups": {
     "new": "+ Neue Gruppe",
@@ -272,6 +274,26 @@
     "move": "In Gruppe verschieben",
     "placeholder": "Gruppenname",
     "select": "Gruppe auswählen"
+  },
+  "grid": {
+    "client": "Kunde",
+    "since": "Seit",
+    "client_since": "Kunde seit {date}",
+    "new_invoice_for": "Neue Rechnung für {client} →",
+    "new_invoice": "Neue Rechnung →",
+    "search_placeholder": "Im Tagesraster suchen...",
+    "clear_search": "Suche löschen",
+    "no_results": "Keine Treffer."
+  },
+  "inv": {
+    "client": "Kunde",
+    "items": "Rechnungspositionen",
+    "description": "Beschreibung",
+    "amount": "Betrag",
+    "add_item": "Position hinzufügen",
+    "remove_item": "Position entfernen",
+    "total": "Gesamt",
+    "need_items": "Fügen Sie mindestens eine Position mit Beschreibung und Betrag hinzu."
   },
   "price_includes_starter": "Alles aus Starter",
   "price_includes_pro": "Alles aus Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "Prioritäts-Support",
   "feat_multiseat": "Teamzugang mit mehreren Sitzen",
   "feat_roles": "Rollenberechtigungen",
-  "feat_white_label": "White-Label-Kundenportal"
+  "feat_white_label": "White-Label-Kundenportal",
+  "daylight": "Tageslicht",
+  "late_night": "Nachts"
 }

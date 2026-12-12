@@ -33,7 +33,7 @@
     "done": "已完成"
   },
   "tasks": {
-    "empty": "今天没有截止任务。网格是清的。",
+    "empty": "看板上没有任务。添加今天的交付内容，或者干脆休息一下午。",
     "edit": "编辑任务",
     "delete": "删除任务",
     "deleted": "任务已删除",
@@ -264,7 +264,9 @@
     "view": "查看",
     "start": "开始计时",
     "pause": "暂停计时",
-    "reset": "重置"
+    "reset": "重置",
+    "billable": "计费时钟 · {client}",
+    "billable_idle": "计费时钟"
   },
   "groups": {
     "new": "+ 新建分组",
@@ -272,6 +274,26 @@
     "move": "移动到分组",
     "placeholder": "分组名称",
     "select": "选择分组"
+  },
+  "grid": {
+    "client": "客户",
+    "since": "注册时间",
+    "client_since": "自 {date} 起合作的客户",
+    "new_invoice_for": "为 {client} 新建发票 →",
+    "new_invoice": "新建发票 →",
+    "search_placeholder": "在每日网格中搜索...",
+    "clear_search": "清除搜索",
+    "no_results": "没有匹配结果。"
+  },
+  "inv": {
+    "client": "客户",
+    "items": "明细项",
+    "description": "描述",
+    "amount": "金额",
+    "add_item": "添加明细项",
+    "remove_item": "删除明细项",
+    "total": "合计",
+    "need_items": "请至少添加一条填写了描述和金额的明细项。"
   },
   "price_includes_starter": "包含 Starter 全部功能",
   "price_includes_pro": "包含 Pro 全部功能",
@@ -281,5 +303,7 @@
   "feat_priority_support": "优先支持",
   "feat_multiseat": "多席位团队访问",
   "feat_roles": "角色权限",
-  "feat_white_label": "白标客户门户"
+  "feat_white_label": "白标客户门户",
+  "daylight": "日光",
+  "late_night": "深夜"
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import FolderIcon from "@/app/components/FolderIcon";
+import { FOCUS_ROW, POPOVER } from "@/app/components/dashboardStyles";
 import type { TaskGroup } from "@/app/components/useTaskGroups";
 
 export default function TaskGroupMenu({
@@ -16,7 +17,15 @@ export default function TaskGroupMenu({
 }) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
+
+  function toggle() {
+    const rect = wrapper.current?.getBoundingClientRect();
+    // Open upward when the row sits low in the viewport so the menu is not clipped.
+    setUp(!!rect && window.innerHeight - rect.bottom < 220);
+    setOpen((value) => !value);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -42,17 +51,17 @@ export default function TaskGroupMenu({
   }
 
   const itemClass =
-    "block w-full rounded-lg px-3 py-2 text-left text-sm text-[#151115]/80 transition-colors duration-200 hover:bg-[#85587D]/10 hover:text-[#85587D] dark:text-[#F8F4F7]/80 dark:hover:bg-[#D8A8D3]/10 dark:hover:text-[#D8A8D3]";
+    "block w-full rounded-lg px-3 py-2 text-left text-sm text-[#1E131B]/80 transition-colors duration-200 hover:bg-[#1E131B]/10 hover:text-[#1E131B] dark:text-[#DF9EC0]/80 dark:hover:bg-[#171016]/10 dark:hover:text-[#F6EFF4]";
 
   return (
     <div className="relative" ref={wrapper}>
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={toggle}
         aria-label={t("groups.move")}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-7 w-7 items-center justify-center rounded-md text-[#151115]/40 transition-colors duration-200 hover:bg-[#85587D]/10 hover:text-[#85587D] focus:outline-none focus:ring-2 focus:ring-[#85587D]/30 dark:text-[#F8F4F7]/40 dark:hover:bg-[#D8A8D3]/10 dark:hover:text-[#D8A8D3] dark:focus:ring-[#D8A8D3]/30"
+        className={`flex h-7 w-7 items-center justify-center rounded-md text-[#1E131B]/80 transition-colors duration-200 hover:bg-[#1E131B]/10 hover:text-[#1E131B] dark:text-[#DF9EC0]/80 dark:hover:bg-[#171016]/10 dark:hover:text-[#F6EFF4] ${FOCUS_ROW}`}
       >
         <FolderIcon />
       </button>
@@ -60,7 +69,9 @@ export default function TaskGroupMenu({
       {open && (
         <div
           role="menu"
-          className="absolute end-0 top-full z-50 mt-2 w-48 rounded-xl border border-[#E2D8E0] bg-white p-1 shadow-xl dark:border-white/[0.08] dark:bg-[#141216]"
+          className={`absolute end-0 z-50 w-48 ${POPOVER} ${
+            up ? "bottom-full mb-2" : "top-full mt-2"
+          }`}
         >
           <button
             type="button"

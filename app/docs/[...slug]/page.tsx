@@ -51,10 +51,10 @@ export default async function DocPage({ params }: Params) {
     <article className="max-w-5xl">
       <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_200px] xl:gap-10">
         <div className="min-w-0 max-w-3xl">
-          <h1 className="text-3xl font-bold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+          <h1 className="text-3xl font-bold tracking-tight text-[#1E131B] dark:text-[#F6EFF4]">
             {doc.meta.title}
           </h1>
-          <p className="mt-3 text-base leading-7 text-[#151115]/70 dark:text-[#F8F4F7]/70">
+          <p className="mt-3 text-base leading-7 text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
             {doc.meta.description}
           </p>
 
@@ -68,14 +68,14 @@ export default async function DocPage({ params }: Params) {
 
           <nav
             aria-label={NAV_LABEL}
-            className="mt-10 flex flex-wrap justify-between gap-4 border-t border-[#E2D8E0] pt-6 dark:border-[#4A2E46]"
+            className="mt-10 flex flex-wrap justify-between gap-4 border-t border-[rgba(138,67,104,0.28)] pt-6 dark:border-[rgba(223,158,192,0.24)]"
           >
             {prev ? (
               <Link href={`/docs/${prev.slug}`} className="group max-w-[45%]">
                 <span className="block text-[11px] font-semibold tracking-widest opacity-50">
                   {PREV_LABEL}
                 </span>
-                <span className="mt-1 block text-sm font-medium text-[#85587D] group-hover:underline dark:text-[#D8A8D3]">
+                <span className="mt-1 block text-sm font-medium text-[#1E131B] group-hover:underline dark:text-[#F6EFF4]">
                   ← {prev.title}
                 </span>
               </Link>
@@ -90,18 +90,18 @@ export default async function DocPage({ params }: Params) {
                 <span className="block text-[11px] font-semibold tracking-widest opacity-50">
                   {NEXT_LABEL}
                 </span>
-                <span className="mt-1 block text-sm font-medium text-[#85587D] group-hover:underline dark:text-[#D8A8D3]">
+                <span className="mt-1 block text-sm font-medium text-[#1E131B] group-hover:underline dark:text-[#F6EFF4]">
                   {next.title} →
                 </span>
               </Link>
             )}
           </nav>
 
-          <div className="mt-8 rounded-xl border border-[#E2D8E0] bg-white p-4 text-sm text-[#151115]/70 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7]/70">
+          <div className="mt-8 rounded-xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-4 text-sm text-[#1E131B]/70 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:text-[#DF9EC0]/70">
             {SUPPORT_TEXT}{" "}
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
-              className="font-medium text-[#85587D] hover:underline dark:text-[#D8A8D3]"
+              className="font-medium text-[#1E131B] hover:underline dark:text-[#F6EFF4]"
             >
               {SUPPORT_EMAIL}
             </a>
@@ -114,12 +114,12 @@ export default async function DocPage({ params }: Params) {
               <p className="text-[11px] font-semibold tracking-widest opacity-50">
                 {TOC_LABEL}
               </p>
-              <ul className="mt-3 flex flex-col gap-2 border-l border-[#E2D8E0] pl-3 dark:border-[#4A2E46]">
+              <ul className="mt-3 flex flex-col gap-2 border-l border-[rgba(138,67,104,0.28)] pl-3 dark:border-[rgba(223,158,192,0.24)]">
                 {headings.map((heading) => (
                   <li key={heading.id} className={heading.depth === 3 ? "pl-3" : ""}>
                     <a
                       href={`#${heading.id}`}
-                      className="block text-xs leading-5 text-[#151115]/70 transition-colors duration-200 hover:text-[#85587D] dark:text-[#F8F4F7]/70 dark:hover:text-[#D8A8D3]"
+                      className="block text-xs leading-5 text-[#1E131B]/70 transition-colors duration-200 hover:text-[#1E131B] dark:text-[#DF9EC0]/70 dark:hover:text-[#F6EFF4]"
                     >
                       {heading.text}
                     </a>

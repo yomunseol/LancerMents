@@ -33,7 +33,7 @@
     "done": "done"
   },
   "tasks": {
-    "empty": "Nothing due today. The grid is clear.",
+    "empty": "Nothing on the board. Add today's deliverable or take the afternoon off.",
     "edit": "Edit task",
     "delete": "Delete task",
     "deleted": "Task deleted",
@@ -264,7 +264,9 @@
     "view": "View",
     "start": "Start timer",
     "pause": "Pause timer",
-    "reset": "Reset"
+    "reset": "Reset",
+    "billable": "Billable clock · {client}",
+    "billable_idle": "Billable clock"
   },
   "groups": {
     "new": "+ New group",
@@ -272,6 +274,26 @@
     "move": "Move to group",
     "placeholder": "Group name",
     "select": "Select group"
+  },
+  "grid": {
+    "client": "Client",
+    "since": "Since",
+    "client_since": "Client since {date}",
+    "new_invoice_for": "New invoice for {client} →",
+    "new_invoice": "New invoice →",
+    "search_placeholder": "Search in daily grid...",
+    "clear_search": "Clear search",
+    "no_results": "No matches."
+  },
+  "inv": {
+    "client": "Client",
+    "items": "Line items",
+    "description": "Description",
+    "amount": "Amount",
+    "add_item": "Add line item",
+    "remove_item": "Remove line item",
+    "total": "Total",
+    "need_items": "Add at least one line item with a description and an amount."
   },
   "price_includes_starter": "Everything in Starter",
   "price_includes_pro": "Everything in Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "Priority support",
   "feat_multiseat": "Multi-seat team access",
   "feat_roles": "Role permissions",
-  "feat_white_label": "White-label client portal"
+  "feat_white_label": "White-label client portal",
+  "daylight": "Daylight",
+  "late_night": "Late Night"
 }

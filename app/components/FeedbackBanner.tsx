@@ -12,10 +12,24 @@ export type FeedbackState =
     }
   | null;
 
+function describeError(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "object") {
+    const record = error as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown };
+    const message = typeof record.message === "string" ? record.message : "";
+    const details = typeof record.details === "string" ? record.details : "";
+    const hint = typeof record.hint === "string" ? record.hint : "";
+    const code = typeof record.code === "string" ? record.code : "";
+    const parts = [message, details, hint].filter(Boolean);
+    if (parts.length > 0) return code ? `${parts.join(" ")} (${code})` : parts.join(" ");
+  }
+  return String(error);
+}
+
 /** Map a thrown/returned error to a raw technical reason. */
 export function rawReason(error: unknown): string {
   if (error == null) return "Network unreachable";
-  const message = error instanceof Error ? error.message : String(error);
+  const message = describeError(error);
   if (
     /failed to fetch|networkerror|network request failed|fetch failed|load failed|networkerror|err_internet/i.test(
       message,

@@ -33,7 +33,7 @@
     "done": "완료"
   },
   "tasks": {
-    "empty": "오늘 마감 없음. 그리드가 비어 있습니다.",
+    "empty": "보드가 비어 있습니다. 오늘의 결과물을 추가하거나 오후는 쉬어 가세요.",
     "edit": "작업 편집",
     "delete": "작업 삭제",
     "deleted": "작업이 삭제되었습니다",
@@ -264,7 +264,9 @@
     "view": "보기",
     "start": "타이머 시작",
     "pause": "타이머 일시정지",
-    "reset": "초기화"
+    "reset": "초기화",
+    "billable": "청구 타이머 · {client}",
+    "billable_idle": "청구 타이머"
   },
   "groups": {
     "new": "+ 새 그룹",
@@ -272,6 +274,26 @@
     "move": "그룹으로 이동",
     "placeholder": "그룹 이름",
     "select": "그룹 선택"
+  },
+  "grid": {
+    "client": "클라이언트",
+    "since": "등록",
+    "client_since": "{date}부터 등록된 클라이언트",
+    "new_invoice_for": "{client} 인보이스 만들기 →",
+    "new_invoice": "인보이스 만들기 →",
+    "search_placeholder": "데일리 그리드에서 검색...",
+    "clear_search": "검색 지우기",
+    "no_results": "일치 항목 없음."
+  },
+  "inv": {
+    "client": "클라이언트",
+    "items": "항목",
+    "description": "내용",
+    "amount": "금액",
+    "add_item": "항목 추가",
+    "remove_item": "항목 삭제",
+    "total": "합계",
+    "need_items": "내용과 금액을 입력한 항목을 하나 이상 추가하세요."
   },
   "price_includes_starter": "Starter의 모든 기능",
   "price_includes_pro": "Pro의 모든 기능",
@@ -281,5 +303,7 @@
   "feat_priority_support": "우선 지원",
   "feat_multiseat": "다중 좌석 팀 액세스",
   "feat_roles": "역할 권한",
-  "feat_white_label": "화이트라벨 클라이언트 포털"
+  "feat_white_label": "화이트라벨 클라이언트 포털",
+  "daylight": "주간",
+  "late_night": "야간"
 }

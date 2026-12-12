@@ -143,8 +143,8 @@ export default function NotesPage() {
   if (loading && ws?.id) {
     return (
       <div className="flex flex-col gap-3">
-        <div className="h-10 w-48 animate-pulse rounded-lg bg-[#E2D8E0] dark:bg-[#4A2E46]" />
-        <div className="h-64 animate-pulse rounded-2xl bg-[#E2D8E0] dark:bg-[#4A2E46]" />
+        <div className="h-10 w-48 animate-pulse rounded-lg bg-[rgba(138,67,104,0.28)] dark:bg-[rgba(223,158,192,0.24)]" />
+        <div className="h-64 animate-pulse rounded-2xl bg-[rgba(138,67,104,0.28)] dark:bg-[rgba(223,158,192,0.24)]" />
       </div>
     );
   }
@@ -154,7 +154,7 @@ export default function NotesPage() {
   if (fb?.kind === "error" && fb.onRetry) {
     return (
       <div>
-        <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+        <h1 className="text-2xl font-bold text-[#1E131B] dark:text-[#F6EFF4]">
           {t("notes")}
         </h1>
         <div className="mt-6">
@@ -170,7 +170,7 @@ export default function NotesPage() {
   }
 
   const newButtonClass =
-    "inline-flex items-center gap-2 rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#151115]";
+    "inline-flex items-center gap-2 rounded-lg bg-[#DF9EC0] px-4 py-2 text-sm font-semibold text-[#120D11] transition-colors duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#DF9EC0] dark:text-[#120D11]";
 
   const rail = (
     <aside className="w-full shrink-0 md:w-64">
@@ -178,7 +178,7 @@ export default function NotesPage() {
         type="button"
         onClick={createNote}
         disabled={creating || !ws?.id}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E2D8E0] p-3 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:border-[#85587D] hover:bg-[#85587D]/5 disabled:opacity-50 dark:border-white/[0.08] dark:text-[#F8F4F7] dark:hover:border-[#D8A8D3] dark:hover:bg-[#D8A8D3]/5"
+        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[rgba(138,67,104,0.28)] p-3 text-sm font-semibold text-[#1E131B] transition-colors duration-200 hover:border-[#1E131B] hover:bg-[#1E131B]/5 disabled:opacity-50 dark:border-[rgba(223,158,192,0.24)] dark:text-[#F6EFF4] dark:hover:border-[#120D11] dark:hover:bg-[#171016]/5"
       >
         <PlusIcon />
         {t("new_note")}
@@ -186,7 +186,7 @@ export default function NotesPage() {
 
       {pinned.length > 0 && (
         <div className="mt-6">
-          <p className="text-[11px] font-medium tracking-normal text-[#151115]/50 dark:text-[#F8F4F7]/50">
+          <p className="text-[11px] font-medium tracking-normal text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
             {t("pinned")}
           </p>
           <ul className="mt-2 flex gap-2 overflow-x-auto pb-1 md:flex-col md:gap-1 md:overflow-visible md:pb-0">
@@ -197,8 +197,8 @@ export default function NotesPage() {
                   onClick={() => setSelectedId(note.id)}
                   className={`max-w-[14rem] shrink-0 truncate rounded-lg px-3 py-2 text-left text-sm transition-colors duration-200 md:w-full ${
                     note.id === selectedId
-                      ? "bg-[#85587D]/10 text-[#85587D] dark:bg-[#D8A8D3]/10 dark:text-[#D8A8D3]"
-                      : "text-[#151115]/80 hover:bg-[#85587D]/5 dark:text-[#F8F4F7]/80"
+                      ? "bg-[#1E131B]/10 text-[#1E131B] dark:bg-[#DF9EC0]/10 dark:text-[#F6EFF4]"
+                      : "text-[#1E131B]/80 hover:bg-[#1E131B]/5 dark:text-[#DF9EC0]/80"
                   }`}
                 >
                   {note.title || t("new_note")}
@@ -209,7 +209,7 @@ export default function NotesPage() {
         </div>
       )}
 
-      <p className="mt-6 text-[11px] font-medium tracking-normal text-[#151115]/50 dark:text-[#F8F4F7]/50">
+      <p className="mt-6 text-[11px] font-medium tracking-normal text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
         {t("notes")}
       </p>
       <ul className="mt-2 flex gap-2 overflow-x-auto pb-1 md:max-h-[45vh] md:flex-col md:gap-1 md:overflow-x-visible md:overflow-y-auto md:pb-0">
@@ -220,8 +220,8 @@ export default function NotesPage() {
               onClick={() => setSelectedId(note.id)}
               className={`w-full truncate rounded-lg px-3 py-2 text-left text-sm transition-colors duration-200 ${
                 note.id === selectedId
-                  ? "bg-[#85587D]/10 text-[#85587D] dark:bg-[#D8A8D3]/10 dark:text-[#D8A8D3]"
-                  : "text-[#151115]/80 hover:bg-[#85587D]/5 dark:text-[#F8F4F7]/80"
+                  ? "bg-[#1E131B]/10 text-[#1E131B] dark:bg-[#DF9EC0]/10 dark:text-[#F6EFF4]"
+                  : "text-[#1E131B]/80 hover:bg-[#1E131B]/5 dark:text-[#DF9EC0]/80"
               }`}
             >
               {note.title || t("new_note")}
@@ -235,7 +235,7 @@ export default function NotesPage() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">{t("notes")}</h1>
+        <h1 className="text-2xl font-bold text-[#1E131B] dark:text-[#F6EFF4]">{t("notes")}</h1>
         <button
           type="button"
           onClick={createNote}
@@ -255,7 +255,7 @@ export default function NotesPage() {
         {rail}
 
         {selected ? (
-            <div className="min-w-0 flex-1 rounded-2xl border border-[#E2D8E0] bg-white p-6 dark:border-white/[0.08] dark:bg-[#141216]">
+            <div className="min-w-0 flex-1 rounded-2xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-6 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]">
               <input
                 ref={titleRef}
                 value={selected.title}
@@ -268,7 +268,7 @@ export default function NotesPage() {
                 }
                 onBlur={(event) => persist(selected, { title: event.target.value })}
                 placeholder={t("new_note")}
-                className="w-full border-0 bg-transparent text-xl font-bold text-[#151115] outline-none focus:ring-0 dark:text-[#F8F4F7]"
+                className="w-full border-0 bg-transparent text-xl font-bold text-[#1E131B] outline-none focus:ring-0 dark:text-[#F6EFF4]"
               />
               <textarea
                 value={selected.content}
@@ -280,12 +280,12 @@ export default function NotesPage() {
                   )
                 }
                 onBlur={(event) => persist(selected, { content: event.target.value })}
-                className="mt-4 h-[50vh] w-full resize-none border-0 bg-transparent text-sm leading-7 text-[#151115]/85 outline-none dark:text-[#F8F4F7]/85"
+                className="mt-4 h-[50vh] w-full resize-none border-0 bg-transparent text-sm leading-7 text-[#1E131B]/85 outline-none dark:text-[#DF9EC0]/85"
               />
             </div>
         ) : (
-          <div className="min-w-0 flex-1 rounded-2xl border border-[#E2D8E0] bg-white p-10 text-center dark:border-white/[0.08] dark:bg-[#141216]">
-            <p className="text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">{t("empty_notes")}</p>
+          <div className="min-w-0 flex-1 rounded-2xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-10 text-center dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]">
+            <p className="text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">{t("empty_notes")}</p>
             <button
               type="button"
               onClick={createNote}

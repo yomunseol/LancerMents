@@ -33,7 +33,7 @@
     "done": "完了"
   },
   "tasks": {
-    "empty": "本日の締切なし。グリッドは空です。",
+    "empty": "ボードは空です。今日の成果を追加するか、午後は休みましょう。",
     "edit": "タスクを編集",
     "delete": "タスクを削除",
     "deleted": "タスクを削除しました",
@@ -264,7 +264,9 @@
     "view": "表示",
     "start": "タイマー開始",
     "pause": "一時停止",
-    "reset": "リセット"
+    "reset": "リセット",
+    "billable": "請求タイマー · {client}",
+    "billable_idle": "請求タイマー"
   },
   "groups": {
     "new": "+ 新しいグループ",
@@ -272,6 +274,26 @@
     "move": "グループへ移動",
     "placeholder": "グループ名",
     "select": "グループを選択"
+  },
+  "grid": {
+    "client": "クライアント",
+    "since": "登録",
+    "client_since": "{date} からのクライアント",
+    "new_invoice_for": "{client} の請求書を作成 →",
+    "new_invoice": "請求書を作成 →",
+    "search_placeholder": "デイリーグリッドを検索...",
+    "clear_search": "検索をクリア",
+    "no_results": "一致なし。"
+  },
+  "inv": {
+    "client": "クライアント",
+    "items": "明細",
+    "description": "内容",
+    "amount": "金額",
+    "add_item": "明細を追加",
+    "remove_item": "明細を削除",
+    "total": "合計",
+    "need_items": "内容と金額を入力した明細を1つ以上追加してください。"
   },
   "price_includes_starter": "Starter のすべて",
   "price_includes_pro": "Pro のすべて",
@@ -281,5 +303,7 @@
   "feat_priority_support": "優先サポート",
   "feat_multiseat": "複数シートのチームアクセス",
   "feat_roles": "ロール権限",
-  "feat_white_label": "ホワイトラベルのクライアントポータル"
+  "feat_white_label": "ホワイトラベルのクライアントポータル",
+  "daylight": "昼光",
+  "late_night": "夜間"
 }

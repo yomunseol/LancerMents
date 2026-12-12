@@ -33,7 +33,7 @@
     "done": "готово"
   },
   "tasks": {
-    "empty": "На сегодня ничего. Сетка свободна.",
+    "empty": "На доске пусто. Добавьте задачу на сегодня или отдохните после обеда.",
     "edit": "Изменить задачу",
     "delete": "Удалить задачу",
     "deleted": "Задача удалена",
@@ -264,7 +264,9 @@
     "view": "Открыть",
     "start": "Запустить таймер",
     "pause": "Пауза",
-    "reset": "Сброс"
+    "reset": "Сброс",
+    "billable": "Оплачиваемое время · {client}",
+    "billable_idle": "Оплачиваемое время"
   },
   "groups": {
     "new": "+ Новая группа",
@@ -272,6 +274,26 @@
     "move": "Переместить в группу",
     "placeholder": "Название группы",
     "select": "Выбрать группу"
+  },
+  "grid": {
+    "client": "Клиент",
+    "since": "С",
+    "client_since": "Клиент с {date}",
+    "new_invoice_for": "Новый счёт для {client} →",
+    "new_invoice": "Новый счёт →",
+    "search_placeholder": "Поиск в дневной сетке...",
+    "clear_search": "Очистить поиск",
+    "no_results": "Совпадений нет."
+  },
+  "inv": {
+    "client": "Клиент",
+    "items": "Позиции счёта",
+    "description": "Описание",
+    "amount": "Сумма",
+    "add_item": "Добавить позицию",
+    "remove_item": "Удалить позицию",
+    "total": "Итого",
+    "need_items": "Добавьте хотя бы одну позицию с описанием и суммой."
   },
   "price_includes_starter": "Всё из Starter",
   "price_includes_pro": "Всё из Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "Приоритетная поддержка",
   "feat_multiseat": "Доступ для команды (несколько мест)",
   "feat_roles": "Права по ролям",
-  "feat_white_label": "White-label портал для клиентов"
+  "feat_white_label": "White-label портал для клиентов",
+  "daylight": "Дневной свет",
+  "late_night": "Ночь"
 }

@@ -40,14 +40,14 @@ export default function Feedback({ page }: { page: string }) {
   }
 
   return (
-    <section className="mt-12 rounded-xl border border-[#E2D8E0] bg-white p-5 dark:border-[#4A2E46] dark:bg-[#221C21]">
+    <section className="mt-12 rounded-xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-5 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]">
       {done ? (
         <p className="text-sm font-medium text-green-600 dark:text-green-400">
           {t("feedback_recorded")}
         </p>
       ) : (
         <>
-          <p className="text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+          <p className="text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]">
             {t("helpful_q")}
           </p>
           <div className="mt-3 flex gap-2">
@@ -55,7 +55,7 @@ export default function Feedback({ page }: { page: string }) {
               type="button"
               onClick={() => send(true)}
               disabled={busy}
-              className="rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#151115]"
+              className="rounded-lg bg-[#DF9EC0] px-4 py-2 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#DF9EC0] dark:text-[#120D11]"
             >
               Yes
             </button>
@@ -63,7 +63,7 @@ export default function Feedback({ page }: { page: string }) {
               type="button"
               onClick={() => send(false)}
               disabled={busy}
-              className="rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg disabled:opacity-50 dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+              className="rounded-lg border border-[rgba(138,67,104,0.28)] px-4 py-2 text-sm font-semibold text-[#1E131B] transition-all duration-200 hover:shadow-lg disabled:opacity-50 dark:border-[rgba(223,158,192,0.24)] dark:text-[#F6EFF4]"
             >
               No
             </button>

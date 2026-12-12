@@ -144,15 +144,15 @@ export default function Verify2faPage() {
   }
 
   const inputClass =
-    "w-full max-w-[280px] mx-auto rounded-xl border border-[#E2D8E0] bg-[#F8F4F7] px-4 py-4 text-center font-mono text-2xl tracking-[0.5em] text-[#151115] outline-none transition-all duration-200 focus:ring-2 focus:ring-[#85587D] dark:border-[#4A2E46] dark:bg-[#151115] dark:text-[#F8F4F7] dark:focus:ring-[#D8A8D3]";
+    "w-full max-w-[280px] mx-auto rounded-xl border border-[rgba(138,67,104,0.28)] bg-[#F3E7EE] px-4 py-4 text-center font-mono text-2xl tracking-[0.5em] text-[#1E131B] outline-none transition-all duration-200 focus:ring-2 focus:ring-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#DF9EC0] dark:text-[#120D11] dark:focus:ring-[#120D11]";
 
   return (
-    <main className="mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
+    <main className="mx-auto mt-20 max-w-md rounded-2xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-8 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]">
       <div className="text-center">
-        <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+        <h1 className="text-2xl font-bold text-[#1E131B] dark:text-[#F6EFF4]">
           {t("verify_title")}
         </h1>
-        <p className="mt-2 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
+        <p className="mt-2 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
           {t("verify_subtitle")}
         </p>
       </div>
@@ -165,7 +165,7 @@ export default function Verify2faPage() {
             <button
               type="button"
               onClick={sendCode}
-              className="w-full max-w-[280px] rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]"
+              className="w-full max-w-[280px] rounded-lg bg-[#DF9EC0] px-4 py-3 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#DF9EC0] dark:text-[#120D11]"
             >
               {t("resend")}
             </button>
@@ -185,7 +185,7 @@ export default function Verify2faPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full max-w-[280px] rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#151115]"
+                className="w-full max-w-[280px] rounded-lg bg-[#DF9EC0] px-4 py-3 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#DF9EC0] dark:text-[#120D11]"
               >
                 {t("continue")}
               </button>
@@ -197,7 +197,7 @@ export default function Verify2faPage() {
               type="button"
               onClick={sendCode}
               disabled={cooldown > 0}
-              className="text-sm font-medium text-[#85587D] transition-all duration-200 hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#D8A8D3]"
+              className="text-sm font-medium text-[#1E131B] transition-all duration-200 hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#F6EFF4]"
             >
               {cooldown > 0 ? `${t("resend")} (${cooldown}s)` : t("resend")}
             </button>

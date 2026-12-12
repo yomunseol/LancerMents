@@ -6,11 +6,15 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { canonicalPlan, type CanonicalPlan } from "@/lib/profile";
-import { LOCALE_LABELS, LOCALE_ORDER } from "@/lib/i18n/vocab";
 import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
+import LanguageSelect from "@/app/components/LanguageSelect";
+import {
+  FOCUS_ROW,
+  MUTED_TEXT,
+} from "@/app/components/dashboardStyles";
 import { useProfile } from "../ProfileContext";
 
 const BUSINESS_TYPES = [
@@ -28,12 +32,17 @@ const PLAN_LABELS: Record<CanonicalPlan, { name: string; price: string }> = {
 };
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm text-[#151115] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7] dark:focus:ring-[#D8A8D3]";
+  "w-full rounded-lg border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] px-4 py-3 text-sm text-[#1E131B] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:text-[#F6EFF4] dark:focus:ring-[#120D11]";
+
+const CARD =
+  "rounded-xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-6 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]";
+
+const PRIMARY_BUTTON = `rounded-md bg-[#DF9EC0] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#DF9EC0] dark:text-[#120D11] dark:hover:opacity-100 ${FOCUS_ROW}`;
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-b border-[#E2D8E0] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-white/[0.08]">
-      <h2 className="text-sm font-medium tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60">{title}</h2>
+    <section className={CARD}>
+      <h2 className={`text-sm font-medium tracking-normal ${MUTED_TEXT}`}>{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -97,18 +106,18 @@ export default function ProfilePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">{t("profile")}</h1>
-      <p className="mt-1 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#1E131B] sm:text-3xl dark:text-[#F6EFF4]">{t("profile")}</h1>
+      <p className="mt-1 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
         {t("profile_sub")}
       </p>
 
-      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-white/[0.08] dark:bg-[#141216]">
+      <div className="mt-8 flex max-w-2xl flex-col gap-4">
         <SectionCard title={t("identity")}>
           <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#85587D] text-lg font-bold text-white dark:bg-[#D8A8D3] dark:text-[#151115]">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-[#DF9EC0] text-lg font-bold text-[#120D11] dark:bg-[#DF9EC0] dark:text-[#120D11]">
               {initials || "?"}
             </span>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <input
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
@@ -120,12 +129,12 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={() => save({ display_name: displayName })}
-            className="mt-3 rounded-full bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]"
+            className={`mt-3 ${PRIMARY_BUTTON}`}
           >
             {t("save_name")}
           </button>
-          <p className="mt-4 text-xs tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60">{t("email")}</p>
-          <p className="mt-1 text-sm text-[#151115] dark:text-[#F8F4F7]">{email || "—"}</p>
+          <p className={`mt-4 text-xs tracking-normal ${MUTED_TEXT}`}>{t("email")}</p>
+          <p className="mt-1 text-sm text-[#1E131B] dark:text-[#F6EFF4]">{email || "—"}</p>
         </SectionCard>
 
         <SectionCard title={t("business_type")}>
@@ -137,10 +146,10 @@ export default function ProfilePage() {
                   key={type.id}
                   type="button"
                   onClick={() => save({ business_type: type.id })}
-                  className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ${
+                  className={`rounded-md px-4 py-2 text-sm font-medium transition-all duration-200 ${FOCUS_ROW} ${
                     selected
-                      ? "bg-[#85587D] text-white dark:bg-[#D8A8D3] dark:text-[#151115]"
-                      : "border border-[#E2D8E0] text-[#151115]/80 hover:border-[#85587D] dark:border-white/[0.08] dark:text-[#F8F4F7]/80 dark:hover:border-[#D8A8D3]"
+                      ? "bg-[#DF9EC0] text-[#120D11] dark:bg-[#DF9EC0] dark:text-[#120D11]"
+                      : "border border-[rgba(138,67,104,0.28)] text-[#1E131B]/80 hover:border-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:text-[#DF9EC0]/80 dark:hover:border-[#120D11]"
                   }`}
                 >
                   {type.label}
@@ -151,18 +160,18 @@ export default function ProfilePage() {
         </SectionCard>
 
         <SectionCard title={t("plan")}>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#85587D] p-4 dark:border-[#D8A8D3]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1E131B] p-4 dark:border-[#DF9EC0]">
             <div>
-              <p className="text-base font-semibold text-[#151115] dark:text-[#F8F4F7]">
+              <p className="text-base font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
                 {plan?.name ?? "No plan selected"}
               </p>
-              <p className="text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
+              <p className="text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
                 {plan?.price ?? "Free during Beta"}
               </p>
             </div>
             <Link
               href="/onboarding?edit=1&from=%2Fdashboard%2Fprofile"
-              className="rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]"
+              className={`rounded-lg bg-[#DF9EC0] px-4 py-2 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#DF9EC0] dark:text-[#120D11] ${FOCUS_ROW}`}
             >
               {t("change_plan")}
             </Link>
@@ -170,28 +179,16 @@ export default function ProfilePage() {
         </SectionCard>
 
         <SectionCard title={t("language")}>
-          <select
-            value={locale}
-            onChange={(event) => chooseLocale(event.target.value)}
-            className={fieldClass}
-          >
-            {LOCALE_ORDER.map((code) => (
-              <option key={code} value={code}>
-                {LOCALE_LABELS[code]}
-              </option>
-            ))}
-          </select>
+          <LanguageSelect value={locale} onChange={chooseLocale} />
         </SectionCard>
 
         {fb && (
-          <div className="mt-3">
-            <FeedbackBanner
-              kind={fb.kind}
-              label={fb.label}
-              raw={fb.raw}
-              onRetry={fb.onRetry}
-            />
-          </div>
+          <FeedbackBanner
+            kind={fb.kind}
+            label={fb.label}
+            raw={fb.raw}
+            onRetry={fb.onRetry}
+          />
         )}
       </div>
     </>

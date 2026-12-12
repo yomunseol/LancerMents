@@ -33,7 +33,7 @@
     "done": "faites"
   },
   "tasks": {
-    "empty": "Rien pour aujourd'hui. Le grid est libre.",
+    "empty": "Rien sur le tableau. Ajoutez le livrable du jour ou prenez l’après-midi.",
     "edit": "Modifier la tâche",
     "delete": "Supprimer la tâche",
     "deleted": "Tâche supprimée",
@@ -264,7 +264,9 @@
     "view": "Voir",
     "start": "Démarrer le minuteur",
     "pause": "Mettre en pause",
-    "reset": "Réinitialiser"
+    "reset": "Réinitialiser",
+    "billable": "Horloge facturable · {client}",
+    "billable_idle": "Horloge facturable"
   },
   "groups": {
     "new": "+ Nouveau groupe",
@@ -272,6 +274,26 @@
     "move": "Déplacer vers un groupe",
     "placeholder": "Nom du groupe",
     "select": "Choisir un groupe"
+  },
+  "grid": {
+    "client": "Client",
+    "since": "Depuis",
+    "client_since": "Client depuis {date}",
+    "new_invoice_for": "Nouvelle facture pour {client} →",
+    "new_invoice": "Nouvelle facture →",
+    "search_placeholder": "Rechercher dans le grid du jour...",
+    "clear_search": "Effacer la recherche",
+    "no_results": "Aucun résultat."
+  },
+  "inv": {
+    "client": "Client",
+    "items": "Lignes de facture",
+    "description": "Description",
+    "amount": "Montant",
+    "add_item": "Ajouter une ligne",
+    "remove_item": "Supprimer la ligne",
+    "total": "Total",
+    "need_items": "Ajoutez au moins une ligne avec une description et un montant."
   },
   "price_includes_starter": "Tout Starter",
   "price_includes_pro": "Tout Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "Support prioritaire",
   "feat_multiseat": "Accès équipe multi-sièges",
   "feat_roles": "Permissions par rôle",
-  "feat_white_label": "Portail client en marque blanche"
+  "feat_white_label": "Portail client en marque blanche",
+  "daylight": "Jour",
+  "late_night": "Nuit"
 }

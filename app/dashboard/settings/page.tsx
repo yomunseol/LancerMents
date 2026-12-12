@@ -12,15 +12,15 @@ import FeedbackBanner, {
 import { useWorkspace } from "../WorkspaceContext";
 
 const MODES: { id: ThemeMode; label: string; swatch: string[] }[] = [
-  { id: "light", label: "Light", swatch: ["#F8F4F7", "#FFFFFF", "#85587D"] },
-  { id: "dark", label: "Dark", swatch: ["#151115", "#221C21", "#D8A8D3"] },
-  { id: "system", label: "System", swatch: ["#F8F4F7", "#221C21", "#85587D"] },
+  { id: "light", label: "Light", swatch: ["#F6F4EF", "#FCFBF9", "#161615"] },
+  { id: "dark", label: "Dark", swatch: ["#161615", "#181816", "#F2F0EB"] },
+  { id: "system", label: "System", swatch: ["#F6F4EF", "#181816", "#161615"] },
 ];
 
 const DEFAULT_WS_KEY = "lancermonts.defaultWorkspaceId";
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7] dark:placeholder:text-[#F8F4F7]/60 dark:focus:ring-[#D8A8D3]";
+  "w-full rounded-lg border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] px-4 py-3 text-sm text-[#1E131B] placeholder:text-[#1E131B]/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#1E131B] dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720] dark:text-[#F6EFF4] dark:placeholder:text-[#DF9EC0]/80 dark:focus:ring-[#120D11]";
 
 function SectionCard({
   title,
@@ -30,8 +30,8 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-b border-[#E2D8E0] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-white/[0.08]">
-      <h2 className="text-sm font-medium tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60">
+    <section className="border-b border-[rgba(138,67,104,0.28)] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-[rgba(223,158,192,0.24)]">
+      <h2 className="text-sm font-medium tracking-normal text-[#1E131B]/80 dark:text-[#DF9EC0]/80">
         {title}
       </h2>
       <div className="mt-4">{children}</div>
@@ -108,14 +108,14 @@ export default function SettingsPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#1E131B] sm:text-3xl dark:text-[#F6EFF4]">
         {t("settings")}
       </h1>
-      <p className="mt-1 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
+      <p className="mt-1 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
         {t("settings_sub")}
       </p>
 
-      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-white/[0.08] dark:bg-[#141216]">
+      <div className="mt-8 max-w-2xl rounded-2xl border border-[rgba(138,67,104,0.28)] bg-[#FCF7FA] p-8 dark:border-[rgba(223,158,192,0.24)] dark:bg-[#211720]">
         <SectionCard title={t("appearance")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {MODES.map((option) => {
@@ -128,20 +128,20 @@ export default function SettingsPage() {
                   aria-pressed={selected}
                   className={`rounded-xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 ${
                     selected
-                      ? "border-2 border-[#85587D] dark:border-[#D8A8D3]"
-                      : "border-[#E2D8E0] dark:border-white/[0.08]"
+                      ? "border-2 border-[#1E131B] dark:border-[#DF9EC0]"
+                      : "border-[rgba(138,67,104,0.28)] dark:border-[rgba(223,158,192,0.24)]"
                   }`}
                 >
                   <div className="flex gap-1">
                     {option.swatch.map((color) => (
                       <span
                         key={color}
-                        className="h-6 w-6 rounded-md border border-[#E2D8E0] dark:border-white/[0.08]"
+                        className="h-6 w-6 rounded-md border border-[rgba(138,67,104,0.28)] dark:border-[rgba(223,158,192,0.24)]"
                         style={{ backgroundColor: color }}
                       />
                     ))}
                   </div>
-                  <span className="mt-3 block text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                  <span className="mt-3 block text-sm font-semibold text-[#1E131B] dark:text-[#F6EFF4]">
                     {option.label}
                   </span>
                 </button>
@@ -151,7 +151,7 @@ export default function SettingsPage() {
         </SectionCard>
 
         <SectionCard title={t("workspace_defaults")}>
-          <label className="block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+          <label className="block text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]">
             {t("default_workspace")}
             <select
               value={defaultWorkspace}
@@ -168,7 +168,7 @@ export default function SettingsPage() {
           </label>
 
           <div className="mt-4">
-            <label className="block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+            <label className="block text-sm font-medium text-[#1E131B] dark:text-[#F6EFF4]">
               {t("rename_workspace")}
               <input
                 value={renameValue}
@@ -181,7 +181,7 @@ export default function SettingsPage() {
               type="button"
               onClick={handleRename}
               disabled={!activeWorkspace}
-              className="mt-3 rounded-full bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#151115]"
+              className="mt-3 rounded-md bg-[#DF9EC0] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#DF9EC0] dark:text-[#120D11]"
             >
               {t("save_name")}
             </button>
@@ -202,7 +202,7 @@ export default function SettingsPage() {
           <h2 className="text-sm font-medium tracking-normal text-red-600 dark:text-red-400">
             {t("danger_zone")}
           </h2>
-          <p className="mt-2 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
+          <p className="mt-2 text-sm text-[#1E131B]/70 dark:text-[#DF9EC0]/70">
             {t("danger_sub")}
           </p>
           <button

@@ -33,7 +33,7 @@
     "done": "fatte"
   },
   "tasks": {
-    "empty": "Niente per oggi. Il grid è libero.",
+    "empty": "Niente sulla lavagna. Aggiungi la consegna di oggi o prenditi il pomeriggio.",
     "edit": "Modifica attività",
     "delete": "Elimina attività",
     "deleted": "Attività eliminata",
@@ -264,7 +264,9 @@
     "view": "Vedi",
     "start": "Avvia timer",
     "pause": "Metti in pausa",
-    "reset": "Reimposta"
+    "reset": "Reimposta",
+    "billable": "Orologio fatturabile · {client}",
+    "billable_idle": "Orologio fatturabile"
   },
   "groups": {
     "new": "+ Nuovo gruppo",
@@ -272,6 +274,26 @@
     "move": "Sposta nel gruppo",
     "placeholder": "Nome del gruppo",
     "select": "Seleziona gruppo"
+  },
+  "grid": {
+    "client": "Cliente",
+    "since": "Da",
+    "client_since": "Cliente da {date}",
+    "new_invoice_for": "Nuova fattura per {client} →",
+    "new_invoice": "Nuova fattura →",
+    "search_placeholder": "Cerca nel grid del giorno...",
+    "clear_search": "Cancella ricerca",
+    "no_results": "Nessun risultato."
+  },
+  "inv": {
+    "client": "Cliente",
+    "items": "Voci fattura",
+    "description": "Descrizione",
+    "amount": "Importo",
+    "add_item": "Aggiungi voce",
+    "remove_item": "Rimuovi voce",
+    "total": "Totale",
+    "need_items": "Aggiungi almeno una voce con descrizione e importo."
   },
   "price_includes_starter": "Tutto di Starter",
   "price_includes_pro": "Tutto di Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "Supporto prioritario",
   "feat_multiseat": "Accesso team multi-posto",
   "feat_roles": "Permessi per ruolo",
-  "feat_white_label": "Portale cliente white-label"
+  "feat_white_label": "Portale cliente white-label",
+  "daylight": "Luce del giorno",
+  "late_night": "Notte"
 }

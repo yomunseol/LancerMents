@@ -33,7 +33,7 @@
     "done": "הושלמו"
   },
   "tasks": {
-    "empty": "שום דבר להיום. הרשת פנויה.",
+    "empty": "אין כלום על הלוח. הוסיפו את התוצר של היום או קחו חופש אחר הצהריים.",
     "edit": "ערוך משימה",
     "delete": "מחק משימה",
     "deleted": "המשימה נמחקה",
@@ -264,7 +264,9 @@
     "view": "הצג",
     "start": "התחל טיימר",
     "pause": "השהה טיימר",
-    "reset": "איפוס"
+    "reset": "איפוס",
+    "billable": "שעון לחיוב · {client}",
+    "billable_idle": "שעון לחיוב"
   },
   "groups": {
     "new": "+ קבוצה חדשה",
@@ -272,6 +274,26 @@
     "move": "העבר לקבוצה",
     "placeholder": "שם הקבוצה",
     "select": "בחר קבוצה"
+  },
+  "grid": {
+    "client": "לקוח",
+    "since": "מאז",
+    "client_since": "לקוח מאז {date}",
+    "new_invoice_for": "חשבונית חדשה עבור {client} →",
+    "new_invoice": "חשבונית חדשה →",
+    "search_placeholder": "חיפוש ברשת היומית...",
+    "clear_search": "נקה חיפוש",
+    "no_results": "אין תוצאות."
+  },
+  "inv": {
+    "client": "לקוח",
+    "items": "פריטי חשבונית",
+    "description": "תיאור",
+    "amount": "סכום",
+    "add_item": "הוסף פריט",
+    "remove_item": "הסר פריט",
+    "total": "סה״כ",
+    "need_items": "יש להוסיף לפחות פריט אחד עם תיאור וסכום."
   },
   "price_includes_starter": "כל מה שב-Starter",
   "price_includes_pro": "כל מה שב-Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "תמיכה בעדיפות",
   "feat_multiseat": "גישה לצוות עם מושבים מרובים",
   "feat_roles": "הרשאות תפקידים",
-  "feat_white_label": "פורטל לקוח במיתוג לבן"
+  "feat_white_label": "פורטל לקוח במיתוג לבן",
+  "daylight": "אור יום",
+  "late_night": "לילה"
 }

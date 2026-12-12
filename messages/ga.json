@@ -33,7 +33,7 @@
     "done": "déanta"
   },
   "tasks": {
-    "empty": "Faic inniu. Tá an ghreille glan.",
+    "empty": "Níl aon rud ar an gclár. Cuir seachadadh an lae leis nó tóg an tráthnóna saor.",
     "edit": "Cuir tasc in eagar",
     "delete": "Scrios tasc",
     "deleted": "Scriosadh an tasc",
@@ -264,7 +264,9 @@
     "view": "Féach",
     "start": "Tosaigh an t-amadóir",
     "pause": "Cuir an t-amadóir ar sos",
-    "reset": "Athshocraigh"
+    "reset": "Athshocraigh",
+    "billable": "Clog iníoctha · {client}",
+    "billable_idle": "Clog iníoctha"
   },
   "groups": {
     "new": "+ Grúpa nua",
@@ -272,6 +274,26 @@
     "move": "Bog go grúpa",
     "placeholder": "Ainm an ghrúpa",
     "select": "Roghnaigh grúpa"
+  },
+  "grid": {
+    "client": "Cliant",
+    "since": "Ó",
+    "client_since": "Cliant ó {date}",
+    "new_invoice_for": "Sonrasc nua do {client} →",
+    "new_invoice": "Sonrasc nua →",
+    "search_placeholder": "Cuardaigh sa ghreille laethúil...",
+    "clear_search": "Glan an cuardach",
+    "no_results": "Gan torthaí."
+  },
+  "inv": {
+    "client": "Cliant",
+    "items": "Línte sonraf",
+    "description": "Cur síos",
+    "amount": "Méid",
+    "add_item": "Cuir líne leis",
+    "remove_item": "Bain líne",
+    "total": "Iomlán",
+    "need_items": "Cuir líne amháin ar a laghad le cur síos agus méid leis."
   },
   "price_includes_starter": "Gach rud in Starter",
   "price_includes_pro": "Gach rud in Pro",
@@ -281,5 +303,7 @@
   "feat_priority_support": "Tacaíocht tosaíochta",
   "feat_multiseat": "Rochtain foirne ilshuíochán",
   "feat_roles": "Ceadanna róil",
-  "feat_white_label": "Tairseach cliant white-label"
+  "feat_white_label": "Tairseach cliant white-label",
+  "daylight": "Solas lae",
+  "late_night": "Oíche"
 }
