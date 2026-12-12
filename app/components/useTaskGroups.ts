@@ -25,6 +25,8 @@ export function useTaskGroups(workspaceId: string) {
     let active = true;
     (async () => {
       try {
+        // The table is user-scoped (no workspace_id); RLS already limits rows to
+        // the signed-in user, so a bare select returns exactly their groups.
         const { data, error } = await supabase
           .from("task_groups")
           .select("id,name,position")
@@ -32,13 +34,9 @@ export function useTaskGroups(workspaceId: string) {
           .order("created_at", { ascending: true });
 
         if (!active) return;
-        if (error) {
-          setGroups([]);
-          setSupported(false);
-        } else {
-          setGroups((data ?? []) as TaskGroup[]);
-          setSupported(true);
-        }
+        if (error) throw error;
+        setGroups((data ?? []) as TaskGroup[]);
+        setSupported(true);
       } catch {
         if (active) {
           setGroups([]);
@@ -80,5 +78,50 @@ export function useTaskGroups(workspaceId: string) {
     [groups.length],
   );
 
-  return { groups, loaded, supported, createGroup };
+  const renameGroup = useCallback(async (id: string, next: string) => {
+    const name = next.trim();
+    if (!name) throw new Error("Group name is required");
+
+    const previous = groups.find((group) => group.id === id)?.name ?? "";
+    setGroups((current) =>
+      current.map((group) => (group.id === id ? { ...group, name } : group)),
+    );
+
+    try {
+      const { error } = await supabase
+        .from("task_groups")
+        .update({ name })
+        .eq("id", id);
+      if (error) throw error;
+    } catch (renameError) {
+      setGroups((current) =>
+        current.map((group) =>
+          group.id === id ? { ...group, name: previous } : group,
+        ),
+      );
+      throw renameError;
+    }
+  }, [groups]);
+
+  const deleteGroup = useCallback(async (id: string) => {
+    const snapshot = groups;
+    setGroups((current) => current.filter((group) => group.id !== id));
+
+    try {
+      // Unassign first so no task keeps a dangling group reference.
+      const { error: unassignError } = await supabase
+        .from("tasks")
+        .update({ group_id: null })
+        .eq("group_id", id);
+      if (unassignError) throw unassignError;
+
+      const { error } = await supabase.from("task_groups").delete().eq("id", id);
+      if (error) throw error;
+    } catch (deleteError) {
+      setGroups(snapshot);
+      throw deleteError;
+    }
+  }, [groups]);
+
+  return { groups, loaded, supported, createGroup, renameGroup, deleteGroup };
 }

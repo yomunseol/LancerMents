@@ -42,7 +42,7 @@ export default function TaskGroupMenu({
   }
 
   const itemClass =
-    "block w-full rounded-lg px-3 py-2 text-left text-[11px] tracking-widest text-[#151115]/80 transition-colors duration-200 hover:bg-[#85587D]/10 hover:text-[#85587D] dark:text-[#F8F4F7]/80 dark:hover:bg-[#D8A8D3]/10 dark:hover:text-[#D8A8D3]";
+    "block w-full rounded-lg px-3 py-2 text-left text-sm text-[#151115]/80 transition-colors duration-200 hover:bg-[#85587D]/10 hover:text-[#85587D] dark:text-[#F8F4F7]/80 dark:hover:bg-[#D8A8D3]/10 dark:hover:text-[#D8A8D3]";
 
   return (
     <div className="relative" ref={wrapper}>
@@ -60,7 +60,7 @@ export default function TaskGroupMenu({
       {open && (
         <div
           role="menu"
-          className="absolute end-0 top-full z-50 mt-2 w-48 rounded-xl border border-[#E2D8E0] bg-white p-1 shadow-xl dark:border-[#4A2E46] dark:bg-[#221C21]"
+          className="absolute end-0 top-full z-50 mt-2 w-48 rounded-xl border border-[#E2D8E0] bg-white p-1 shadow-xl dark:border-white/[0.08] dark:bg-[#141216]"
         >
           <button
             type="button"

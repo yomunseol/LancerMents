@@ -143,7 +143,7 @@ export default function InvoiceQuickView({ workspaceId }: { workspaceId: string 
       )}
 
       <Link
-        href="/dashboard/invoices"
+        href="/dashboard/invoices?new=1"
         className="mt-5 flex w-full items-center justify-center rounded-full bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]"
       >
         + {t("new_invoice")}

@@ -262,12 +262,14 @@ function TaskRow({
             <TrashIcon />
           </button>
         </div>
-        <DatePicker
-          variant="pill"
-          value={task.due_date}
-          onChange={(value) => onDueDate(task, value)}
-          placeholder={t("dashboard.due_date")}
-        />
+        <div className="font-mono tabular-nums">
+          <DatePicker
+            variant="pill"
+            value={task.due_date}
+            onChange={(value) => onDueDate(task, value)}
+            placeholder={t("dashboard.due_date")}
+          />
+        </div>
       </div>
     </li>
   );
@@ -294,6 +296,15 @@ export default function TasksBoard({ className = "" }: { className?: string }) {
 
   const workspaceId = ws?.id ?? "";
   const { groups, loaded: groupsLoaded, createGroup } = useTaskGroups(workspaceId);
+
+  useEffect(() => {
+    if (
+      selectedGroupId &&
+      !groups.some((group) => group.id === selectedGroupId && (group.name ?? "").trim())
+    ) {
+      setSelectedGroupId(null);
+    }
+  }, [groups, selectedGroupId]);
 
   const loadTasks = useCallback(
     async (activeWorkspaceId: string) => {
@@ -530,11 +541,14 @@ export default function TasksBoard({ className = "" }: { className?: string }) {
       setGroupName("");
       setCreatingGroup(false);
     } catch (createError) {
+      // Keep the inline input (and the typed name) so the user can retry.
       setFb({
         kind: "error",
         label: t("err_save"),
         raw: rawReason(createError),
+        onRetry: () => void handleCreateGroup(),
       });
+      groupInputRef.current?.focus();
     }
   }
 
@@ -854,12 +868,14 @@ export default function TasksBoard({ className = "" }: { className?: string }) {
                   ))}
                 </select>
               </div>
-              <DatePicker
-                value={newDue}
-                onChange={setNewDue}
-                placeholder={t("dashboard.due_date")}
-                onPick={() => titleInputRef.current?.focus()}
-              />
+              <div className="font-mono tabular-nums">
+                <DatePicker
+                  value={newDue}
+                  onChange={setNewDue}
+                  placeholder={t("dashboard.due_date")}
+                  onPick={() => titleInputRef.current?.focus()}
+                />
+              </div>
             </li>
           </ul>
 
