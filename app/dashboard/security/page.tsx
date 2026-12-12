@@ -18,12 +18,12 @@ type Method = "none" | "email" | "totp";
 type Stage = "idle" | "confirm" | "verify";
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#F8F4F7]/60 dark:focus:ring-[#D8A8D3]";
+  "w-full rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7] dark:placeholder:text-[#F8F4F7]/60 dark:focus:ring-[#D8A8D3]";
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-b border-[#E2D8E0] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-[#4A2E46]">
-      <h2 className="text-sm font-semibold uppercase tracking-widest opacity-60">{title}</h2>
+    <section className="border-b border-[#E2D8E0] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-white/[0.08]">
+      <h2 className="text-sm font-medium tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -368,12 +368,12 @@ export default function SecurityPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">{t("security")}</h1>
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">{t("security")}</h1>
       <p className="mt-1 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
         {t("two_factor")}, {t("change_password")}, {t("sessions")}.
       </p>
 
-      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
+      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-white/[0.08] dark:bg-[#141216]">
         <SectionCard title={t("change_password")}>
           <form onSubmit={handleChangePassword} className="flex flex-col gap-4">
             <input type="password" required autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder={t("password")} className={fieldClass} />
@@ -388,7 +388,7 @@ export default function SecurityPage() {
                 onRetry={pwFb.onRetry}
               />
             )}
-            <button type="submit" className="w-full rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 sm:w-auto dark:bg-[#D8A8D3] dark:text-[#151115]">
+            <button type="submit" className="w-fit rounded-full bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]">
               {t("save")}
             </button>
           </form>
@@ -415,7 +415,7 @@ export default function SecurityPage() {
                   className={`rounded-xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 ${
                     active
                       ? "border-2 border-[#85587D] dark:border-[#D8A8D3]"
-                      : "border-[#E2D8E0] dark:border-[#4A2E46]"
+                      : "border-[#E2D8E0] dark:border-white/[0.08]"
                   }`}
                 >
                   <span className="flex items-center justify-between gap-2">
@@ -454,7 +454,7 @@ export default function SecurityPage() {
                     <button type="submit" className="rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]">
                       {t("continue")}
                     </button>
-                    <button type="button" onClick={() => { setStage("idle"); setSelected(null); setPassword(""); }} className="rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold transition-all duration-200 dark:border-[#4A2E46]">
+                    <button type="button" onClick={() => { setStage("idle"); setSelected(null); setPassword(""); }} className="rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold transition-all duration-200 dark:border-white/[0.08]">
                       {t("cancel")}
                     </button>
                   </div>
@@ -466,12 +466,12 @@ export default function SecurityPage() {
           {stage === "verify" && (
             <form onSubmit={submitCode} className="mt-4 flex flex-col gap-3">
               {qr && (
-                <img src={qr} alt={t("qr_alt")} className="h-36 w-36 rounded-lg border border-[#E2D8E0] bg-white p-2 dark:border-[#4A2E46]" />
+                <img src={qr} alt={t("qr_alt")} className="h-36 w-36 rounded-lg border border-[#E2D8E0] bg-white p-2 dark:border-white/[0.08]" />
               )}
               {secret && (
                 <div className="flex items-center gap-2">
                   <code className="break-all text-xs opacity-70">{secret}</code>
-                  <button type="button" onClick={() => void navigator.clipboard.writeText(secret)} className="rounded-lg border border-[#E2D8E0] px-3 py-1.5 text-xs font-semibold transition-all duration-200 dark:border-[#4A2E46]">
+                  <button type="button" onClick={() => void navigator.clipboard.writeText(secret)} className="rounded-lg border border-[#E2D8E0] px-3 py-1.5 text-xs font-semibold transition-all duration-200 dark:border-white/[0.08]">
                     {t("copy")}
                   </button>
                 </div>
@@ -491,7 +491,7 @@ export default function SecurityPage() {
               return (
                 <li
                   key={row.session_id}
-                  className={`flex flex-wrap items-center gap-3 rounded-xl border border-[#E2D8E0] px-4 py-3 transition-all duration-200 dark:border-[#4A2E46] ${
+                  className={`flex flex-wrap items-center gap-3 rounded-xl border border-[#E2D8E0] px-4 py-3 transition-all duration-200 dark:border-white/[0.08] ${
                     revoking === row.session_id ? "scale-95 opacity-0" : "scale-100 opacity-100"
                   }`}
                 >
@@ -512,7 +512,7 @@ export default function SecurityPage() {
                     <button
                       type="button"
                       onClick={() => revoke(row.session_id)}
-                      className="rounded-lg border border-[#E2D8E0] px-3 py-1.5 text-xs font-semibold transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46]"
+                      className="rounded-lg border border-[#E2D8E0] px-3 py-1.5 text-xs font-semibold transition-all duration-200 hover:shadow-lg dark:border-white/[0.08]"
                     >
                       {t("revoke")}
                     </button>
@@ -528,7 +528,7 @@ export default function SecurityPage() {
           <button
             type="button"
             onClick={signOutAll}
-            className="mt-4 w-full rounded-lg border border-[#E2D8E0] px-4 py-2.5 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg sm:w-auto dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+            className="mt-4 w-full rounded-lg border border-[#E2D8E0] px-4 py-2.5 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg sm:w-auto dark:border-white/[0.08] dark:text-[#F8F4F7]"
           >
             {t("sign_out_all")}
           </button>

@@ -235,10 +235,12 @@ export default function OnboardingPage() {
         </section>
       ) : (
         <section className="mt-12">
-          <h1 className="text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+          <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
             {t("plan_title")}
           </h1>
-          <p className="mt-2 opacity-70">{t("plan_sub")}</p>
+          <p className="mt-3 max-w-2xl text-sm leading-[1.6] text-[#151115]/60 dark:text-[#F8F4F7]/60">
+            {t("pricing_beta_note")}
+          </p>
 
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {PLAN_TIERS.map((plan) => (
@@ -277,7 +279,7 @@ export default function OnboardingPage() {
               ) : editMode ? (
                 t("change_plan")
               ) : (
-                t("start_trial")
+                t("continue")
               )}
             </button>
           </div>

@@ -7,7 +7,7 @@ import { useClientTimer } from "@/app/components/useClientTimer";
 import { useWorkspaceGate } from "../useWorkspaceData";
 
 const CARD =
-  "rounded-2xl border border-[#E2D8E0] bg-white shadow-xl dark:border-[#4A2E46] dark:bg-[#221C21]";
+  "rounded-2xl border border-[#E2D8E0] bg-white shadow-xl dark:border-white/[0.08] dark:bg-[#141216]";
 const LABEL = "text-[11px] tracking-widest opacity-60";
 
 function PlayIcon() {
@@ -35,7 +35,7 @@ export default function TimePage() {
 
   if (!ws) {
     return (
-      <div className="h-40 animate-pulse rounded-2xl border border-[#E2D8E0] bg-[#E2D8E0]/40 dark:border-[#4A2E46] dark:bg-[#4A2E46]/30" />
+      <div className="h-40 animate-pulse rounded-2xl border border-[#E2D8E0] bg-[#E2D8E0]/40 dark:border-white/[0.08] dark:bg-[#4A2E46]/30" />
     );
   }
 
@@ -44,7 +44,7 @@ export default function TimePage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
         {t("time.title")}
       </h1>
       <p className="mt-1 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
@@ -52,7 +52,7 @@ export default function TimePage() {
       </p>
 
       <section className={`mt-8 max-w-2xl ${CARD}`}>
-        <div className="flex items-center justify-between border-b border-[#E2D8E0] px-5 py-4 dark:border-[#4A2E46]">
+        <div className="flex items-center justify-between border-b border-[#E2D8E0] px-5 py-4 dark:border-white/[0.08]">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[#85587D] dark:bg-[#D8A8D3]" />
             <h2 className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
@@ -74,7 +74,7 @@ export default function TimePage() {
               timer.selectClient(next?.id ?? null, next?.name ?? null);
             }}
             disabled={clients.length === 0 && !storedMissing}
-            className="mt-2 h-10 w-full rounded-lg border border-[#E2D8E0] bg-white px-3 text-sm text-[#151115] transition-colors duration-200 focus:border-[#85587D] focus:outline-none focus:ring-2 focus:ring-[#85587D]/30 disabled:opacity-60 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:border-[#D8A8D3] dark:focus:ring-[#D8A8D3]/30"
+            className="mt-2 h-10 w-full rounded-lg border border-[#E2D8E0] bg-white px-3 text-sm text-[#151115] transition-colors duration-200 focus:border-[#85587D] focus:outline-none focus:ring-2 focus:ring-[#85587D]/30 disabled:opacity-60 dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7] dark:focus:border-[#D8A8D3] dark:focus:ring-[#D8A8D3]/30"
           >
             <option value="">
               {clients.length === 0 ? t("time.noClients") : t("time.none")}
@@ -110,7 +110,7 @@ export default function TimePage() {
               <button
                 type="button"
                 onClick={timer.reset}
-                className="rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:border-[#85587D] dark:border-[#4A2E46] dark:text-[#F8F4F7] dark:hover:border-[#D8A8D3]"
+                className="rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:border-[#85587D] dark:border-white/[0.08] dark:text-[#F8F4F7] dark:hover:border-[#D8A8D3]"
               >
                 {t("time.reset")}
               </button>

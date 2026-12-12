@@ -178,7 +178,7 @@ export default function NotesPage() {
         type="button"
         onClick={createNote}
         disabled={creating || !ws?.id}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E2D8E0] p-3 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:border-[#85587D] hover:bg-[#85587D]/5 disabled:opacity-50 dark:border-[#4A2E46] dark:text-[#F8F4F7] dark:hover:border-[#D8A8D3] dark:hover:bg-[#D8A8D3]/5"
+        className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E2D8E0] p-3 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:border-[#85587D] hover:bg-[#85587D]/5 disabled:opacity-50 dark:border-white/[0.08] dark:text-[#F8F4F7] dark:hover:border-[#D8A8D3] dark:hover:bg-[#D8A8D3]/5"
       >
         <PlusIcon />
         {t("new_note")}
@@ -186,7 +186,7 @@ export default function NotesPage() {
 
       {pinned.length > 0 && (
         <div className="mt-6">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#151115]/50 dark:text-[#F8F4F7]/50">
+          <p className="text-[11px] font-medium tracking-normal text-[#151115]/50 dark:text-[#F8F4F7]/50">
             {t("pinned")}
           </p>
           <ul className="mt-2 flex gap-2 overflow-x-auto pb-1 md:flex-col md:gap-1 md:overflow-visible md:pb-0">
@@ -209,7 +209,7 @@ export default function NotesPage() {
         </div>
       )}
 
-      <p className="mt-6 text-[11px] font-semibold uppercase tracking-wider text-[#151115]/50 dark:text-[#F8F4F7]/50">
+      <p className="mt-6 text-[11px] font-medium tracking-normal text-[#151115]/50 dark:text-[#F8F4F7]/50">
         {t("notes")}
       </p>
       <ul className="mt-2 flex gap-2 overflow-x-auto pb-1 md:max-h-[45vh] md:flex-col md:gap-1 md:overflow-x-visible md:overflow-y-auto md:pb-0">
@@ -255,7 +255,7 @@ export default function NotesPage() {
         {rail}
 
         {selected ? (
-            <div className="min-w-0 flex-1 rounded-2xl border border-[#E2D8E0] bg-white p-6 dark:border-[#4A2E46] dark:bg-[#221C21]">
+            <div className="min-w-0 flex-1 rounded-2xl border border-[#E2D8E0] bg-white p-6 dark:border-white/[0.08] dark:bg-[#141216]">
               <input
                 ref={titleRef}
                 value={selected.title}
@@ -284,7 +284,7 @@ export default function NotesPage() {
               />
             </div>
         ) : (
-          <div className="min-w-0 flex-1 rounded-2xl border border-[#E2D8E0] bg-white p-10 text-center dark:border-[#4A2E46] dark:bg-[#221C21]">
+          <div className="min-w-0 flex-1 rounded-2xl border border-[#E2D8E0] bg-white p-10 text-center dark:border-white/[0.08] dark:bg-[#141216]">
             <p className="text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">{t("empty_notes")}</p>
             <button
               type="button"

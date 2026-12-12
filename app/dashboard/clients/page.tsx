@@ -55,17 +55,17 @@ const FILTER_KEY: Record<StatusFilter, "all" | "active" | "blocked"> = {
   blocked: "blocked",
 };
 
-const BORDER = "border-[#E2D8E0] dark:border-[#4A2E46]";
+const BORDER = "border-[#E2D8E0] dark:border-white/[0.08]";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#F8F4F7]/60 dark:focus:ring-[#D8A8D3]";
+  "w-full rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7] dark:placeholder:text-[#F8F4F7]/60 dark:focus:ring-[#D8A8D3]";
 
 const accentButtonClass =
   "inline-flex items-center gap-2 rounded-lg bg-[#85587D] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 dark:bg-[#D8A8D3] dark:text-[#151115]";
 
-const sectionLabelClass = "text-[11px] uppercase tracking-widest opacity-60";
+const sectionLabelClass = "text-[11px] tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -529,7 +529,7 @@ function ClientsInner() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">{t("clients")}</h1>
+        <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">{t("clients")}</h1>
         <button type="button" onClick={openAdd} className={accentButtonClass}>
           <PlusIcon />
           {t("add_client")}
@@ -638,7 +638,7 @@ function ClientsInner() {
                             void openDrawer(client);
                           }
                         }}
-                        className={`cursor-pointer border-b border-[#E2D8E0] transition-all duration-200 hover:bg-[#85587D]/5 dark:border-[#4A2E46] dark:hover:bg-[#D8A8D3]/5 ${
+                        className={`cursor-pointer border-b border-[#E2D8E0] transition-all duration-200 hover:bg-[#85587D]/5 dark:border-white/[0.08] dark:hover:bg-[#D8A8D3]/5 ${
                           client.status === "blocked" ? "opacity-70" : ""
                         }`}
                       >
@@ -698,7 +698,7 @@ function ClientsInner() {
                 {visible.map((client) => (
                   <li
                     key={client.id}
-                    className={`overflow-hidden rounded-xl border bg-white transition-all duration-200 dark:bg-[#221C21] ${BORDER} ${
+                    className={`overflow-hidden rounded-xl border bg-white transition-all duration-200 dark:bg-[#141216] ${BORDER} ${
                       client.status === "blocked" ? "opacity-70" : ""
                     }`}
                   >
@@ -765,7 +765,7 @@ function ClientsInner() {
             role="dialog"
             aria-modal="true"
             aria-label={t("add_client")}
-            className={`w-full max-w-lg rounded-2xl border p-6 shadow-2xl transition-all duration-200 ease-out motion-reduce:transition-none ${BORDER} bg-white dark:bg-[#221C21] ${
+            className={`w-full max-w-lg rounded-2xl border p-6 shadow-2xl transition-all duration-200 ease-out motion-reduce:transition-none ${BORDER} bg-white dark:bg-[#141216] ${
               addShown ? "scale-100 opacity-100" : "scale-95 opacity-0"
             }`}
           >
@@ -865,7 +865,7 @@ function ClientsInner() {
             aria-label={drawerClient.name}
             tabIndex={-1}
             onClick={(event) => event.stopPropagation()}
-            className={`h-full w-full max-w-md overflow-y-auto border-l border-[#E2D8E0] bg-white p-6 outline-none transition-transform duration-[250ms] ease-out motion-reduce:transition-none dark:border-[#4A2E46] dark:bg-[#221C21] ${
+            className={`h-full w-full max-w-md overflow-y-auto border-l border-[#E2D8E0] bg-white p-6 outline-none transition-transform duration-[250ms] ease-out motion-reduce:transition-none dark:border-white/[0.08] dark:bg-[#141216] ${
               drawerShown ? "translate-x-0" : "translate-x-full"
             }`}
           >

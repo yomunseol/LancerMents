@@ -132,7 +132,7 @@ export default function CalendarPage() {
   if (fb?.kind === "error") {
     return (
       <>
-        <h1 className="text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+        <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
           {t("calendar")}
         </h1>
         <p className="mt-1 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
@@ -152,14 +152,14 @@ export default function CalendarPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
         {t("calendar")}
       </h1>
       <p className="mt-1 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
         {t("cal_sub")}
       </p>
 
-      <section className="mt-8 rounded-2xl border border-[#E2D8E0] bg-white p-6 dark:border-[#4A2E46] dark:bg-[#221C21]">
+      <section className="mt-8 rounded-2xl border border-[#E2D8E0] bg-white p-6 dark:border-white/[0.08] dark:bg-[#141216]">
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -198,7 +198,7 @@ export default function CalendarPage() {
           {WEEKDAYS.map((day) => (
             <span
               key={day}
-              className="flex h-8 items-center justify-center text-xs uppercase tracking-widest opacity-60"
+              className="flex h-8 items-center justify-center text-xs tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60"
             >
               {day}
             </span>
@@ -235,7 +235,7 @@ export default function CalendarPage() {
 
       {selected && (
         <section className="mt-6">
-          <h2 className="text-xs uppercase tracking-widest opacity-60">
+          <h2 className="text-xs tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60">
             {selected}
           </h2>
           {dayTasks.length > 0 ? (
@@ -243,7 +243,7 @@ export default function CalendarPage() {
               {dayTasks.map((task) => (
                 <li
                   key={task.id}
-                  className="flex items-center rounded-xl border border-[#E2D8E0] bg-white px-5 py-4 transition-all duration-200 hover:border-[#85587D] dark:border-[#4A2E46] dark:bg-[#221C21] dark:hover:border-[#D8A8D3]"
+                  className="flex items-center rounded-xl border border-[#E2D8E0] bg-white px-5 py-4 transition-all duration-200 hover:border-[#85587D] dark:border-white/[0.08] dark:bg-[#141216] dark:hover:border-[#D8A8D3]"
                 >
                   <span
                     className={`flex-1 text-base text-[#151115] dark:text-[#F8F4F7] ${

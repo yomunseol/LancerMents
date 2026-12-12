@@ -57,6 +57,9 @@ export default function PasswordStrengthBar({
   const level = getPasswordStrength(password);
   const meta = LEVELS[level] ?? null;
 
+  // Empty field: render nothing at all, so no bare track line shows above the next input.
+  if (!password) return null;
+
   return (
     <div>
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E2D8E0] dark:bg-[#4A2E46]">

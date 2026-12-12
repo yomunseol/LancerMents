@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
-import { NAV_ITEMS, isNavLocked, type NavIcon } from "./nav-config";
+import { getStoredTheme, resolveDark, setTheme, type ThemeMode } from "@/lib/theme";
+import { NAV_GROUPS, isNavLocked, type NavIcon } from "./nav-config";
 import { useProfile } from "./ProfileContext";
 import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
@@ -63,66 +66,150 @@ function LockIcon() {
   );
 }
 
+function SunIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
+
 function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations();
   const { planCanonical } = useProfile();
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    setDark(resolveDark(getStoredTheme()));
+  }, []);
+
+  function chooseTheme(mode: ThemeMode) {
+    setDark(mode === "dark");
+    setTheme(mode);
+  }
 
   async function handleLogout() {
     await supabase.auth.signOut();
     router.push("/login");
   }
 
-  return (
-    <aside className="w-full shrink-0 border-b border-[#E2D8E0] bg-white p-6 pt-6 md:w-64 md:border-b-0 md:border-r dark:border-[#4A2E46] dark:bg-[#221C21]">
-      <WorkspaceSwitcher />
-
-      <nav className="mt-6 flex flex-col gap-1">
-        {NAV_ITEMS.map((item) => {
-          const active =
-            item.href === "/dashboard"
-              ? pathname === "/dashboard"
-              : pathname.startsWith(item.href);
-          const locked = isNavLocked(item, planCanonical);
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ${
-                active
-                  ? "bg-white font-semibold text-[#85587D] dark:bg-[#221C21] dark:text-[#D8A8D3]"
-                  : "font-medium text-[#151115]/80 hover:bg-[#85587D]/10 dark:text-[#F8F4F7]/80 dark:hover:bg-[#D8A8D3]/10"
-              }`}
-            >
-              <NavIconSvg icon={item.icon} />
-              <span className="flex-1 truncate">{t(`nav.${item.key}`)}</span>
-              {locked && <LockIcon />}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <Link
-        href="/onboarding"
-        className="mt-4 block rounded-lg border border-[#E2D8E0] bg-[#F8F4F7] p-3 transition-all duration-200 hover:border-[#85587D] dark:border-[#4A2E46] dark:bg-[#151115] dark:hover:border-[#D8A8D3]"
+  const themeToggle = (
+    <div
+      role="group"
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className="flex h-9 items-center gap-0.5 rounded-full border border-[#85587D]/50 p-0.5 dark:border-[#D8A8D3]/50"
+    >
+      <button
+        type="button"
+        onClick={() => chooseTheme("light")}
+        aria-pressed={!dark}
+        aria-label={t("light")}
+        className={`flex h-8 w-8 items-center justify-center rounded-full transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#85587D] dark:focus-visible:ring-[#D8A8D3] ${
+          dark
+            ? "text-[#151115]/50 hover:text-[#151115] dark:text-[#F8F4F7]/50 dark:hover:text-[#F8F4F7]"
+            : "bg-[#85587D]/15 text-[#85587D] dark:bg-[#D8A8D3]/20 dark:text-[#D8A8D3]"
+        }`}
       >
-        <span className="block text-xs font-semibold text-[#151115] dark:text-[#F8F4F7]">
-          {t("upgrade")}
-        </span>
-        <span className="mt-1 block text-[11px] leading-4 text-[#151115]/60 dark:text-[#F8F4F7]/60">
-          {t("plan_sub")}
+        <SunIcon />
+      </button>
+      <button
+        type="button"
+        onClick={() => chooseTheme("dark")}
+        aria-pressed={dark}
+        aria-label={t("dark")}
+        className={`flex h-8 w-8 items-center justify-center rounded-full transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#85587D] dark:focus-visible:ring-[#D8A8D3] ${
+          dark
+            ? "bg-[#85587D]/15 text-[#85587D] dark:bg-[#D8A8D3]/20 dark:text-[#D8A8D3]"
+            : "text-[#151115]/50 hover:text-[#151115] dark:text-[#F8F4F7]/50 dark:hover:text-[#F8F4F7]"
+        }`}
+      >
+        <MoonIcon />
+      </button>
+    </div>
+  );
+
+  return (
+    <aside className="sticky top-0 flex h-screen w-full shrink-0 flex-col overflow-y-auto border-b border-[#E2D8E0] bg-white p-6 md:w-64 md:border-b-0 md:border-e dark:border-white/[0.08] dark:bg-[#141216]">
+      <Link href="/" className="flex items-center gap-2.5 pt-5 pb-3">
+        <Image
+          src="/icon.png"
+          alt=""
+          aria-hidden
+          width={24}
+          height={24}
+          className="h-6 w-6 shrink-0 object-contain"
+        />
+        <span className="text-xl font-extrabold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+          LancerMents
         </span>
       </Link>
 
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="mt-2 w-full rounded-lg border border-[#E2D8E0] px-4 py-2.5 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
-      >
-        {t("logout")}
-      </button>
+      <div className="mt-6">
+        <WorkspaceSwitcher />
+      </div>
+
+      <nav className="mt-6 flex flex-1 flex-col gap-5">
+        {NAV_GROUPS.map((group, index) => (
+          <div key={group.labelKey} className="flex flex-col gap-1">
+            <p
+              className={`px-3 pb-1 text-[11px] tracking-normal text-[#151115]/50 dark:text-[#F8F4F7]/50 ${
+                index === NAV_GROUPS.length - 1 ? "pt-3" : ""
+              }`}
+            >
+              {t(group.labelKey)}
+            </p>
+            {group.items.map((item) => {
+              const active =
+                item.href === "/dashboard"
+                  ? pathname === "/dashboard"
+                  : pathname.startsWith(item.href);
+              const locked = isNavLocked(item, planCanonical);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ${
+                    active
+                      ? "bg-[#85587D]/10 font-semibold text-[#85587D] dark:bg-[#D8A8D3]/10 dark:text-[#D8A8D3]"
+                      : "font-medium text-[#151115]/80 hover:bg-[#85587D]/10 dark:text-[#F8F4F7]/80 dark:hover:bg-[#D8A8D3]/10"
+                  }`}
+                >
+                  <NavIconSvg icon={item.icon} />
+                  <span className="flex-1 truncate">{t(`nav.${item.key}`)}</span>
+                  {locked && <LockIcon />}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+
+      <p className="mt-4 px-1 text-xs text-[#151115]/50 dark:text-[#F8F4F7]/50">
+        Public beta · Free
+      </p>
+
+      <div className="mt-3 flex items-center justify-between gap-2">
+        {themeToggle}
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex-1 rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-white/[0.08] dark:text-[#F8F4F7]"
+        >
+          {t("logout")}
+        </button>
+      </div>
     </aside>
   );
 }
@@ -134,7 +221,7 @@ export default function DashboardLayout({
 }) {
   return (
     <WorkspaceProvider>
-      <div className="flex min-h-screen flex-col pt-20 md:flex-row">
+      <div className="flex min-h-screen flex-col bg-[#F9F7F9] text-[#151115] transition-colors duration-300 md:flex-row dark:bg-[#0C0B0E] dark:text-[#F8F4F7]">
         <Sidebar />
         <main className="min-w-0 flex-1 px-4 py-10 md:px-10">{children}</main>
       </div>

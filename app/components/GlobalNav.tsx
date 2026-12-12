@@ -90,6 +90,9 @@ export default function GlobalNav() {
     setTheme(mode);
   }
 
+  // The dashboard has its own sidebar chrome; never stack marketing nav above it.
+  if (pathname.startsWith("/dashboard")) return null;
+
   return (
     <header className="sticky top-0 z-50 border-b border-transparent bg-white/80 backdrop-blur transition-colors duration-200 dark:bg-[#151115]/80">
       <div className="mx-auto flex h-20 w-full max-w-5xl items-center justify-between px-6">

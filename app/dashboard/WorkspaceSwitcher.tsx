@@ -90,7 +90,7 @@ export default function WorkspaceSwitcher() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="flex w-full items-center justify-between rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm font-semibold text-[#151115] transition-all duration-200 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7]"
+        className="flex w-full items-center justify-between rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm font-semibold text-[#151115] transition-all duration-200 dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7]"
       >
         <span className="truncate">{activeWorkspace?.name ?? "No workspace"}</span>
         <Chevron open={open} />
@@ -99,7 +99,7 @@ export default function WorkspaceSwitcher() {
       {open && (
         <ul
           role="listbox"
-          className={`absolute left-0 right-0 z-40 mt-2 max-h-72 overflow-auto rounded-xl border border-[#E2D8E0] bg-white p-1 shadow-xl transition-all duration-200 origin-top dark:border-[#4A2E46] dark:bg-[#221C21] ${
+          className={`absolute left-0 right-0 z-40 mt-2 max-h-72 overflow-auto rounded-xl border border-[#E2D8E0] bg-white p-1 shadow-xl transition-all duration-200 origin-top dark:border-white/[0.08] dark:bg-[#141216] ${
             shown ? "scale-100 opacity-100" : "scale-95 opacity-0"
           }`}
         >

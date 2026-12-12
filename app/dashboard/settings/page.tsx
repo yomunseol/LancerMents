@@ -20,7 +20,7 @@ const MODES: { id: ThemeMode; label: string; swatch: string[] }[] = [
 const DEFAULT_WS_KEY = "lancermonts.defaultWorkspaceId";
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#F8F4F7]/60 dark:focus:ring-[#D8A8D3]";
+  "w-full rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7] dark:placeholder:text-[#F8F4F7]/60 dark:focus:ring-[#D8A8D3]";
 
 function SectionCard({
   title,
@@ -30,8 +30,8 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-b border-[#E2D8E0] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-[#4A2E46]">
-      <h2 className="text-sm font-semibold uppercase tracking-widest opacity-60">
+    <section className="border-b border-[#E2D8E0] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-white/[0.08]">
+      <h2 className="text-sm font-medium tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60">
         {title}
       </h2>
       <div className="mt-4">{children}</div>
@@ -108,14 +108,14 @@ export default function SettingsPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
         {t("settings")}
       </h1>
       <p className="mt-1 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
         {t("settings_sub")}
       </p>
 
-      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
+      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-white/[0.08] dark:bg-[#141216]">
         <SectionCard title={t("appearance")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {MODES.map((option) => {
@@ -129,14 +129,14 @@ export default function SettingsPage() {
                   className={`rounded-xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 ${
                     selected
                       ? "border-2 border-[#85587D] dark:border-[#D8A8D3]"
-                      : "border-[#E2D8E0] dark:border-[#4A2E46]"
+                      : "border-[#E2D8E0] dark:border-white/[0.08]"
                   }`}
                 >
                   <div className="flex gap-1">
                     {option.swatch.map((color) => (
                       <span
                         key={color}
-                        className="h-6 w-6 rounded-md border border-[#E2D8E0] dark:border-[#4A2E46]"
+                        className="h-6 w-6 rounded-md border border-[#E2D8E0] dark:border-white/[0.08]"
                         style={{ backgroundColor: color }}
                       />
                     ))}
@@ -181,23 +181,25 @@ export default function SettingsPage() {
               type="button"
               onClick={handleRename}
               disabled={!activeWorkspace}
-              className="mt-3 rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#151115]"
+              className="mt-3 rounded-full bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#151115]"
             >
               {t("save_name")}
             </button>
             {fb && (
-              <FeedbackBanner
-                kind={fb.kind}
-                label={fb.label}
-                raw={fb.raw}
-                onRetry={fb.onRetry}
-              />
+              <div className="mt-3">
+                <FeedbackBanner
+                  kind={fb.kind}
+                  label={fb.label}
+                  raw={fb.raw}
+                  onRetry={fb.onRetry}
+                />
+              </div>
             )}
           </div>
         </SectionCard>
 
         <section className="mt-6 rounded-xl border border-red-500/40 bg-red-500/5 p-5">
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-red-600 opacity-80 dark:text-red-400">
+          <h2 className="text-sm font-medium tracking-normal text-red-600 dark:text-red-400">
             {t("danger_zone")}
           </h2>
           <p className="mt-2 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">

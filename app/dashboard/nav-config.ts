@@ -23,20 +23,41 @@ export type NavItem = {
   tier?: NavTier;
 };
 
-export const NAV_ITEMS: NavItem[] = [
-  { key: "dashboard", href: "/dashboard", icon: "dashboard" },
-  { key: "tasks", href: "/dashboard/tasks", icon: "tasks" },
-  { key: "notes", href: "/dashboard/notes", icon: "notes" },
-  { key: "calendar", href: "/dashboard/calendar", icon: "calendar" },
-  { key: "clients", href: "/dashboard/clients", icon: "clients", tier: "engine" },
-  { key: "crm", href: "/dashboard/crm", icon: "crm", tier: "pipeline" },
-  { key: "invoices", href: "/dashboard/invoices", icon: "invoices", tier: "pipeline" },
-  { key: "analytics", href: "/dashboard/analytics", icon: "analytics", tier: "pipeline" },
-  { key: "spreadsheet", href: "/dashboard/spreadsheet", icon: "spreadsheet", tier: "studio" },
-  { key: "profile", href: "/dashboard/profile", icon: "profile" },
-  { key: "security", href: "/dashboard/security", icon: "security" },
-  { key: "settings", href: "/dashboard/settings", icon: "settings" },
+export type NavGroup = {
+  labelKey: "nav_group_core" | "nav_group_tools" | "nav_group_account";
+  items: NavItem[];
+};
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    labelKey: "nav_group_core",
+    items: [
+      { key: "dashboard", href: "/dashboard", icon: "dashboard" },
+      { key: "tasks", href: "/dashboard/tasks", icon: "tasks" },
+      { key: "clients", href: "/dashboard/clients", icon: "clients", tier: "engine" },
+      { key: "invoices", href: "/dashboard/invoices", icon: "invoices", tier: "pipeline" },
+      { key: "notes", href: "/dashboard/notes", icon: "notes" },
+    ],
+  },
+  {
+    labelKey: "nav_group_tools",
+    items: [
+      { key: "calendar", href: "/dashboard/calendar", icon: "calendar" },
+      { key: "analytics", href: "/dashboard/analytics", icon: "analytics", tier: "pipeline" },
+      { key: "spreadsheet", href: "/dashboard/spreadsheet", icon: "spreadsheet", tier: "studio" },
+    ],
+  },
+  {
+    labelKey: "nav_group_account",
+    items: [
+      { key: "profile", href: "/dashboard/profile", icon: "profile" },
+      { key: "security", href: "/dashboard/security", icon: "security" },
+      { key: "settings", href: "/dashboard/settings", icon: "settings" },
+    ],
+  },
 ];
+
+export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
 
 export function isNavLocked(item: NavItem, plan: CanonicalPlan | null): boolean {
   if (!item.tier) return false;

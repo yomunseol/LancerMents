@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import FeedbackBanner, {
@@ -11,8 +10,6 @@ import FeedbackBanner, {
 import DatePicker from "@/app/components/DatePicker";
 import FolderIcon from "@/app/components/FolderIcon";
 import TaskGroupMenu from "@/app/components/TaskGroupMenu";
-import { useClients } from "@/app/components/useClients";
-import { useClientTimer } from "@/app/components/useClientTimer";
 import { useTaskGroups, type TaskGroup } from "@/app/components/useTaskGroups";
 import { useWorkspaceGate } from "./useWorkspaceData";
 
@@ -31,7 +28,7 @@ const TASK_COLUMNS = "id,workspace_id,title,due_date,created_at,is_completed";
 const TASK_COLUMNS_GROUP = `${TASK_COLUMNS},group_id`;
 
 const CARD =
-  "rounded-2xl border border-[#E2D8E0] bg-white shadow-xl dark:border-[#4A2E46] dark:bg-[#221C21]";
+  "rounded-2xl border border-[#E2D8E0] bg-white shadow-xl dark:border-white/[0.08] dark:bg-[#141216]";
 const LABEL = "text-[11px] tracking-widest opacity-60";
 const HIT_LABEL =
   "relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center";
@@ -65,22 +62,6 @@ function TrashIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-    </svg>
-  );
-}
-
-function PlayIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M8 5v14l11-7z" />
-    </svg>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
     </svg>
   );
 }
@@ -292,7 +273,7 @@ function TaskRow({
   );
 }
 
-export default function TasksBoard() {
+export default function TasksBoard({ className = "" }: { className?: string }) {
   const t = useTranslations();
   const ws = useWorkspaceGate();
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -312,8 +293,6 @@ export default function TasksBoard() {
   const groupInputRef = useRef<HTMLInputElement>(null);
 
   const workspaceId = ws?.id ?? "";
-  const clients = useClients(workspaceId);
-  const timer = useClientTimer(workspaceId);
   const { groups, loaded: groupsLoaded, createGroup } = useTaskGroups(workspaceId);
 
   const loadTasks = useCallback(
@@ -694,9 +673,6 @@ export default function TasksBoard() {
     "grid grid-cols-[2.75rem_minmax(0,1fr)_auto_auto] items-center gap-5";
   const showEmptyRoot = validGroups.length === 0 && rootTasks.length === 0;
 
-  const storedMissing =
-    timer.clientId !== null && !clients.some((client) => client.id === timer.clientId);
-
   const rowFor = (task: Task) => (
     <TaskRow
       key={task.id}
@@ -713,8 +689,8 @@ export default function TasksBoard() {
 
   if (loadFailed && fb) {
     return (
-      <section className={`mt-8 overflow-hidden ${CARD}`}>
-        <div className="border-b border-[#E2D8E0] px-6 py-5 dark:border-[#4A2E46]">
+      <section className={`overflow-hidden ${CARD} ${className}`}>
+        <div className="border-b border-[#E2D8E0] px-6 py-5 dark:border-white/[0.08]">
           <h2 className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
             {t("dashboard.daily_tasks")}
           </h2>
@@ -732,8 +708,8 @@ export default function TasksBoard() {
   }
 
   return (
-    <section className={`mt-8 ${CARD}`}>
-      <div className="flex items-center justify-between border-b border-[#E2D8E0] px-6 py-5 dark:border-[#4A2E46]">
+    <section className={CARD}>
+      <div className="flex items-center justify-between border-b border-[#E2D8E0] px-6 py-5 dark:border-white/[0.08]">
         <div className="flex min-w-0 items-center gap-2">
           <span className="h-2 w-2 shrink-0 rounded-full bg-[#85587D] dark:bg-[#D8A8D3]" />
           <h2 className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
@@ -860,9 +836,9 @@ export default function TasksBoard() {
                   if (event.key === "Enter") handleAdd();
                 }}
                 placeholder={t("dashboard.add_task_placeholder")}
-                className="h-10 w-full min-w-0 rounded-lg border border-[#E2D8E0] bg-white px-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-colors duration-200 focus:border-[#85587D] focus:outline-none focus:ring-2 focus:ring-[#85587D]/30 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#F8F4F7]/60 dark:focus:border-[#D8A8D3] dark:focus:ring-[#D8A8D3]/30"
+                className="h-10 w-full min-w-0 rounded-lg border border-[#E2D8E0] bg-white px-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-colors duration-200 focus:border-[#85587D] focus:outline-none focus:ring-2 focus:ring-[#85587D]/30 dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7] dark:placeholder:text-[#F8F4F7]/60 dark:focus:border-[#D8A8D3] dark:focus:ring-[#D8A8D3]/30"
               />
-              <div className="flex h-10 items-center gap-1 rounded-lg border border-[#E2D8E0] bg-white px-2 dark:border-[#4A2E46] dark:bg-[#221C21]">
+              <div className="flex h-10 items-center gap-1 rounded-lg border border-[#E2D8E0] bg-white px-2 dark:border-white/[0.08] dark:bg-[#141216]">
                 <FolderIcon className="h-4 w-4 shrink-0 text-[#85587D] dark:text-[#D8A8D3]" />
                 <select
                   value={selectedGroupId ?? ""}
@@ -890,63 +866,11 @@ export default function TasksBoard() {
         </>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2D8E0] px-6 py-5 transition-colors duration-200 hover:bg-[#85587D]/5 dark:border-[#4A2E46] dark:hover:bg-[#D8A8D3]/10">
-        <div className="min-w-0">
-          <p className={LABEL}>{t("time.client")}</p>
-          <select
-            value={timer.clientId ?? ""}
-            onChange={(event) => {
-              const next =
-                clients.find((client) => client.id === event.target.value) ?? null;
-              timer.selectClient(next?.id ?? null, next?.name ?? null);
-            }}
-            aria-label={t("time.selectClient")}
-            className="mt-0.5 max-w-[12rem] cursor-pointer truncate border-none bg-transparent p-0 text-sm font-semibold text-[#151115] focus:outline-none dark:text-[#F8F4F7]"
-          >
-            <option value="">
-              {clients.length === 0 ? t("time.noClients") : t("time.none")}
-            </option>
-            {storedMissing && (
-              <option value={timer.clientId ?? ""}>
-                {timer.clientName ?? t("time.none")}
-              </option>
-            )}
-            {clients.map((client) => (
-              <option key={client.id} value={client.id}>
-                {client.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex items-center gap-4">
-          <span
-            className="font-mono text-lg font-semibold tabular-nums text-[#85587D] dark:text-[#D8A8D3]"
-            aria-live="polite"
-          >
-            {timer.formatted}
-          </span>
-          <button
-            type="button"
-            onClick={timer.toggle}
-            aria-label={timer.running ? t("time.pause") : t("time.start")}
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#85587D] text-white transition-colors duration-200 hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:bg-[#D8A8D3] dark:text-[#151115] dark:focus:ring-[#D8A8D3]"
-          >
-            {timer.running ? <PauseIcon /> : <PlayIcon />}
-          </button>
-          <Link
-            href="/dashboard/time"
-            className={`${LABEL} transition-opacity duration-200 hover:opacity-100`}
-          >
-            {t("time.view")}
-          </Link>
-        </div>
-      </div>
-
       {undoTask && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-lg border border-[#E2D8E0] bg-white px-4 py-2 shadow-xl dark:border-[#4A2E46] dark:bg-[#221C21]"
+          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-lg border border-[#E2D8E0] bg-white px-4 py-2 shadow-xl dark:border-white/[0.08] dark:bg-[#141216]"
         >
           <span className={LABEL}>{t("tasks.deleted")}</span>
           <button

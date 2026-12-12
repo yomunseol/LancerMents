@@ -65,6 +65,5 @@ export const PLAN_TIERS: PlanDef[] = [
       "feat_white_label",
     ],
     comingSoon: true,
-    lockedFeatures: ["Multi-seat", "White-label"],
   },
 ];

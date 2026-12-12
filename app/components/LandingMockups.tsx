@@ -20,9 +20,9 @@ const TEXT = {
   done: "done",
   notes: "Notes",
   notesBody:
-    "Mori Architecture wants the homepage live before their launch on the 28th. Send the invoice after the final review.",
+    "Redline Pavings wants the driveway quote out before Friday. Send the invoice after the site visit.",
   timer: "Client timer",
-  timerClient: "Mori Architecture",
+  timerClient: "Redline Pavings",
   start: "Start timer",
   pause: "Pause timer",
   timerAriaFor: (client: string) => `Client timer for ${client}`,
@@ -32,7 +32,7 @@ const TEXT = {
     "Preview of a LancerMents invoice summary with line items, total, status, and due date",
   invoiceTitle: "Invoice",
   invoiceNumber: "LM-04A2F1",
-  invoiceClient: "Mori Architecture",
+  invoiceClient: "Redline Pavings",
   invoiceStatus: "Sent",
   invoiceDue: "Due Nov 28",
   invoiceItems: [
@@ -46,10 +46,10 @@ const TEXT = {
   clientAria:
     "Preview of a LancerMents client card with contact details, status, and today's work timeline",
   clientTitle: "Client",
-  clientName: "Mori Architecture",
-  clientEmail: "billing@moriarch.design",
+  clientName: "Redline Pavings",
+  clientEmail: "billing@redlinepavings.co",
   clientStatus: "Active",
-  clientAddress: "18 Marlow St, London",
+  clientAddress: "42 Kiln Yard, Leeds",
   clientSince: "Client since Mar 2026",
   clientEmailLabel: "Email",
   clientAddressLabel: "Address",
@@ -70,43 +70,43 @@ type Client = {
 };
 
 const INITIAL_TASKS: Task[] = [
-  { id: "t1", title: "Send Mori Architecture invoice", client: "Mori Architecture", done: false },
-  { id: "t2", title: "Review Sora Roasters menu copy", client: "Sora Roasters", done: true },
-  { id: "t3", title: "Book Sora Roasters launch call", client: "Sora Roasters", done: false },
+  { id: "t1", title: "Send Redline Pavings invoice", client: "Redline Pavings", done: false },
+  { id: "t2", title: "Review HashMinim Cafe menu copy", client: "HashMinim Cafe", done: true },
+  { id: "t3", title: "Book HashMinim Cafe launch call", client: "HashMinim Cafe", done: false },
 ];
 
 const CLIENTS: Client[] = [
   {
     name: TEXT.clientName,
-    initials: "MA",
+    initials: "RP",
     email: TEXT.clientEmail,
     address: TEXT.clientAddress,
     since: TEXT.clientSince,
     rhythm: [
       { time: "09:30", label: "Kickoff call", state: "Past" },
-      { time: "11:00", label: "Homepage draft", state: "Now" },
+      { time: "11:00", label: "Driveway quote", state: "Now" },
       { time: "14:15", label: "Invoice sent", state: "Later" },
-      { time: "16:30", label: "Brand review", state: "Later" },
+      { time: "16:30", label: "Site visit", state: "Later" },
     ],
   },
   {
-    name: "Sora Roasters",
-    initials: "SR",
-    email: "hello@soraroasters.coffee",
-    address: "4 Roastery Lane, Bristol",
+    name: "HashMinim Cafe",
+    initials: "HC",
+    email: "hello@hashminimcafe.co",
+    address: "8 Cobble Row, Manchester",
     since: "Client since Jan 2026",
     rhythm: [
-      { time: "10:00", label: "Menu copy review", state: "Past" },
-      { time: "12:30", label: "Launch call", state: "Now" },
-      { time: "16:00", label: "Send quote", state: "Later" },
-      { time: "17:15", label: "Invoice check", state: "Later" },
+      { time: "10:00", label: "Menu board proof", state: "Past" },
+      { time: "12:30", label: "Espresso bar quote", state: "Now" },
+      { time: "16:00", label: "Send cafe invoice", state: "Later" },
+      { time: "17:15", label: "Deposit check", state: "Later" },
     ],
   },
 ];
 
 const RHYTHM = [
   { time: "09:30", label: "Kickoff call", state: "Past" },
-  { time: "11:00", label: "Homepage draft", state: "Now" },
+  { time: "11:00", label: "Driveway quote", state: "Now" },
   { time: "14:15", label: "Invoice sent", state: "Later" },
 ];
 
@@ -205,7 +205,7 @@ export function DailyGridMockup() {
   const t = useTranslations();
   const [tasks, setTasks] = useState<Task[]>(() => [
     ...INITIAL_TASKS,
-    { id: "t4", title: t("mock_export_pdf"), client: "Mori Architecture", done: false },
+    { id: "t4", title: t("mock_export_pdf"), client: "Redline Pavings", done: false },
   ]);
   const [selected, setSelected] = useState(TEXT.timerClient);
   const [seconds, setSeconds] = useState(107);

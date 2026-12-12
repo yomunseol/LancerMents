@@ -62,7 +62,7 @@ export default function PlanCard({
   const price = annual ? plan.annual : plan.monthly;
   const emphasized = plan.popular || selected;
 
-  const classes = `relative flex w-full flex-col rounded-xl border border-[#85587D]/40 bg-white text-left transition-all duration-200 dark:border-[#D8A8D3]/40 dark:bg-[#221C21] ${
+  const classes = `relative flex w-full flex-col rounded-2xl border border-[#E2D8E0] bg-white text-left transition-all duration-200 dark:border-white/[0.08] dark:bg-[#141216] ${
     compact ? "p-5" : "p-6"
   } ${emphasized ? "ring-2 ring-[#85587D] dark:ring-[#D8A8D3]" : ""} ${
     plan.comingSoon ? "opacity-90" : ""

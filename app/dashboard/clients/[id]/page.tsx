@@ -39,9 +39,9 @@ type Note = { id: string; title: string | null };
 type Deal = { id: string; title: string; value: number | null; stage: string | null };
 type Invoice = { id: string; amount: number | null; status: string | null };
 
-const BORDER = "border-[#E2D8E0] dark:border-[#4A2E46]";
-const CARD = `rounded-2xl border bg-white p-6 dark:bg-[#221C21] ${BORDER}`;
-const sectionLabelClass = "text-[11px] uppercase tracking-widest opacity-60";
+const BORDER = "border-[#E2D8E0] dark:border-white/[0.08]";
+const CARD = `rounded-2xl border bg-white p-6 dark:bg-[#141216] ${BORDER}`;
+const sectionLabelClass = "text-[11px] tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60";
 
 function invoiceStatusKey(
   status: string | null,
@@ -57,7 +57,7 @@ function StatusPill({ status }: { status: string | null }) {
   const value = status === "blocked" ? "blocked" : "active";
   return (
     <span
-      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-widest ${
+      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-normal ${
         value === "blocked"
           ? "border-red-500/40 text-red-600 dark:text-red-400"
           : "border-[#85587D]/40 text-[#85587D] dark:border-[#D8A8D3]/40 dark:text-[#D8A8D3]"
@@ -147,7 +147,7 @@ export default function ClientDetailPage() {
 
   if (loading || !ws) {
     return (
-      <div className="h-40 animate-pulse rounded-2xl border border-[#E2D8E0] bg-[#E2D8E0]/40 dark:border-[#4A2E46] dark:bg-[#4A2E46]/30" />
+      <div className="h-40 animate-pulse rounded-2xl border border-[#E2D8E0] bg-[#E2D8E0]/40 dark:border-white/[0.08] dark:bg-[#4A2E46]/30" />
     );
   }
 
@@ -193,7 +193,7 @@ export default function ClientDetailPage() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className={sectionLabelClass}>{t("client_detail_title")}</p>
-          <h1 className="mt-1 text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+          <h1 className="mt-1 text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
             {client.name}
           </h1>
         </div>

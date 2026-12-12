@@ -28,12 +28,12 @@ const PLAN_LABELS: Record<CanonicalPlan, { name: string; price: string }> = {
 };
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm text-[#151115] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:ring-[#D8A8D3]";
+  "w-full rounded-lg border border-[#E2D8E0] bg-white px-4 py-3 text-sm text-[#151115] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-white/[0.08] dark:bg-[#141216] dark:text-[#F8F4F7] dark:focus:ring-[#D8A8D3]";
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-b border-[#E2D8E0] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-[#4A2E46]">
-      <h2 className="text-sm font-semibold uppercase tracking-widest opacity-60">{title}</h2>
+    <section className="border-b border-[#E2D8E0] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-white/[0.08]">
+      <h2 className="text-sm font-medium tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -97,12 +97,12 @@ export default function ProfilePage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold text-[#151115] dark:text-[#F8F4F7]">{t("profile")}</h1>
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">{t("profile")}</h1>
       <p className="mt-1 text-sm text-[#151115]/70 dark:text-[#F8F4F7]/70">
         {t("profile_sub")}
       </p>
 
-      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
+      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-white/[0.08] dark:bg-[#141216]">
         <SectionCard title={t("identity")}>
           <div className="flex items-center gap-4">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#85587D] text-lg font-bold text-white dark:bg-[#D8A8D3] dark:text-[#151115]">
@@ -120,11 +120,11 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={() => save({ display_name: displayName })}
-            className="mt-3 rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]"
+            className="mt-3 rounded-full bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]"
           >
             {t("save_name")}
           </button>
-          <p className="mt-4 text-xs uppercase tracking-widest opacity-60">{t("email")}</p>
+          <p className="mt-4 text-xs tracking-normal text-[#151115]/60 dark:text-[#F8F4F7]/60">{t("email")}</p>
           <p className="mt-1 text-sm text-[#151115] dark:text-[#F8F4F7]">{email || "—"}</p>
         </SectionCard>
 
@@ -140,7 +140,7 @@ export default function ProfilePage() {
                   className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ${
                     selected
                       ? "bg-[#85587D] text-white dark:bg-[#D8A8D3] dark:text-[#151115]"
-                      : "border border-[#E2D8E0] text-[#151115]/80 hover:border-[#85587D] dark:border-[#4A2E46] dark:text-[#F8F4F7]/80 dark:hover:border-[#D8A8D3]"
+                      : "border border-[#E2D8E0] text-[#151115]/80 hover:border-[#85587D] dark:border-white/[0.08] dark:text-[#F8F4F7]/80 dark:hover:border-[#D8A8D3]"
                   }`}
                 >
                   {type.label}
@@ -184,12 +184,14 @@ export default function ProfilePage() {
         </SectionCard>
 
         {fb && (
-          <FeedbackBanner
-            kind={fb.kind}
-            label={fb.label}
-            raw={fb.raw}
-            onRetry={fb.onRetry}
-          />
+          <div className="mt-3">
+            <FeedbackBanner
+              kind={fb.kind}
+              label={fb.label}
+              raw={fb.raw}
+              onRetry={fb.onRetry}
+            />
+          </div>
         )}
       </div>
     </>
