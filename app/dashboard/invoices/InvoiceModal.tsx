@@ -236,9 +236,9 @@ export default function InvoiceModal({
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [clientId, setClientId] = useState(invoice?.client_id ?? defaultClientId ?? "");
   const [status, setStatus] = useState(invoice?.status ?? "draft");
-  const [issue, setIssue] = useState<string | null>(invoice?.issue_date ?? null);
+  const [issueDate, setIssueDate] = useState<string | null>(invoice?.issue_date ?? null);
   const [due, setDue] = useState<string | null>(invoice?.due_date ?? null);
-  const [notes, setNotes] = useState(invoice?.notes ?? "");
+  const [additionalInfo, setAdditionalInfo] = useState(invoice?.notes ?? "");
   const [items, setItems] = useState<Line[]>(() =>
     fromStored(invoice?.line_items, invoice?.amount ?? 0, t("services_rendered")),
   );
@@ -334,7 +334,7 @@ export default function InvoiceModal({
         due_date: due,
         line_items: lines,
       };
-      const extended = { ...base, issue_date: issue, notes: notes.trim() || null };
+      const extended = { ...base, issue_date: issueDate || null, notes: additionalInfo.trim() || null };
 
       const payload = invoice ? extended : { ...extended, workspace_id: workspaceId };
       let error = await persistPayload(payload);
@@ -429,7 +429,7 @@ export default function InvoiceModal({
                 <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
                   {t("issue_date")}
                 </span>
-                <DatePicker variant="field" value={issue} onChange={setIssue} />
+                <DatePicker variant="field" value={issueDate} onChange={setIssueDate} />
               </div>
 
               <div>
@@ -502,8 +502,8 @@ export default function InvoiceModal({
                 {t("additional_information")}
               </span>
               <textarea
-                value={notes}
-                onChange={(event) => setNotes(event.target.value)}
+                value={additionalInfo}
+                onChange={(event) => setAdditionalInfo(event.target.value)}
                 rows={3}
                 className={`${FIELD} h-auto resize-none py-2 leading-6`}
               />

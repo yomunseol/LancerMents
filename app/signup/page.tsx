@@ -12,7 +12,6 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
-import LancerMentsLogoMark from "@/app/components/LancerMentsLogoMark";
 
 const fieldClass =
   "w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-4 py-3 text-sm text-[#1A1318] placeholder:text-[#7E4E68]/70 focus:outline-none focus:ring-2 focus:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:ring-[#E2B4CC]/40";
@@ -124,12 +123,6 @@ export default function SignupPage() {
     <div className="mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
       {step === "credentials" ? (
         <>
-          <div className="mb-4 flex items-center gap-2">
-            <LancerMentsLogoMark alt="" className="h-6 w-6 rounded-md object-contain" />
-            <span className="text-base font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
-              LancerMents
-            </span>
-          </div>
           <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
             {t("signup_title")}
           </h1>

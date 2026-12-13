@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
-import { getStoredTheme, resolveDark, setTheme, type ThemeMode } from "@/lib/theme";
 import { NAV_GROUPS, isNavLocked, type NavIcon } from "./nav-config";
 import { useProfile } from "./ProfileContext";
 import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
@@ -22,7 +21,7 @@ const ICON_PATHS: Record<NavIcon, string> = {
   crm: "M3 7h18v13H3zM8 7V4h8v3M3 13h18",
   invoices: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
   analytics: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3",
-  spreadsheet: "M3 5h18v14H3zM3 10h18M3 15h18M9 5v14M15 5v14",
+  organizer: "M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5",
   profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 20a7 7 0 0 1 14 0",
   security: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z",
   settings:
@@ -67,20 +66,244 @@ function LockIcon() {
   );
 }
 
-function SunIcon() {
+
+
+function BellIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
+      <path d="M13.7 21a2 2 0 0 1-3.4 0" />
     </svg>
   );
 }
 
-function MoonIcon() {
+type AlertKind = "task" | "invoice" | "event";
+type AlertItem = { id: string; kind: AlertKind; title: string; date: string; href: string };
+
+function isoDay(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function shiftDays(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00`);
+  date.setDate(date.getDate() + days);
+  return isoDay(date);
+}
+
+function NotificationsBell() {
+  const t = useTranslations();
+  const { activeWorkspace } = useWorkspace();
+  const [open, setOpen] = useState(false);
+  const [overdue, setOverdue] = useState<AlertItem[]>([]);
+  const [approaching, setApproaching] = useState<AlertItem[]>([]);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+
+  async function refresh() {
+    const workspaceId = activeWorkspace?.id;
+    if (!workspaceId) {
+      setOverdue([]);
+      setApproaching([]);
+      return;
+    }
+
+    const today = isoDay(new Date());
+    const horizon = shiftDays(today, 3);
+
+    try {
+      const [taskResult, invoiceResult, eventResult] = await Promise.all([
+        supabase
+          .from("tasks")
+          .select("id,title,due_date,is_completed")
+          .eq("workspace_id", workspaceId),
+        supabase
+          .from("invoices")
+          .select("id,number,due_date,status,amount")
+          .eq("workspace_id", workspaceId),
+        supabase
+          .from("calendar_events")
+          .select("id,title,event_date,start_time")
+          .eq("workspace_id", workspaceId),
+      ]);
+
+      const nextOverdue: AlertItem[] = [];
+      const nextApproaching: AlertItem[] = [];
+
+      for (const task of (taskResult.data ?? []) as {
+        id: string;
+        title: string;
+        due_date: string | null;
+        is_completed: boolean;
+      }[]) {
+        const due = task.due_date ? String(task.due_date).slice(0, 10) : null;
+        if (task.is_completed || !due) continue;
+        const item: AlertItem = {
+          id: task.id,
+          kind: "task",
+          title: task.title,
+          date: due,
+          href: "/dashboard/tasks",
+        };
+        if (due < today) nextOverdue.push(item);
+        else if (due <= horizon) nextApproaching.push(item);
+      }
+
+      for (const invoice of (invoiceResult.data ?? []) as {
+        id: string;
+        number: string | null;
+        due_date: string | null;
+        status: string | null;
+      }[]) {
+        const due = invoice.due_date ? String(invoice.due_date).slice(0, 10) : null;
+        const status = invoice.status ?? "draft";
+        if (!due || status === "paid" || status === "archived") continue;
+        const item: AlertItem = {
+          id: invoice.id,
+          kind: "invoice",
+          title:
+            invoice.number ??
+            `LM-${invoice.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
+          date: due,
+          href: "/dashboard/invoices",
+        };
+        if (due < today) nextOverdue.push(item);
+        else if (due <= horizon) nextApproaching.push(item);
+      }
+
+      if (!eventResult.error) {
+        for (const event of (eventResult.data ?? []) as {
+          id: string;
+          title: string;
+          event_date: string;
+          start_time: string | null;
+        }[]) {
+          const day = String(event.event_date).slice(0, 10);
+          if (day < today || day > horizon) continue;
+          nextApproaching.push({
+            id: event.id,
+            kind: "event",
+            title: `${event.start_time ? `${event.start_time} ` : ""}${event.title}`,
+            date: day,
+            href: "/dashboard/calendar",
+          });
+        }
+      }
+
+      const byDate = (a: AlertItem, b: AlertItem) => a.date.localeCompare(b.date);
+      setOverdue(nextOverdue.sort(byDate));
+      setApproaching(nextApproaching.sort(byDate));
+    } catch {
+      setOverdue([]);
+      setApproaching([]);
+    }
+  }
+
+  useEffect(() => {
+    void refresh();
+  }, [activeWorkspace?.id]);
+
+  useEffect(() => {
+    if (open) void refresh();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: MouseEvent) {
+      const target = event.target as Node;
+      if (popoverRef.current?.contains(target)) return;
+      if (buttonRef.current?.contains(target)) return;
+      setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const count = overdue.length + approaching.length;
+
+  const groups: { key: "overdue" | "approaching"; items: AlertItem[] }[] = [
+    { key: "overdue", items: overdue },
+    { key: "approaching", items: approaching },
+  ];
+
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-    </svg>
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        ref={buttonRef}
+        onClick={(event) => {
+          event.stopPropagation();
+          setOpen((current) => !current);
+        }}
+        onMouseDown={(event) => event.stopPropagation()}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={t("notifications")}
+        className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#E2B4CC]/25 bg-[#FFFFFF] text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:bg-[#1E161E] dark:text-[#E2B4CC]"
+      >
+        <BellIcon />
+        {count > 0 && (
+          <span className="absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E2B4CC] px-1 font-mono text-[10px] font-bold tabular-nums text-[#120D12]">
+            {count > 9 ? "9+" : count}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div
+          ref={popoverRef}
+          role="dialog"
+          aria-label={t("notifications")}
+          className="fixed left-4 top-14 z-[70] max-h-[75vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-[#E2B4CC]/30 bg-[#FFFFFF] p-4 shadow-2xl dark:bg-[#1E161E] sm:left-60"
+        >
+            <p className="text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+              {t("notifications")}
+            </p>
+
+            {count === 0 ? (
+              <p className="mt-2 text-xs leading-relaxed text-[#151115]/80 dark:text-white/75">
+                {t("no_alerts")}
+              </p>
+            ) : (
+              <div className="mt-2 flex max-h-80 flex-col gap-3 overflow-y-auto">
+                {groups.map((group) =>
+                  group.items.length === 0 ? null : (
+                    <section key={group.key}>
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#7E4E68] dark:text-[#E2B4CC]">
+                        {t(group.key)}
+                      </p>
+                      <ul className="mt-1 flex flex-col gap-1">
+                        {group.items.map((item) => (
+                          <li key={`${item.kind}-${item.id}`}>
+                            <Link
+                              href={item.href}
+                              onClick={() => setOpen(false)}
+                              className="flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors duration-200 hover:bg-[#E2B4CC]/10"
+                            >
+                              <span className="min-w-0 flex-1 truncate text-xs text-[#151115] dark:text-[#F8F2F6]">
+                                {item.title}
+                              </span>
+                              <span className="shrink-0 font-mono text-[10px] tabular-nums text-[#151115]/80 dark:text-white/75">
+                                {item.date.slice(5)}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ),
+                )}
+              </div>
+            )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -89,65 +312,22 @@ function Sidebar() {
   const router = useRouter();
   const t = useTranslations();
   const { planCanonical } = useProfile();
-  const [dark, setDark] = useState(false);
-
-  useEffect(() => {
-    setDark(resolveDark(getStoredTheme()));
-  }, []);
-
-  function chooseTheme(mode: ThemeMode) {
-    setDark(mode === "dark");
-    setTheme(mode);
-  }
-
   async function handleLogout() {
     await supabase.auth.signOut();
     router.push("/login");
   }
 
-  const themeToggle = (
-    <div
-      role="group"
-      aria-label={dark ? t("daylight") : t("late_night")}
-      className="flex h-9 items-center gap-0.5 rounded-full border border-[#151115]/50 p-1 dark:border-[#D8A8D3]/50"
-    >
-      <button
-        type="button"
-        onClick={() => chooseTheme("light")}
-        aria-pressed={!dark}
-        aria-label={t("daylight")}
-        className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#151115] dark:focus-visible:ring-[#120D11] ${
-          dark
-            ? "text-[#151115]/80 hover:text-[#151115] dark:text-white/75 dark:hover:text-[#F8F4F7]"
-            : "bg-[#151115]/15 text-[#151115] dark:bg-[#D8A8D3]/20 dark:text-[#F8F4F7]"
-        }`}
-      >
-        <SunIcon />
-      </button>
-      <button
-        type="button"
-        onClick={() => chooseTheme("dark")}
-        aria-pressed={dark}
-        aria-label={t("late_night")}
-        className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#151115] dark:focus-visible:ring-[#120D11] ${
-          dark
-            ? "bg-[#151115]/15 text-[#151115] dark:bg-[#D8A8D3]/20 dark:text-[#F8F4F7]"
-            : "text-[#151115]/80 hover:text-[#151115] dark:text-white/75 dark:hover:text-[#F8F4F7]"
-        }`}
-      >
-        <MoonIcon />
-      </button>
-    </div>
-  );
-
   return (
     <aside className="sticky top-0 flex h-screen w-full shrink-0 flex-col overflow-y-auto border-b border-[#E2D8E0] bg-[#FFFFFF] p-6 md:w-64 md:border-b-0 md:border-e dark:border-[#4A2E46] dark:bg-[#221C21]">
-      <Link href="/" className="flex items-center gap-2.5 pt-5 pb-3">
-        <LancerMentsLogoMark alt="" className="h-6 w-6 shrink-0 rounded-md object-contain" />
-        <span className="text-xl font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
-          LancerMents
-        </span>
-      </Link>
+      <div className="flex items-center justify-between gap-2 pt-5 pb-3">
+        <Link href="/" className="flex min-w-0 items-center gap-2.5">
+          <LancerMentsLogoMark alt="" className="h-6 w-6 shrink-0 rounded-md object-contain" />
+          <span className="truncate text-xl font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+            LancerMents
+          </span>
+        </Link>
+        <NotificationsBell />
+      </div>
 
       <div className="mt-6">
         <WorkspaceSwitcher />
@@ -194,12 +374,11 @@ function Sidebar() {
         Public beta · Free
       </p>
 
-      <div className="mt-3 flex items-center justify-between gap-2">
-        {themeToggle}
+      <div className="mt-3">
         <button
           type="button"
           onClick={handleLogout}
-          className="flex-1 rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+          className="w-full rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
         >
           {t("logout")}
         </button>

@@ -4,18 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
-import { getStoredTheme, setTheme, type ThemeMode } from "@/lib/theme";
 import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
 import { useWorkspace } from "../WorkspaceContext";
-
-const MODES: { id: ThemeMode; label: string; swatch: string[] }[] = [
-  { id: "light", label: "Light", swatch: ["#F6F4EF", "#FCFBF9", "#161615"] },
-  { id: "dark", label: "Dark", swatch: ["#161615", "#181816", "#F2F0EB"] },
-  { id: "system", label: "System", swatch: ["#F6F4EF", "#181816", "#161615"] },
-];
 
 const DEFAULT_WS_KEY = "lancermonts.defaultWorkspaceId";
 
@@ -44,25 +37,22 @@ export default function SettingsPage() {
   const t = useTranslations();
   const { workspaces, activeWorkspace, refreshWorkspaces } = useWorkspace();
 
-  const [mode, setMode] = useState<ThemeMode>("dark");
   const [defaultWorkspace, setDefaultWorkspace] = useState("");
   const [renameValue, setRenameValue] = useState("");
   const [fb, setFb] = useState<FeedbackState>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteInput, setDeleteInput] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [dangerBusy, setDangerBusy] = useState(false);
 
   useEffect(() => {
-    setMode(getStoredTheme());
     setDefaultWorkspace(window.localStorage.getItem(DEFAULT_WS_KEY) ?? "");
   }, []);
 
   useEffect(() => {
     setRenameValue(activeWorkspace?.name ?? "");
   }, [activeWorkspace?.id, activeWorkspace?.name]);
-
-  function chooseMode(next: ThemeMode) {
-    setMode(next);
-    setTheme(next);
-  }
 
   function chooseDefaultWorkspace(id: string) {
     setDefaultWorkspace(id);
@@ -106,6 +96,26 @@ export default function SettingsPage() {
     }
   }
 
+  async function handleDeleteAccount() {
+    if (deleteInput !== "DELETE" || deletingAccount) return;
+    setDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      const response = await fetch("/api/account/delete", { method: "POST" });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as
+          | { error?: string }
+          | null;
+        throw new Error(payload?.error ?? "Account deletion failed");
+      }
+      await supabase.auth.signOut();
+      router.push("/");
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : "Account deletion failed");
+      setDeletingAccount(false);
+    }
+  }
+
   return (
     <>
       <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
@@ -115,41 +125,7 @@ export default function SettingsPage() {
         {t("settings_sub")}
       </p>
 
-      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
-        <SectionCard title={t("appearance")}>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {MODES.map((option) => {
-              const selected = mode === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => chooseMode(option.id)}
-                  aria-pressed={selected}
-                  className={`rounded-xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 ${
-                    selected
-                      ? "border-2 border-[#151115] dark:border-[#D8A8D3]"
-                      : "border-[#E2D8E0] dark:border-[#4A2E46]"
-                  }`}
-                >
-                  <div className="flex gap-1">
-                    {option.swatch.map((color) => (
-                      <span
-                        key={color}
-                        className="h-6 w-6 rounded-md border border-[#E2D8E0] dark:border-[#4A2E46]"
-                        style={{ backgroundColor: color }}
-                      />
-                    ))}
-                  </div>
-                  <span className="mt-3 block text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
-                    {option.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </SectionCard>
-
+      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 pb-12 dark:border-[#4A2E46] dark:bg-[#221C21]">
         <SectionCard title={t("workspace_defaults")}>
           <label className="block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
             {t("default_workspace")}
@@ -198,7 +174,7 @@ export default function SettingsPage() {
           </div>
         </SectionCard>
 
-        <section className="mt-6 rounded-xl border border-red-500/40 bg-red-500/5 p-5">
+        <section className="mt-6 rounded-xl border border-red-500/40 bg-red-500/5 p-5 pb-10">
           <h2 className="text-sm font-medium tracking-normal text-red-600 dark:text-red-400">
             {t("danger_zone")}
           </h2>
@@ -211,10 +187,93 @@ export default function SettingsPage() {
             disabled={dangerBusy}
             className="mt-3 rounded-lg border border-red-500/40 px-4 py-2 text-sm font-semibold text-red-600 transition-all duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
           >
-            {dangerBusy ? "Signing out…" : "Sign out of all sessions"}
+            {dangerBusy ? t("loading") : t("sign_out_all")}
           </button>
+
+          <div className="mt-6 border-t border-red-500/20 pt-5">
+            <h3 className="text-sm font-semibold text-red-600 dark:text-red-400">
+              {t("delete_account")}
+            </h3>
+            <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">
+              {t("delete_account_sub")}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteInput("");
+                setDeleteError(null);
+                setDeleteOpen(true);
+              }}
+              className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600"
+            >
+              {t("delete_account")}
+            </button>
+          </div>
         </section>
       </div>
+
+      {deleteOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deletingAccount) {
+              setDeleteOpen(false);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("delete_account")}
+            className="w-full max-w-md rounded-xl border border-red-500/40 bg-[#FFFFFF] p-6 shadow-2xl dark:bg-[#221C21]"
+          >
+            <h2 className="text-lg font-bold text-[#151115] dark:text-[#F8F4F7]">
+              {t("delete_account")}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[#151115]/70 dark:text-white/75">
+              {t("delete_account_sub")}
+            </p>
+
+            <label className="mt-4 block">
+              <span className="mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+                {t("delete_confirm_prompt")}
+              </span>
+              <input
+                value={deleteInput}
+                onChange={(event) => setDeleteInput(event.target.value)}
+                placeholder={t("delete_confirm_word")}
+                autoFocus
+                className={fieldClass}
+              />
+            </label>
+
+            {deleteError && (
+              <p role="alert" className="mt-3 break-all text-xs text-red-600 dark:text-red-400">
+                {deleteError}
+              </p>
+            )}
+
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteOpen(false)}
+                disabled={deletingAccount}
+                className="rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#151115]/5 disabled:opacity-50 dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+              >
+                {t("cancel")}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDeleteAccount()}
+                disabled={deleteInput !== "DELETE" || deletingAccount}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-500 dark:hover:bg-red-600"
+              >
+                {deletingAccount ? t("loading") : t("delete_permanently")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

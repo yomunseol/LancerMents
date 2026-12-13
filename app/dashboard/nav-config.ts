@@ -9,7 +9,7 @@ export type NavIcon =
   | "crm"
   | "invoices"
   | "analytics"
-  | "spreadsheet"
+  | "organizer"
   | "profile"
   | "security"
   | "settings";
@@ -44,7 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: "calendar", href: "/dashboard/calendar", icon: "calendar" },
       { key: "analytics", href: "/dashboard/analytics", icon: "analytics", tier: "pipeline" },
-      { key: "spreadsheet", href: "/dashboard/spreadsheet", icon: "spreadsheet", tier: "studio" },
+      { key: "organizer", href: "/dashboard/organizer", icon: "organizer", tier: "studio" },
     ],
   },
   {

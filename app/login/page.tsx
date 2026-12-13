@@ -9,7 +9,6 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
-import LancerMentsLogoMark from "@/app/components/LancerMentsLogoMark";
 
 const fieldClass =
   "w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-4 py-3 text-sm text-[#1A1318] placeholder:text-[#7E4E68]/70 focus:outline-none focus:ring-2 focus:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:ring-[#E2B4CC]/40";
@@ -23,7 +22,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [factorId, setFactorId] = useState("");
   const [fb, setFb] = useState<FeedbackState>(null);
   const [loading, setLoading] = useState(false);
 
@@ -71,86 +69,72 @@ export default function LoginPage() {
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const client = supabase;
-
     setLoading(true);
     setFb(null);
 
-    const { error: signInError } = await client.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { data: signInData, error: signInError } =
+      await supabase.auth.signInWithPassword({ email, password });
 
-    if (signInError) {
+    if (signInError || !signInData.user) {
       setLoading(false);
       setFb({ kind: "error", label: t("err_save"), raw: rawReason(signInError) });
       return;
     }
 
-    const { data: aal } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    // Email-code 2FA preference is stored per user in public.session_2fa.
+    const { data: twoFactor } = await supabase
+      .from("session_2fa")
+      .select("enabled")
+      .eq("user_id", signInData.user.id)
+      .maybeSingle();
 
-    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
-      const { data: factors } = await client.auth.mfa.listFactors();
-      const totp = factors?.totp?.[0];
-
+    if (!(twoFactor as { enabled?: boolean } | null)?.enabled) {
       setLoading(false);
-
-      if (!totp) {
-          await routeAfterAuth();
-        return;
-      }
-
-      setFactorId(totp.id);
-      setStep("mfa");
+      await routeAfterAuth();
       return;
     }
 
+    const { error: otpError } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false },
+    });
+
     setLoading(false);
-      await routeAfterAuth();
+
+    if (otpError) {
+      setFb({ kind: "error", label: t("err_save"), raw: rawReason(otpError) });
+      return;
+    }
+
+    setCode("");
+    setStep("mfa");
   }
 
   async function handleVerify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const client = supabase;
-
     setLoading(true);
     setFb(null);
 
-    const { data: challenge, error: challengeError } =
-      await client.auth.mfa.challenge({ factorId });
-
-    if (challengeError) {
-      setLoading(false);
-      setFb({ kind: "error", label: t("err_save"), raw: rawReason(challengeError) });
-      return;
-    }
-
-    const { error: verifyError } = await client.auth.mfa.verify({
-      factorId,
-      challengeId: challenge.id,
-      code,
+    const { error: verifyError } = await supabase.auth.verifyOtp({
+      email,
+      token: code,
+      type: "email",
     });
 
     setLoading(false);
 
     if (verifyError) {
-      setFb({ kind: "error", label: t("err_save"), raw: rawReason(verifyError) });
+      setFb({ kind: "error", label: t("invalid_code"), raw: rawReason(verifyError) });
       return;
     }
 
-      await routeAfterAuth();
+    await routeAfterAuth();
   }
 
   return (
     <div className="mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
       {step === "credentials" ? (
         <>
-          <div className="mb-4 flex items-center gap-2">
-            <LancerMentsLogoMark alt="" className="h-6 w-6 rounded-md object-contain" />
-            <span className="text-base font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
-              LancerMents
-            </span>
-          </div>
           <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
             {t("welcome")}
           </h1>

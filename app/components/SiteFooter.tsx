@@ -8,7 +8,6 @@ import { supabase } from "@/lib/supabase";
 import { saveProfile } from "@/lib/profile";
 import { LOCALE_LABELS, LOCALE_ORDER } from "@/lib/i18n/vocab";
 import { PAYMENT_NOTE } from "@/lib/site-content";
-import LancerMentsLogoMark from "./LancerMentsLogoMark";
 
 const NAV_LABEL = "Help, policies, and contact";
 const ALSO_BUILDING = "Also building";
@@ -86,12 +85,9 @@ export default function SiteFooter() {
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
-            <div className="flex items-center gap-2">
-              <LancerMentsLogoMark alt="" className="h-6 w-6 shrink-0 rounded-md object-contain" />
-              <p className="text-sm font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
-                LancerMents
-              </p>
-            </div>
+            <p className="text-sm font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+              LancerMents
+            </p>
             <p className="mt-2 text-xs leading-5 text-[#151115]/70 dark:text-white/75">
               {t("billing_after_beta")}
             </p>
