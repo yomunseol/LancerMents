@@ -1,5 +1,5 @@
 export const PAYMENT_NOTE =
-  "When paid plans begin, card payments will be handled by Lemon Squeezy. LancerMents never stores raw card numbers.";
+  "When paid plans begin, card payments will be handled by Polar (Polar Software, Inc.). LancerMents never stores raw card numbers.";
 
 export const FOUNDER_NOTE = {
   heading: "From the founder",
@@ -28,7 +28,7 @@ export const POLICY_SECTIONS: PolicySection[] = [
       "Access is scoped to your authenticated account and active workspace. Session records show device, browser, operating system, approximate location, IP address, and last activity so you can revoke access you do not recognize.",
     ],
     bullets: [
-      "During the free beta there are no card payments. When paid plans begin, card payments will be processed by Lemon Squeezy. LancerMents never receives or stores raw card numbers.",
+      "During the free beta there are no card payments. When paid plans begin, card payments will be processed by Polar (Polar Software, Inc.). LancerMents never receives or stores raw card numbers.",
       "You can request an export or deletion of your data at any time by emailing support@lancerments.online. We aim to reply within five business days.",
     ],
   },

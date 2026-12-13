@@ -19,6 +19,7 @@ import FeedbackBanner, {
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
 import TierGate from "@/app/components/TierGate";
+import AttachedNotes from "@/app/components/AttachedNotes";
 import { useWorkspaceGate } from "../useWorkspaceData";
 import { useProfile } from "../ProfileContext";
 
@@ -916,20 +917,12 @@ function ClientsInner() {
 
             <section className="mt-6">
               <h3 className={sectionLabelClass}>{t("notes")}</h3>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {drawerNotes.length === 0 && (
-                  <p className="text-sm opacity-60">{t("no_linked_notes")}</p>
-                )}
-                {drawerNotes.map((note) => (
-                  <Link
-                    key={note.id}
-                    href={`/dashboard/notes?note=${note.id}`}
-                    className={`rounded-md border px-3 py-1 text-xs font-medium text-[#151115] transition-all duration-200 hover:border-[#151115] dark:text-[#F8F4F7] dark:hover:border-[#120D11] ${BORDER}`}
-                  >
-                    {note.title || "Untitled"}
-                  </Link>
-                ))}
-              </div>
+              <AttachedNotes
+                workspaceId={workspaceId}
+                clientId={drawerClient.id}
+                hideHeading
+                className="mt-2"
+              />
             </section>
 
             <section className="mt-6">

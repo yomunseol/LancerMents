@@ -34,17 +34,17 @@ export const mdxComponents: Record<string, ComponentType<Record<string, unknown>
     </h3>
   ),
   p: (props) => (
-    <p className="mt-4 leading-7 text-[#151115]/85 dark:text-[#D8A8D3]/85" {...props} />
+    <p className="mt-4 leading-7 text-[#151115]/85 dark:text-[#F8F2F6]" {...props} />
   ),
   ul: (props) => (
     <ul
-      className="mt-4 list-disc space-y-2 pl-6 leading-7 text-[#151115]/85 dark:text-[#D8A8D3]/85"
+      className="mt-4 list-disc space-y-2 pl-6 leading-7 text-[#151115]/85 dark:text-[#F8F2F6]"
       {...props}
     />
   ),
   ol: (props) => (
     <ol
-      className="mt-4 list-decimal space-y-2 pl-6 leading-7 text-[#151115]/85 dark:text-[#D8A8D3]/85"
+      className="mt-4 list-decimal space-y-2 pl-6 leading-7 text-[#151115]/85 dark:text-[#F8F2F6]"
       {...props}
     />
   ),

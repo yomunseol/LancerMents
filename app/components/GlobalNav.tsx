@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { getStoredTheme, resolveDark, setTheme, type ThemeMode } from "@/lib/theme";
 import { useAuthState } from "./useAuthState";
+import LancerMentsLogoMark from "./LancerMentsLogoMark";
 
 function SunIcon() {
   return (
@@ -97,15 +98,8 @@ export default function GlobalNav() {
     <header className="sticky top-0 z-50 border-b border-transparent bg-white/80 backdrop-blur transition-colors duration-200 dark:bg-[#151115]/80">
       <div className="mx-auto flex h-20 w-full max-w-5xl items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <img
-            src="/icon.png"
-            alt=""
-            aria-hidden="true"
-            width={24}
-            height={24}
-            className="h-6 w-6 shrink-0 object-contain transition-transform duration-200 hover:scale-105"
-          />
-          <span className="text-[25px] font-extrabold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+          <LancerMentsLogoMark className="h-6 w-6 rounded-md object-contain transition-transform duration-200 hover:scale-105" />
+          <span className="text-[25px] font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
             LancerMents
           </span>
           {pathname.startsWith("/docs") && (

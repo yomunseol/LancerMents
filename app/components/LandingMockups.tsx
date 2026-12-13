@@ -25,7 +25,6 @@ const TEXT = {
   start: "Start timer",
   pause: "Pause timer",
   timerAriaFor: (client: string) => `Client timer for ${client}`,
-  newInvoiceFor: (client: string) => `New invoice for ${client} →`,
   mockExportPdf: "Export Q4 brand guideline PDF",
   invoiceAria:
     "Preview of a LancerMents invoice summary with line items, total, status, and due date",
@@ -354,13 +353,6 @@ export function DailyGridMockup() {
               </dd>
             </div>
           </dl>
-
-          <button
-            type="button"
-            className={`mb-2 flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold text-[#85587D] transition-colors duration-200 hover:bg-[#85587D]/5 dark:text-[#D8A8D3] dark:hover:bg-[#D8A8D3]/10 ${BORDER} ${FOCUS_ROW}`}
-          >
-            {TEXT.newInvoiceFor(client.name)}
-          </button>
 
           <div className={`mt-auto flex items-center justify-between gap-3 border-t pt-4 ${BORDER}`}>
             <div className="min-w-0">

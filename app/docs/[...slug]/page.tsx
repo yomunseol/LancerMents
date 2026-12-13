@@ -54,7 +54,7 @@ export default async function DocPage({ params }: Params) {
           <h1 className="text-3xl font-bold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
             {doc.meta.title}
           </h1>
-          <p className="mt-3 text-base leading-7 text-[#151115]/70 dark:text-white/75">
+          <p className="mt-3 text-base leading-7 text-[#151115]/70 dark:text-[#F8F2F6]">
             {doc.meta.description}
           </p>
 
@@ -97,7 +97,7 @@ export default async function DocPage({ params }: Params) {
             )}
           </nav>
 
-          <div className="mt-8 rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 text-sm text-[#151115]/70 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-white/75">
+          <div className="mt-8 rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 text-sm text-[#151115]/70 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F2F6]">
             {SUPPORT_TEXT}{" "}
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
@@ -119,7 +119,7 @@ export default async function DocPage({ params }: Params) {
                   <li key={heading.id} className={heading.depth === 3 ? "pl-3" : ""}>
                     <a
                       href={`#${heading.id}`}
-                      className="block text-xs leading-5 text-[#151115]/70 transition-colors duration-200 hover:text-[#151115] dark:text-white/75 dark:hover:text-[#F8F4F7]"
+                      className="block text-xs leading-5 text-[#151115]/70 transition-colors duration-200 hover:text-[#151115] dark:text-[#F8F2F6] dark:hover:text-[#F8F4F7]"
                     >
                       {heading.text}
                     </a>

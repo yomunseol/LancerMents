@@ -38,10 +38,10 @@ export type Task = {
 const TASK_COLUMNS = "id,workspace_id,title,due_date,created_at,is_completed";
 const TASK_COLUMNS_GROUP = `${TASK_COLUMNS},group_id`;
 
-const ROW_GRID = "grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3";
+const ROW = "flex items-center justify-between gap-3 py-2";
 const ROW_HOVER =
-  "transition-colors duration-200 hover:bg-[#151115]/5 dark:hover:bg-[#151115]/10";
-const ROW_INSET = "rounded-lg py-2.5 ps-2.5 pe-3";
+  "transition-colors duration-200 hover:bg-[#85587D]/5 dark:hover:bg-[#D8A8D3]/10";
+const ROW_INSET = "rounded-lg px-2.5";
 const CHECK_BOX =
   "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-2 transition-colors duration-200";
 const CHECK_ON =
@@ -174,47 +174,48 @@ function TaskRow({
   const actionButtonClass = `flex h-7 w-7 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7] ${FOCUS_ROW}`;
 
   return (
-    <li className={`group ${ROW_GRID} ${ROW_INSET} ${ROW_HOVER}`}>
-      <label className="relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center">
-        <input
-          id={`task-${task.id}`}
-          type="checkbox"
-          checked={checked}
-          aria-checked={checked}
-          onChange={() => onToggle(task)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              onToggle(task);
-            }
-          }}
-          className="peer sr-only"
-        />
-        <span
-          aria-hidden="true"
-          className={`${CHECK_BOX} peer-focus-visible:ring-2 peer-focus-visible:ring-[#151115] dark:peer-focus-visible:ring-[#120D11] ${
-            checked ? CHECK_ON : CHECK_OFF
-          }`}
-        >
-          <svg
-            className={`h-3 w-3 text-white transition-transform duration-300 ease-spring dark:text-[#F8F4F7] ${
-              checked ? "scale-100" : "scale-0"
-            }`}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+    <li className={`group ${ROW} ${ROW_INSET} ${ROW_HOVER}`}>
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <label className="relative flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center before:absolute before:-inset-2 before:content-['']">
+          <input
+            id={`task-${task.id}`}
+            type="checkbox"
+            checked={checked}
+            aria-checked={checked}
+            onChange={() => onToggle(task)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                onToggle(task);
+              }
+            }}
+            className="peer sr-only"
+          />
+          <span
             aria-hidden="true"
+            className={`${CHECK_BOX} peer-focus-visible:ring-2 peer-focus-visible:ring-[#151115] dark:peer-focus-visible:ring-[#120D11] ${
+              checked ? CHECK_ON : CHECK_OFF
+            }`}
           >
-            <path d="M5 12l4 4L19 6" />
-          </svg>
-        </span>
-      </label>
+            <svg
+              className={`h-3 w-3 text-white transition-transform duration-300 ease-spring dark:text-[#F8F4F7] ${
+                checked ? "scale-100" : "scale-0"
+              }`}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12l4 4L19 6" />
+            </svg>
+          </span>
+        </label>
 
-      {editing ? (
-        <div className="min-w-0">
+        {editing ? (
+          <div className="min-w-0 flex-1">
           <input
             ref={editInputRef}
             value={draft}
@@ -239,7 +240,7 @@ function TaskRow({
           )}
         </div>
       ) : (
-        <label htmlFor={`task-${task.id}`} className="min-w-0 cursor-pointer">
+        <label htmlFor={`task-${task.id}`} className="min-w-0 flex-1 cursor-pointer">
           <span
             className={`relative block w-fit max-w-full truncate text-sm font-semibold transition-colors duration-300 ${
               checked
@@ -266,8 +267,9 @@ function TaskRow({
           )}
         </label>
       )}
+      </div>
 
-      <div className="flex items-center justify-self-end gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <div className="flex items-center gap-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100">
           <TaskGroupMenu
             groups={groups}
@@ -311,7 +313,12 @@ export default function TasksBoard({
   className?: string;
   // Renders the board as a split-pane window: tasks on the left, `aside` on the right.
   // `aside` may be a render function to receive the live search query.
-  frame?: { title: string; aside: ReactNode | ((query: string) => ReactNode) };
+  frame?: {
+    title: string;
+    aside: ReactNode | ((query: string) => ReactNode);
+    // Rendered at the bottom of the left (Today) pane.
+    leftFooter?: ReactNode;
+  };
 }) {
   const t = useTranslations();
   const ws = useWorkspaceGate();
@@ -758,17 +765,17 @@ export default function TasksBoard({
           onRetry={fb.onRetry}
         />
       ) : busy ? (
-        <ul className="flex flex-col gap-1" aria-hidden="true">
+        <ul className="space-y-3.5" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
-            <li key={i} className={`${ROW_GRID} ${ROW_INSET}`}>
-              <span className={`h-[18px] w-[18px] justify-self-center rounded-[5px] ${PULSE}`} />
-              <span className={`h-4 rounded ${PULSE} ${i % 2 === 0 ? "w-4/5" : "w-3/5"}`} />
-              <span className={`h-6 w-24 rounded-md ${PULSE}`} />
+            <li key={i} className={`${ROW} ${ROW_INSET}`}>
+              <span className={`h-[18px] w-[18px] shrink-0 rounded-[5px] ${PULSE}`} />
+              <span className={`h-4 flex-1 rounded ${PULSE} ${i % 2 === 0 ? "w-4/5" : "w-3/5"}`} />
+              <span className={`h-6 w-24 shrink-0 rounded-md ${PULSE}`} />
             </li>
           ))}
         </ul>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="space-y-3.5">
           {validGroups.map((group) => {
             const groupTasks = visibleTasks.filter(
               (task) => task.group_id === group.id,
@@ -782,23 +789,23 @@ export default function TasksBoard({
                   type="button"
                   aria-expanded={open}
                   onClick={() => toggleGroup(group.id)}
-                  className={`${ROW_GRID} ${ROW_INSET} ${ROW_HOVER} w-full text-left ${FOCUS_ROW}`}
+                  className={`${ROW} ${ROW_INSET} ${ROW_HOVER} w-full text-left ${FOCUS_ROW}`}
                 >
-                  <span className="flex h-9 w-9 items-center justify-center text-[#151115]/80 dark:text-white/75">
+                  <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[#151115]/80 dark:text-white/75">
                     <ChevronIcon open={open} />
                   </span>
-                  <span className="flex min-w-0 items-center gap-2">
+                  <span className="flex min-w-0 flex-1 items-center gap-2">
                     <FolderIcon className={`h-4 w-4 shrink-0 ${ACCENT_TEXT}`} />
                     <span className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
                       {group.name}
                     </span>
                   </span>
-                  <span className={`justify-self-end whitespace-nowrap ${PANE_LABEL}`}>
+                  <span className={`shrink-0 whitespace-nowrap ${PANE_LABEL}`}>
                     {groupDone}/{groupTasks.length} {t("dashboard.done")}
                   </span>
                 </button>
                 {open && groupTasks.length > 0 && (
-                  <ul className="ps-8">{groupTasks.map(rowFor)}</ul>
+                  <ul className="space-y-3.5 ps-8">{groupTasks.map(rowFor)}</ul>
                 )}
               </li>
             );
@@ -807,16 +814,16 @@ export default function TasksBoard({
           {rootTasks.map(rowFor)}
 
           {showEmptyRoot && (
-            <li className={`${ROW_GRID} ${ROW_INSET}`}>
-              <span />
-              <p className={`truncate text-sm ${MUTED_TEXT}`}>
+            <li className={`${ROW} items-start ${ROW_INSET}`}>
+              <span className="h-[18px] w-[18px] shrink-0" />
+              <p className={`min-w-0 flex-1 whitespace-normal break-words text-sm leading-relaxed ${MUTED_TEXT}`}>
                 {needle ? t("grid.no_results") : t("tasks.empty")}
               </p>
-              <span />
+              <span className="shrink-0" />
             </li>
           )}
 
-          <li className="flex flex-wrap items-center gap-2 py-1 ps-2.5">
+          <li className="flex flex-wrap items-center gap-2 py-2 ps-2.5">
             {creatingGroup ? (
               <>
                 <input
@@ -873,7 +880,7 @@ export default function TasksBoard({
             </li>
           )}
 
-          <li className="flex flex-wrap items-center gap-3 pt-2">
+          <li className="flex flex-wrap items-center gap-3 pt-4">
             <button
               type="button"
               onClick={handleAdd}
@@ -987,14 +994,19 @@ export default function TasksBoard({
           header={searchBar}
         >
           {frame ? (
-            <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr]">
-              <div className={`min-w-0 p-4 sm:p-6 md:border-e ${HAIRLINE}`}>{pane}</div>
-              <div className={`min-w-0 border-t p-4 sm:p-6 md:border-t-0 ${HAIRLINE}`}>
+            <div className="mt-6 grid grid-cols-1 gap-8 p-6 sm:p-8 md:grid-cols-[1.1fr_1fr] md:items-start">
+              <div className={`min-w-0 p-6 sm:p-7 md:border-e ${HAIRLINE}`}>
+                {pane}
+                {frame.leftFooter && (
+                  <div className={`mt-6 border-t pt-6 ${HAIRLINE}`}>{frame.leftFooter}</div>
+                )}
+              </div>
+              <div className={`min-w-0 border-t p-6 sm:p-7 md:border-t-0 ${HAIRLINE}`}>
                 {typeof frame.aside === "function" ? frame.aside(query) : frame.aside}
               </div>
             </div>
           ) : (
-            <div className="p-4 sm:p-6">{pane}</div>
+            <div className="p-4 sm:p-5">{pane}</div>
           )}
         </WindowFrame>
       </div>

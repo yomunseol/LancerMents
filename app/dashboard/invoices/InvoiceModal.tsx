@@ -13,7 +13,6 @@ import {
   HAIRLINE,
   MUTED_TEXT,
   PANE_LABEL,
-  WINDOW,
 } from "@/app/components/dashboardStyles";
 
 type ClientOption = { id: string; name: string };
@@ -21,7 +20,20 @@ type Line = { id: string; label: string; amount: string };
 
 type StoredLine = { label: string; amount: number };
 
+export type EditableInvoice = {
+  id: string;
+  client_id: string | null;
+  amount: number | null;
+  status: string | null;
+  due_date: string | null;
+  issue_date?: string | null;
+  notes?: string | null;
+  line_items?: unknown;
+};
+
 const NUMBER_RETRIES = 3;
+const STATUSES = ["draft", "sent", "paid", "overdue"] as const;
+const MISSING_COLUMN_CODES = ["42703", "PGRST204"];
 
 function XIcon({ size = 14 }: { size?: number }) {
   return (
@@ -48,6 +60,109 @@ function PlusIcon() {
   );
 }
 
+function ChevronDownIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="ml-2 shrink-0"
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+type DropdownOption = { value: string; label: string };
+
+// Self-contained dropdown so the chevron never overflows the field border.
+function Dropdown({
+  value,
+  options,
+  onChange,
+  label,
+  buttonRef,
+}: {
+  value: string;
+  options: DropdownOption[];
+  onChange: (value: string) => void;
+  label: string;
+  buttonRef?: React.RefObject<HTMLButtonElement>;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapper = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: MouseEvent) {
+      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const selected = options.find((option) => option.value === value);
+
+  return (
+    <div ref={wrapper} className="relative w-full">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={label}
+        className="flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1A1318] transition-colors duration-200 hover:border-[#7E4E68]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:hover:border-[#E2B4CC]/50"
+      >
+        <span className="min-w-0 truncate">{selected?.label ?? ""}</span>
+        <ChevronDownIcon />
+      </button>
+
+      {open && (
+        <ul
+          role="listbox"
+          aria-label={label}
+          className="absolute start-0 top-full z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] p-1 shadow-xl dark:bg-[#261C26]"
+        >
+          {options.map((option) => (
+            <li key={option.value || "none"}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={option.value === value}
+                onClick={() => {
+                  setOpen(false);
+                  onChange(option.value);
+                }}
+                className={`block w-full truncate rounded-md px-2.5 py-1.5 text-left text-sm transition-colors duration-200 ${
+                  option.value === value
+                    ? "bg-[#E2B4CC]/20 font-semibold text-[#7E4E68] dark:text-[#E2B4CC]"
+                    : "text-[#1A1318] hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6]"
+                }`}
+              >
+                {option.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 const ICON_BUTTON = `flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7] ${FOCUS_ROW}`;
 
 function toLines(items: Line[]): StoredLine[] {
@@ -56,27 +171,82 @@ function toLines(items: Line[]): StoredLine[] {
     .filter((line) => line.label.length > 0 && Number.isFinite(line.amount) && line.amount > 0);
 }
 
+function fromStored(
+  value: unknown,
+  fallbackAmount = 0,
+  fallbackLabel = "",
+): Line[] {
+  let source: unknown = value;
+  if (typeof source === "string") {
+    try {
+      source = JSON.parse(source);
+    } catch {
+      source = null;
+    }
+  }
+  const rows: unknown[] = Array.isArray(source) ? source : [];
+
+  const parsed = rows
+    .map((entry: unknown) => {
+      const line = entry as { label?: unknown; description?: unknown; amount?: unknown };
+      const label =
+        typeof line.label === "string"
+          ? line.label
+          : typeof line.description === "string"
+            ? line.description
+            : "";
+      const amount =
+        typeof line.amount === "number"
+          ? String(line.amount)
+          : typeof line.amount === "string"
+            ? line.amount
+            : "";
+      return { label, amount };
+    })
+    .filter((line) => line.label || line.amount);
+
+  if (parsed.length === 0) {
+    // Hydrate a legacy amount-only invoice so the total is accurate.
+    if (fallbackAmount > 0) {
+      return [{ id: "1", label: fallbackLabel, amount: String(fallbackAmount) }];
+    }
+    return [{ id: "1", label: "", amount: "" }];
+  }
+
+  return parsed.map((line, index) => ({ id: String(index + 1), ...line }));
+}
+
 export default function InvoiceModal({
   workspaceId,
   defaultClientId,
+  invoice,
   onClose,
   onSaved,
+  onDelete,
 }: {
   workspaceId: string;
-  defaultClientId: string | null;
+  defaultClientId?: string | null;
+  invoice?: EditableInvoice | null;
   onClose: () => void;
   onSaved: () => void;
+  onDelete?: () => void;
 }) {
   const t = useTranslations();
+  const editing = Boolean(invoice);
   const [clients, setClients] = useState<ClientOption[]>([]);
-  const [clientId, setClientId] = useState(defaultClientId ?? "");
-  const [due, setDue] = useState<string | null>(null);
-  const [items, setItems] = useState<Line[]>([{ id: "1", label: "", amount: "" }]);
+  const [clientId, setClientId] = useState(invoice?.client_id ?? defaultClientId ?? "");
+  const [status, setStatus] = useState(invoice?.status ?? "draft");
+  const [issue, setIssue] = useState<string | null>(invoice?.issue_date ?? null);
+  const [due, setDue] = useState<string | null>(invoice?.due_date ?? null);
+  const [notes, setNotes] = useState(invoice?.notes ?? "");
+  const [items, setItems] = useState<Line[]>(() =>
+    fromStored(invoice?.line_items, invoice?.amount ?? 0, t("services_rendered")),
+  );
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<{ label: string; raw?: string } | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const clientRef = useRef<HTMLSelectElement>(null);
-  const nextLineId = useRef(1);
+  const clientRef = useRef<HTMLButtonElement>(null);
+  const nextLineId = useRef(items.length);
 
   useEffect(() => {
     let active = true;
@@ -134,35 +304,48 @@ export default function InvoiceModal({
   const lines = toLines(items);
   const total = Math.round(lines.reduce((sum, line) => sum + line.amount, 0) * 100) / 100;
 
+  async function persistPayload(payload: Record<string, unknown>) {
+    if (invoice) {
+      const { error } = await supabase.from("invoices").update(payload).eq("id", invoice.id);
+      if (!error) return null;
+      return error;
+    }
+
+    let lastError: { code?: string } | null = null;
+    for (let attempt = 0; attempt < NUMBER_RETRIES; attempt += 1) {
+      const { error } = await supabase.from("invoices").insert(payload);
+      if (!error) return null;
+      lastError = error;
+      if (error.code !== "23505") return error;
+    }
+    return lastError;
+  }
+
   async function save() {
     if (saving || lines.length === 0 || !workspaceId) return;
 
     setSaving(true);
     setFailure(null);
     try {
-      // The database assigns the LM-XXXXXX number; a rare collision is retried.
-      let saved: { id: string } | null = null;
-      for (let attempt = 0; attempt < NUMBER_RETRIES && !saved; attempt += 1) {
-        const { data, error } = await supabase
-          .from("invoices")
-          .insert({
-            workspace_id: workspaceId,
-            client_id: clientId || null,
-            amount: total,
-            status: "draft",
-            due_date: due,
-            line_items: lines,
-          })
-          .select("id")
-          .single();
+      const base: Record<string, unknown> = {
+        client_id: clientId || null,
+        amount: total,
+        status,
+        due_date: due,
+        line_items: lines,
+      };
+      const extended = { ...base, issue_date: issue, notes: notes.trim() || null };
 
-        if (!error) {
-          saved = data as { id: string } | null;
-        } else if (error.code !== "23505" || attempt === NUMBER_RETRIES - 1) {
-          throw error;
-        }
+      const payload = invoice ? extended : { ...extended, workspace_id: workspaceId };
+      let error = await persistPayload(payload);
+
+      // Tolerate a database without the optional issue_date/notes columns.
+      if (error && MISSING_COLUMN_CODES.includes(error.code ?? "")) {
+        const fallback = invoice ? base : { ...base, workspace_id: workspaceId };
+        error = await persistPayload(fallback);
       }
-      if (!saved) throw new Error(t("err_save"));
+
+      if (error) throw error;
       onSaved();
     } catch (saveError) {
       setFailure({ label: t("err_save"), raw: rawReason(saveError) });
@@ -178,9 +361,22 @@ export default function InvoiceModal({
 
   const cancelClass = `rounded-md border px-6 py-2.5 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#151115]/5 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10 ${HAIRLINE} ${FOCUS_ROW}`;
 
+  const clientOptions: DropdownOption[] = [
+    {
+      value: "",
+      label: clients.length === 0 ? t("empty_clients") : t("no_client"),
+    },
+    ...clients.map((client) => ({ value: client.id, label: client.name })),
+  ];
+
+  const statusOptions: DropdownOption[] = STATUSES.map((key) => ({
+    value: key,
+    label: t(`status_${key}`),
+  }));
+
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-[#151115]/60 p-4 sm:items-center dark:bg-black/70"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
       onMouseDown={(event) => {
         if (!panelRef.current?.contains(event.target as Node)) onClose();
       }}
@@ -190,7 +386,7 @@ export default function InvoiceModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="invoice-modal-title"
-        className={`relative my-auto w-full max-w-2xl ${WINDOW} shadow-2xl`}
+        className="relative my-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-6 shadow-2xl dark:border-[#4A2E46] dark:bg-[#221C21]"
       >
         <button
           type="button"
@@ -201,32 +397,40 @@ export default function InvoiceModal({
           <XIcon />
         </button>
 
-        <WindowFrame title={t("new_invoice")}>
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 p-6">
-            <p className={`text-xs tracking-normal ${MUTED_TEXT}`}>{t("free_beta")}</p>
-
+        <WindowFrame title={editing ? t("edit_invoice") : t("new_invoice")} showDots={false}>
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 pt-2">
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block">
+              <div className="block">
                 <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
                   {t("inv.client")}
                 </span>
-                <select
-                  ref={clientRef}
+                <Dropdown
                   value={clientId}
-                  onChange={(event) => setClientId(event.target.value)}
-                  className={`${FIELD} cursor-pointer`}
-                >
-                  {clients.length === 0 && (
-                    <option value="">{t("empty_clients")}</option>
-                  )}
-                  {clients.length > 0 && <option value="">{t("no_client")}</option>}
-                  {clients.map((client) => (
-                    <option key={client.id} value={client.id}>
-                      {client.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  options={clientOptions}
+                  onChange={setClientId}
+                  label={t("inv.client")}
+                  buttonRef={clientRef}
+                />
+              </div>
+
+              <div className="block">
+                <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+                  {t("status")}
+                </span>
+                <Dropdown
+                  value={status}
+                  options={statusOptions}
+                  onChange={setStatus}
+                  label={t("status")}
+                />
+              </div>
+
+              <div>
+                <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+                  {t("issue_date")}
+                </span>
+                <DatePicker variant="field" value={issue} onChange={setIssue} />
+              </div>
 
               <div>
                 <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
@@ -293,6 +497,18 @@ export default function InvoiceModal({
               )}
             </fieldset>
 
+            <label className="block">
+              <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+                {t("additional_information")}
+              </span>
+              <textarea
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                rows={3}
+                className={`${FIELD} h-auto resize-none py-2 leading-6`}
+              />
+            </label>
+
             <div className={`flex items-center justify-between border-t pt-4 ${HAIRLINE}`}>
               <span className={PANE_LABEL}>{t("inv.total")}</span>
               <span className="font-mono text-2xl font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
@@ -309,17 +525,31 @@ export default function InvoiceModal({
               />
             )}
 
-            <div className="flex flex-wrap justify-end gap-3">
-              <button type="button" onClick={onClose} disabled={saving} className={cancelClass}>
-                {t("cancel")}
-              </button>
-              <button
-                type="submit"
-                disabled={saving || lines.length === 0}
-                className={`rounded-md bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11] dark:hover:opacity-100 dark:hover:brightness-95 ${FOCUS_ROW}`}
-              >
-                {t("save")}
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                {onDelete && (
+                  <button
+                    type="button"
+                    onClick={onDelete}
+                    disabled={saving}
+                    className="rounded-md border border-red-500/40 px-4 py-2.5 text-sm font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
+                  >
+                    {t("delete")}
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap justify-end gap-3">
+                <button type="button" onClick={onClose} disabled={saving} className={cancelClass}>
+                  {t("cancel")}
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving || lines.length === 0}
+                  className={`rounded-md bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11] dark:hover:opacity-100 dark:hover:brightness-95 ${FOCUS_ROW}`}
+                >
+                  {t("save")}
+                </button>
+              </div>
             </div>
           </form>
         </WindowFrame>

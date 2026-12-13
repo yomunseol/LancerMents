@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -11,6 +10,8 @@ import { NAV_GROUPS, isNavLocked, type NavIcon } from "./nav-config";
 import { useProfile } from "./ProfileContext";
 import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
+import DockedNotes from "@/app/components/DockedNotes";
+import LancerMentsLogoMark from "@/app/components/LancerMentsLogoMark";
 
 const ICON_PATHS: Record<NavIcon, string> = {
   dashboard: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
@@ -108,14 +109,14 @@ function Sidebar() {
     <div
       role="group"
       aria-label={dark ? t("daylight") : t("late_night")}
-      className="flex h-9 items-center gap-0.5 rounded-full border border-[#151115]/50 p-0.5 dark:border-[#D8A8D3]/50"
+      className="flex h-9 items-center gap-0.5 rounded-full border border-[#151115]/50 p-1 dark:border-[#D8A8D3]/50"
     >
       <button
         type="button"
         onClick={() => chooseTheme("light")}
         aria-pressed={!dark}
         aria-label={t("daylight")}
-        className={`flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#151115] dark:focus-visible:ring-[#120D11] ${
+        className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#151115] dark:focus-visible:ring-[#120D11] ${
           dark
             ? "text-[#151115]/80 hover:text-[#151115] dark:text-white/75 dark:hover:text-[#F8F4F7]"
             : "bg-[#151115]/15 text-[#151115] dark:bg-[#D8A8D3]/20 dark:text-[#F8F4F7]"
@@ -128,7 +129,7 @@ function Sidebar() {
         onClick={() => chooseTheme("dark")}
         aria-pressed={dark}
         aria-label={t("late_night")}
-        className={`flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#151115] dark:focus-visible:ring-[#120D11] ${
+        className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#151115] dark:focus-visible:ring-[#120D11] ${
           dark
             ? "bg-[#151115]/15 text-[#151115] dark:bg-[#D8A8D3]/20 dark:text-[#F8F4F7]"
             : "text-[#151115]/80 hover:text-[#151115] dark:text-white/75 dark:hover:text-[#F8F4F7]"
@@ -142,15 +143,8 @@ function Sidebar() {
   return (
     <aside className="sticky top-0 flex h-screen w-full shrink-0 flex-col overflow-y-auto border-b border-[#E2D8E0] bg-[#FFFFFF] p-6 md:w-64 md:border-b-0 md:border-e dark:border-[#4A2E46] dark:bg-[#221C21]">
       <Link href="/" className="flex items-center gap-2.5 pt-5 pb-3">
-        <Image
-          src="/icon.png"
-          alt=""
-          aria-hidden
-          width={24}
-          height={24}
-          className="h-6 w-6 shrink-0 object-contain"
-        />
-        <span className="text-xl font-extrabold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+        <LancerMentsLogoMark alt="" className="h-6 w-6 shrink-0 rounded-md object-contain" />
+        <span className="text-xl font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
           LancerMents
         </span>
       </Link>
@@ -224,6 +218,7 @@ export default function DashboardLayout({
       <div className="flex min-h-screen flex-col bg-[#F8F4F7] text-[#151115] transition-colors duration-300 md:flex-row dark:bg-[#151115] dark:text-[#F8F4F7]">
         <Sidebar />
         <main className="min-w-0 flex-1 px-4 pt-8 pb-12 md:px-10">{children}</main>
+        <DockedNotes />
       </div>
     </WorkspaceProvider>
   );

@@ -9,11 +9,12 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
+import LancerMentsLogoMark from "@/app/components/LancerMentsLogoMark";
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/70 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#D8A8D3] dark:text-[#120D11] dark:placeholder:text-[#D8A8D3]/70 dark:focus:ring-[#120D11]";
+  "w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-4 py-3 text-sm text-[#1A1318] placeholder:text-[#7E4E68]/70 focus:outline-none focus:ring-2 focus:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:ring-[#E2B4CC]/40";
 const primaryButtonClass =
-  "w-full rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-[#120D11] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11]";
+  "w-full rounded-lg bg-[#7E4E68] px-4 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] dark:opacity-100";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -144,6 +145,12 @@ export default function LoginPage() {
     <div className="mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
       {step === "credentials" ? (
         <>
+          <div className="mb-4 flex items-center gap-2">
+            <LancerMentsLogoMark alt="" className="h-6 w-6 rounded-md object-contain" />
+            <span className="text-base font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+              LancerMents
+            </span>
+          </div>
           <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
             {t("welcome")}
           </h1>
@@ -178,7 +185,7 @@ export default function LoginPage() {
             </label>
 
             <button type="submit" disabled={loading} className={primaryButtonClass}>
-              {loading ? "Logging in…" : "Log In"}
+              {loading ? t("loading") : t("login")}
             </button>
           </form>
 

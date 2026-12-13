@@ -44,7 +44,7 @@ export default function TrustStrip() {
   const t = useTranslations();
   const items = [
     { icon: <LockIcon />, label: t("trust_tls") },
-    { icon: <CardIcon />, label: t("trust_lemon_squeezy") },
+    { icon: <CardIcon />, label: t("trust_polar") },
     { icon: <SparkIcon />, label: t("plan_sub") },
     { icon: <UserIcon />, label: t("trust_founder") },
   ];

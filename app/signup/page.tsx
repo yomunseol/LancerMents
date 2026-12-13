@@ -12,13 +12,14 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
+import LancerMentsLogoMark from "@/app/components/LancerMentsLogoMark";
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/70 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/70 dark:focus:ring-[#120D11]";
+  "w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-4 py-3 text-sm text-[#1A1318] placeholder:text-[#7E4E68]/70 focus:outline-none focus:ring-2 focus:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:ring-[#E2B4CC]/40";
 const primaryButtonClass =
-  "w-full rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-[#120D11] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11]";
+  "w-full rounded-lg bg-[#7E4E68] px-4 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] dark:opacity-100";
 const otpInputClass =
-  "w-full max-w-[280px] mx-auto rounded-xl border border-[#E2D8E0] bg-[#F8F4F7] px-4 py-4 text-center font-mono text-2xl tracking-[0.5em] text-[#151115] outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:ring-[#120D11]";
+  "w-full max-w-[280px] mx-auto rounded-xl border border-[#E2B4CC]/25 bg-[#F8F4F7] px-4 py-4 text-center font-mono text-2xl tracking-[0.5em] text-[#1A1318] outline-none focus:ring-2 focus:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:focus:ring-[#E2B4CC]/40";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -46,7 +47,7 @@ export default function SignupPage() {
       setFb({
         kind: "error",
         label: t("err_save"),
-        raw: "Passwords do not match.",
+        raw: t("passwords_mismatch"),
       });
       return;
     }
@@ -55,7 +56,7 @@ export default function SignupPage() {
       setFb({
         kind: "error",
         label: t("err_save"),
-        raw: "Please choose a stronger password (at least Moderate).",
+        raw: t("password_too_weak"),
       });
       return;
     }
@@ -123,6 +124,12 @@ export default function SignupPage() {
     <div className="mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
       {step === "credentials" ? (
         <>
+          <div className="mb-4 flex items-center gap-2">
+            <LancerMentsLogoMark alt="" className="h-6 w-6 rounded-md object-contain" />
+            <span className="text-base font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+              LancerMents
+            </span>
+          </div>
           <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
             {t("signup_title")}
           </h1>
@@ -176,7 +183,7 @@ export default function SignupPage() {
               disabled={loading || getPasswordStrength(password) < 3}
               className={primaryButtonClass}
             >
-              {loading ? "Creating account…" : "Sign Up"}
+              {loading ? t("loading") : t("signup")}
             </button>
 
             {fb && (
@@ -231,9 +238,9 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full max-w-[280px] rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-[#120D11] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11]"
+              className={`max-w-[280px] ${primaryButtonClass}`}
             >
-              {loading ? "Verifying…" : "Verify"}
+              {loading ? t("loading") : "Verify"}
             </button>
 
             {fb && (

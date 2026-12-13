@@ -31,7 +31,7 @@ export default async function DocsIndexPage() {
       <h1 className="text-4xl font-bold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
         {t("docs_title")}
       </h1>
-      <p className="mt-3 text-base leading-7 text-[#151115]/70 dark:text-white/75">
+      <p className="mt-3 text-base leading-7 text-[#151115]/70 dark:text-[#F8F2F6]">
         {t("docs_sub")}
       </p>
 
@@ -66,7 +66,7 @@ export default async function DocsIndexPage() {
                   <h2 className="text-lg font-semibold text-[#151115] dark:text-[#F8F4F7]">
                     {CATEGORY_LABELS[category] ?? category}
                   </h2>
-                  <p className="mt-1 text-sm leading-6 text-[#151115]/70 dark:text-white/75">
+                  <p className="mt-1 text-sm leading-6 text-[#151115]/70 dark:text-[#F8F2F6]">
                     {CATEGORY_DESCRIPTIONS[category] ?? ""}
                   </p>
                 </div>
@@ -104,13 +104,13 @@ export default async function DocsIndexPage() {
             {section.paragraphs.map((paragraph) => (
               <p
                 key={paragraph}
-                className="mt-4 text-sm leading-7 text-[#151115]/80 dark:text-white/75"
+                className="mt-4 text-sm leading-7 text-[#151115]/80 dark:text-[#F8F2F6]"
               >
                 {paragraph}
               </p>
             ))}
             {section.bullets && (
-              <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-sm leading-7 text-[#151115]/80 dark:text-white/75">
+              <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-sm leading-7 text-[#151115]/80 dark:text-[#F8F2F6]">
                 {section.bullets.map((bullet) => (
                   <li key={bullet}>{bullet}</li>
                 ))}

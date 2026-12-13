@@ -76,7 +76,13 @@ export default function PlanCard({
         </span>
       )}
       {plan.comingSoon && (
-        <span className="absolute right-4 top-4 rounded-full border border-dashed border-[#E2D8E0] px-3 py-1 text-xs opacity-70 dark:border-[#4A2E46]">
+        <span
+          className={
+            compact
+              ? "mb-3 inline-flex w-fit rounded-full border border-dashed border-[#E2D8E0] px-2.5 py-0.5 text-[11px] font-semibold text-[#151115]/80 dark:border-[#E2B4CC]/40 dark:text-white/75"
+              : "absolute right-4 top-4 rounded-full border border-dashed border-[#E2D8E0] px-3 py-1 text-xs text-[#151115]/80 dark:border-[#E2B4CC]/40 dark:text-white/75"
+          }
+        >
           {t("coming_soon")}
         </span>
       )}

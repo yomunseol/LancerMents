@@ -52,7 +52,14 @@ function PauseIcon() {
 
 // Right pane of the daily grid: pick a client, invoice them, run their timer.
 // `query` comes from the daily grid search bar and filters the client list live.
-export default function ClientPane({ query = "" }: { query?: string }) {
+export default function ClientPane({
+  query = "",
+  onActiveClientChange,
+}: {
+  query?: string;
+  // Reports the highlighted client so other panes can scope to it.
+  onActiveClientChange?: (client: { id: string; name: string } | null) => void;
+}) {
   const t = useTranslations();
   const locale = useLocale();
   const ws = useWorkspaceGate();
@@ -100,6 +107,12 @@ export default function ClientPane({ query = "" }: { query?: string }) {
 
   const active = clients.find((client) => client.id === timer.clientId) ?? clients[0] ?? null;
 
+  const activeId = active?.id ?? null;
+  const activeName = active?.name ?? null;
+  useEffect(() => {
+    onActiveClientChange?.(activeId ? { id: activeId, name: activeName ?? "" } : null);
+  }, [activeId, activeName, onActiveClientChange]);
+
   function pick(client: ClientRow) {
     if (timer.clientId !== client.id) timer.selectClient(client.id, client.name);
   }
@@ -112,12 +125,8 @@ export default function ClientPane({ query = "" }: { query?: string }) {
     timer.toggle();
   }
 
-  const invoiceHref = active
-    ? `/dashboard/invoices?new=1&client=${encodeURIComponent(active.id)}`
-    : "/dashboard/invoices?new=1";
-
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-5">
       <p className={PANE_LABEL}>{t("grid.client")}</p>
 
       {loading ? (
@@ -187,7 +196,7 @@ export default function ClientPane({ query = "" }: { query?: string }) {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => pick(client)}
-                  className={`flex w-full min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors duration-200 ${FOCUS_ROW} ${
+                  className={`flex w-full min-w-0 items-center gap-2.5 rounded-xl border px-3 py-3 text-left transition-colors duration-200 ${FOCUS_ROW} ${
                     selected
                       ? "border-[#85587D] bg-[#85587D]/5 dark:border-[#D8A8D3] dark:bg-[#D8A8D3]/10"
                       : `hover:border-[#161615]/40 dark:hover:border-[#F2F0EB]/40 ${HAIRLINE}`
@@ -216,7 +225,7 @@ export default function ClientPane({ query = "" }: { query?: string }) {
       )}
 
       {active && (
-        <dl key={active.id} className="flex animate-fade-up flex-col gap-3">
+        <dl key={active.id} className="flex animate-fade-up flex-col space-y-4">
           <div className="flex items-baseline justify-between gap-4">
             <dt className={`${PANE_LABEL} shrink-0`}>{t("email")}</dt>
             <dd className="min-w-0 break-all text-right text-sm text-[#151115] dark:text-[#F8F4F7]">
@@ -237,18 +246,7 @@ export default function ClientPane({ query = "" }: { query?: string }) {
         </dl>
       )}
 
-      <div className="border-t border-dashed border-[#85587D]/25 dark:border-[#D8A8D3]/25" />
-
-      <Link
-        href={invoiceHref}
-        className={`flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-center text-sm font-semibold transition-colors duration-200 hover:bg-[#151115]/5 dark:hover:bg-[#D8A8D3]/10 ${ACCENT_TEXT} ${HAIRLINE} ${FOCUS_ROW}`}
-      >
-        {active
-          ? t("grid.new_invoice_for", { client: active.name })
-          : `${t("grid.new_invoice")} →`}
-      </Link>
-
-      <div className={`mt-auto flex items-center justify-between gap-3 border-t pt-4 ${HAIRLINE}`}>
+      <div className={`mt-auto flex items-center justify-between gap-3 border-t pt-5 ${HAIRLINE}`}>
         <div className="min-w-0">
           <p className={PANE_LABEL}>
             {timer.clientName

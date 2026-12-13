@@ -17,6 +17,7 @@ export default function WindowFrame({
   title,
   progress,
   header,
+  showDots = true,
   children,
 }: {
   title: string;
@@ -24,6 +25,8 @@ export default function WindowFrame({
   progress?: number;
   // Replaces the dots + title row (used by the daily grid search toolbar).
   header?: ReactNode;
+  // Set false to keep the centered title but drop the traffic-light dots.
+  showDots?: boolean;
   children: ReactNode;
 }) {
   const safe =
@@ -34,10 +37,10 @@ export default function WindowFrame({
   return (
     <div>
       {header ? (
-        <div className="px-3 py-2.5">{header}</div>
+        <div className="px-6 pb-4 pt-6 sm:px-8">{header}</div>
       ) : (
         <div className="flex h-11 items-center gap-3 px-4">
-          <Dots />
+          {showDots ? <Dots /> : <span className="w-[42px]" aria-hidden="true" />}
           <p className="min-w-0 flex-1 truncate text-center text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
             {title}
           </p>

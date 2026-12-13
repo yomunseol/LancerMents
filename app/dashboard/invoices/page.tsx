@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import TierGate from "@/app/components/TierGate";
@@ -15,30 +16,30 @@ import {
   WINDOW,
 } from "@/app/components/dashboardStyles";
 import { supabase } from "@/lib/supabase";
-import InvoiceModal from "./InvoiceModal";
+import AttachedNotes from "@/app/components/AttachedNotes";
+import InvoiceModal, { type EditableInvoice } from "./InvoiceModal";
+import InvoicePrintSheet, { type PrintableInvoice } from "./InvoicePrintSheet";
 import { useWorkspaceGate } from "../useWorkspaceData";
 
-type InvoiceRow = {
-  id: string;
+type InvoiceRow = EditableInvoice & {
   number: string | null;
-  amount: number | null;
-  status: string | null;
-  due_date: string | null;
-  client_id: string | null;
-  line_items: unknown;
+  created_at?: string | null;
 };
 
-type ClientRow = { id: string; name: string };
+type ClientRow = { id: string; name: string; email: string | null };
 
 type View =
   | { status: "loading" }
   | { status: "error"; message: string }
   | { status: "ready" };
 
-// `number` and `line_items` come from supabase/invoices-task-groups.sql. Reads
-// fall back to the legacy columns when that migration has not been run yet.
-const INVOICE_COLUMNS = "id,number,amount,status,due_date,client_id,line_items";
-const INVOICE_COLUMNS_LEGACY = "id,amount,status,due_date,client_id";
+type Tab = "active" | "archived";
+
+// `number`, `line_items`, `issue_date`, and `notes` come from the SQL
+// migrations. Reads fall back to the legacy columns until they are applied.
+const INVOICE_COLUMNS =
+  "id,number,amount,status,due_date,client_id,line_items,issue_date,notes,created_at";
+const INVOICE_COLUMNS_LEGACY = "id,amount,status,due_date,client_id,created_at";
 const MISSING_COLUMN_CODES = ["PGRST204", "42703"];
 
 type StatusKey = "status_draft" | "status_sent" | "status_paid" | "status_overdue";
@@ -76,6 +77,39 @@ function formatMoney(amount: number | null): string {
   })}`;
 }
 
+type PrintLine = { label: string; amount: number };
+
+// Accepts a jsonb array, a JSON string, or nullish, and reads either `label`
+// (our modal) or `description` (legacy rows) so real items always print.
+function parseItems(value: unknown): PrintLine[] {
+  let source: unknown = value;
+  if (typeof source === "string") {
+    try {
+      source = JSON.parse(source);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(source)) return [];
+
+  const lines: PrintLine[] = [];
+  for (const entry of source) {
+    if (!entry || typeof entry !== "object") continue;
+    const record = entry as { label?: unknown; description?: unknown; amount?: unknown };
+    const label =
+      typeof record.label === "string"
+        ? record.label
+        : typeof record.description === "string"
+          ? record.description
+          : "";
+    const parsedAmount =
+      typeof record.amount === "number" ? record.amount : Number(record.amount ?? 0);
+    if (!label && !Number.isFinite(parsedAmount)) continue;
+    lines.push({ label, amount: Number.isFinite(parsedAmount) ? parsedAmount : 0 });
+  }
+  return lines;
+}
+
 function PlusIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
@@ -96,6 +130,9 @@ function SkeletonRows() {
   );
 }
 
+const ACTION =
+  "rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]";
+
 function InvoicesContent() {
   const t = useTranslations();
   const locale = useLocale();
@@ -108,8 +145,13 @@ function InvoicesContent() {
 
   const [rows, setRows] = useState<InvoiceRow[]>([]);
   const [clientNames, setClientNames] = useState<Record<string, string>>({});
+  const [clientEmails, setClientEmails] = useState<Record<string, string>>({});
   const [view, setView] = useState<View>({ status: "loading" });
   const [fb, setFb] = useState<FeedbackState>(null);
+  const [openNotesId, setOpenNotesId] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("active");
+  const [editing, setEditing] = useState<InvoiceRow | null>(null);
+  const [printing, setPrinting] = useState<InvoiceRow | null>(null);
 
   const load = useCallback(async () => {
     if (!ws?.id) return; // WS-GATE
@@ -135,17 +177,22 @@ function InvoicesContent() {
       const clientIds = Array.from(
         new Set(invoices.map((row) => row.client_id).filter((id): id is string => !!id)),
       );
-      const map: Record<string, string> = {};
+      const names: Record<string, string> = {};
+      const emails: Record<string, string> = {};
       if (clientIds.length > 0) {
         const { data: clients, error: clientsError } = await supabase
           .from("clients")
-          .select("id,name")
+          .select("id,name,email")
           .in("id", clientIds);
         if (clientsError) throw clientsError;
-        for (const client of (clients ?? []) as ClientRow[]) map[client.id] = client.name;
+        for (const client of (clients ?? []) as ClientRow[]) {
+          names[client.id] = client.name;
+          if (client.email) emails[client.id] = client.email;
+        }
       }
 
-      setClientNames(map);
+      setClientNames(names);
+      setClientEmails(emails);
       setRows(invoices);
       setView({ status: "ready" });
     } catch (loadError) {
@@ -157,6 +204,20 @@ function InvoicesContent() {
     void load();
   }, [load]);
 
+  // Print only after the sheet has mounted; `afterprint` closes the preview.
+  useEffect(() => {
+    if (!printing) return;
+    function after() {
+      setPrinting(null);
+    }
+    window.addEventListener("afterprint", after);
+    const frame = requestAnimationFrame(() => window.print());
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("afterprint", after);
+    };
+  }, [printing]);
+
   function openCreate() {
     router.push("/dashboard/invoices?new=1", { scroll: false });
   }
@@ -165,16 +226,67 @@ function InvoicesContent() {
     router.replace("/dashboard/invoices", { scroll: false });
   }
 
+  async function setArchived(row: InvoiceRow, archived: boolean) {
+    setFb(null);
+    try {
+      const { error } = await supabase
+        .from("invoices")
+        .update({ status: archived ? "archived" : "draft" })
+        .eq("id", row.id);
+      if (error) throw error;
+      await load();
+    } catch (archiveError) {
+      setFb({ kind: "error", label: t("err_save"), raw: rawReason(archiveError) });
+    }
+  }
+
+  async function remove(row: InvoiceRow): Promise<boolean> {
+    if (!window.confirm(t("sure"))) return false;
+    setFb(null);
+    try {
+      const { error } = await supabase.from("invoices").delete().eq("id", row.id);
+      if (error) throw error;
+      setRows((current) => current.filter((entry) => entry.id !== row.id));
+      return true;
+    } catch (deleteError) {
+      setFb({ kind: "error", label: t("err_save"), raw: rawReason(deleteError) });
+      return false;
+    }
+  }
+
   if (!ws?.id) {
     return <div className={`mt-8 h-40 animate-pulse rounded-2xl ${HAIRLINE} bg-[#E2D8E0]/40 dark:bg-[#D8A8D3]/5`} />; // WS-GATE
   }
 
+  const visibleRows = rows.filter((row) =>
+    tab === "archived" ? row.status === "archived" : row.status !== "archived",
+  );
+
+  const printable: PrintableInvoice | null = printing
+    ? {
+        number: invoiceNumber(printing),
+        clientName:
+          (printing.client_id && clientNames[printing.client_id]) || t("no_client"),
+        clientEmail: printing.client_id ? clientEmails[printing.client_id] ?? null : null,
+        issueDate: printing.issue_date ?? printing.created_at ?? null,
+        dueDate: printing.due_date,
+        items: parseItems(printing.line_items),
+        total: Number(printing.amount ?? 0),
+        notes: printing.notes ?? null,
+      }
+    : null;
+
   return (
     <TierGate requiredTier="pipeline" featureKey="invoices">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-sans text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
-          {t("invoices")}
-        </h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-sans text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+            {t("invoices")}
+          </h1>
+          <span className="rounded-full border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] dark:text-[#E2B4CC]">
+            {t("free_beta")}
+          </span>
+        </div>
         <button
           type="button"
           onClick={openCreate}
@@ -183,6 +295,24 @@ function InvoicesContent() {
           <PlusIcon />
           {t("new_invoice")}
         </button>
+      </div>
+
+      <div className="mt-5 inline-flex overflow-hidden rounded-full border border-[#E2B4CC]/40">
+        {(["active", "archived"] as Tab[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            aria-pressed={tab === key}
+            className={`px-3 py-1 text-xs font-semibold transition-colors duration-200 ${
+              tab === key
+                ? "bg-[#85587D] text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
+                : "text-[#151115]/80 hover:bg-[#151115]/5 dark:text-white/75 dark:hover:bg-[#271D27]"
+            }`}
+          >
+            {key === "active" ? t("active") : t("archived")}
+          </button>
+        ))}
       </div>
 
       {view.status === "loading" && <SkeletonRows />}
@@ -198,46 +328,89 @@ function InvoicesContent() {
         </div>
       )}
 
-      {view.status === "ready" && rows.length === 0 && (
+      {view.status === "ready" && visibleRows.length === 0 && (
         <div className={`mt-8 rounded-2xl border border-dashed p-10 text-center ${HAIRLINE}`}>
           <p className={`text-sm ${MUTED_TEXT}`}>{t("no_invoices_yet")}</p>
         </div>
       )}
 
-      {view.status === "ready" && rows.length > 0 && (
+      {view.status === "ready" && visibleRows.length > 0 && (
         <ul className="mt-8 flex flex-col gap-3">
-          {rows.map((row) => (
-            <li
-              key={row.id}
-              className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border p-5 ${WINDOW}`}
-            >
-              <div className="min-w-0">
-                <p className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>
-                  {invoiceNumber(row)}
-                </p>
-                <p className="truncate text-base font-semibold text-[#151115] dark:text-[#F8F4F7]">
-                  {(row.client_id && clientNames[row.client_id]) || t("no_client")}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                {row.due_date && (
-                  <span className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>
-                    {new Date(`${row.due_date}T00:00:00`).toLocaleDateString(locale, {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
+          {visibleRows.map((row) => (
+            <li key={row.id} className={`rounded-2xl border p-5 ${WINDOW}`}>
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <div className="min-w-0">
+                  <p className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>
+                    {invoiceNumber(row)}
+                  </p>
+                  <p className="truncate text-base font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                    {(row.client_id && clientNames[row.client_id]) || t("no_client")}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  {row.due_date && (
+                    <span className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>
+                      {new Date(`${row.due_date}T00:00:00`).toLocaleDateString(locale, {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </span>
+                  )}
+                  <span className="font-mono text-base font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
+                    {formatMoney(row.amount)}
                   </span>
-                )}
-                <span className="font-mono text-base font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
-                  {formatMoney(row.amount)}
-                </span>
-                <span
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold ${statusClass(row.status)}`}
-                >
-                  {t(statusKey(row.status))}
-                </span>
+                  <span
+                    className={`rounded-md px-2.5 py-1 text-xs font-semibold ${statusClass(row.status)}`}
+                  >
+                    {t(statusKey(row.status))}
+                  </span>
+                </div>
               </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <button type="button" onClick={() => setEditing(row)} className={ACTION}>
+                  {t("edit_invoice")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void setArchived(row, row.status !== "archived")}
+                  className={ACTION}
+                >
+                  {row.status === "archived" ? t("unarchive") : t("archive")}
+                </button>
+                <button type="button" onClick={() => setPrinting(row)} className={ACTION}>
+                  {t("print_pdf")}
+                </button>
+                {(row.status ?? "draft") === "draft" && (
+                  <button
+                    type="button"
+                    onClick={() => void remove(row)}
+                    className="rounded-md border border-red-500/40 px-2.5 py-1 text-[11px] font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/10 dark:text-red-400"
+                  >
+                    {t("delete")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenNotesId((current) => (current === row.id ? null : row.id))
+                  }
+                  aria-expanded={openNotesId === row.id}
+                  className={`ms-auto ${ACTION}`}
+                >
+                  {t("attached_notes")}
+                </button>
+              </div>
+
+              {openNotesId === row.id && (
+                <AttachedNotes
+                  workspaceId={ws.id}
+                  clientId={row.client_id}
+                  invoiceId={row.id}
+                  className="mt-3 border-t border-[#E2B4CC]/25 pt-3"
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -256,13 +429,58 @@ function InvoicesContent() {
         />
       )}
 
+      {editing && (
+        <InvoiceModal
+          workspaceId={ws.id}
+          invoice={editing}
+          onClose={() => setEditing(null)}
+          onDelete={
+            (editing.status ?? "draft") === "draft"
+              ? () => {
+                  void remove(editing).then((deleted) => {
+                    if (deleted) setEditing(null);
+                  });
+                }
+              : undefined
+          }
+          onSaved={() => {
+            setEditing(null);
+            setFb({ kind: "success", label: t("saved") });
+            void load();
+          }}
+        />
+      )}
+
+      {printable &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="print-portal fixed inset-0 z-[80] overflow-y-auto bg-[#151115]/70 p-4">
+            <div className="print-toolbar mx-auto mb-3 flex max-w-[820px] justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="rounded-md bg-[#D8A8D3] px-4 py-2 text-sm font-semibold text-[#151115]"
+              >
+                {t("print_pdf")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrinting(null)}
+                className="rounded-md border border-white/30 px-4 py-2 text-sm font-semibold text-white"
+              >
+                {t("cancel")}
+              </button>
+            </div>
+            <InvoicePrintSheet invoice={printable} />
+          </div>,
+          document.body,
+        )}
+
       {fb && (
         <div className="fixed bottom-4 end-4 z-[70] w-[min(22rem,calc(100vw-2rem))]">
           <FeedbackBanner kind={fb.kind} label={fb.label} raw={fb.raw} onRetry={fb.onRetry} />
         </div>
       )}
-
-      <p className={`mt-4 text-xs tracking-normal ${MUTED_TEXT}`}>{t("free_beta")}</p>
     </TierGate>
   );
 }

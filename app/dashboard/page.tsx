@@ -1,13 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import TasksBoard from "./TasksBoard";
 import ClientPane from "./ClientPane";
+import AttachedNotes from "@/app/components/AttachedNotes";
 import { useWorkspace } from "./WorkspaceContext";
 
 export default function DashboardPage() {
   const t = useTranslations();
   const { activeWorkspace } = useWorkspace();
+  const [activeClient, setActiveClient] = useState<{ id: string; name: string } | null>(null);
 
   return (
     <>
@@ -22,7 +25,16 @@ export default function DashboardPage() {
         className="mt-8"
         frame={{
           title: t("daily_grid"),
-          aside: (query) => <ClientPane query={query} />,
+          aside: (query) => (
+            <ClientPane query={query} onActiveClientChange={setActiveClient} />
+          ),
+          leftFooter: (
+            <AttachedNotes
+              workspaceId={activeWorkspace?.id ?? ""}
+              clientId={activeClient?.id ?? null}
+              contextLabel={activeClient?.name}
+            />
+          ),
         }}
       />
     </>
