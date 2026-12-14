@@ -3,13 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { getTranslations } from "next-intl/server";
 import Feedback from "../feedback";
-import { getDoc, listDocs } from "../lib/loader";
+import { docDescription, docTitle, getDoc, listDocs } from "../lib/loader";
 import { extractHeadings } from "../lib/headings";
 import { CATEGORY_ORDER } from "../docs-nav";
 import { mdxComponents } from "../mdx-components";
+import LocalizedDocBody, {
+  hasLocalizedBody,
+  localizedHeadings,
+} from "../localized-docs";
 
-const TOC_LABEL = "On this page";
+const TOC_LABEL = "On This Page";
 const PREV_LABEL = "Previous";
 const NEXT_LABEL = "Next";
 const NAV_LABEL = "Documentation pages";
@@ -23,10 +28,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const doc = getDoc(slug.join("/"));
   if (!doc) return {};
 
+  const t = await getTranslations();
+  const title = docTitle(doc.meta, t);
+  const description = docDescription(doc.meta, t);
+
   return {
-    title: `${doc.meta.title} | LancerMents Docs`,
-    description: doc.meta.description,
-    openGraph: { title: doc.meta.title, description: doc.meta.description },
+    title: `${title} | LancerMents Docs`,
+    description,
+    openGraph: { title, description },
   };
 }
 
@@ -35,6 +44,11 @@ export default async function DocPage({ params }: Params) {
   const slug = parts.join("/");
   const doc = getDoc(slug);
   if (!doc) notFound();
+
+  const t = await getTranslations();
+  const title = docTitle(doc.meta, t);
+  const description = docDescription(doc.meta, t);
+  const localized = hasLocalizedBody(slug);
 
   const all = listDocs();
   const ordered = CATEGORY_ORDER.flatMap((category) =>
@@ -45,23 +59,29 @@ export default async function DocPage({ params }: Params) {
   const index = ordered.findIndex((item) => item.slug === slug);
   const prev = index > 0 ? ordered[index - 1] : null;
   const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : null;
-  const headings = extractHeadings(doc.content);
+  const headings = localized
+    ? localizedHeadings(slug, t)
+    : extractHeadings(doc.content);
 
   return (
     <article className="max-w-5xl">
       <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_200px] xl:gap-10">
         <div className="min-w-0 max-w-3xl">
           <h1 className="text-3xl font-bold tracking-tight text-[#1A1318] dark:text-[#F8F2F6]">
-            {doc.meta.title}
+            {title}
           </h1>
           <p className="mt-3 text-base leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
-            {doc.meta.description}
+            {description}
           </p>
 
           <div className="mt-8">
-            <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdxComponents}>
-              {doc.content}
-            </ReactMarkdown>
+            {localized ? (
+              <LocalizedDocBody slug={slug} t={t} />
+            ) : (
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdxComponents}>
+                {doc.content}
+              </ReactMarkdown>
+            )}
           </div>
 
           <Feedback page={slug} />
@@ -76,7 +96,7 @@ export default async function DocPage({ params }: Params) {
                   {PREV_LABEL}
                 </span>
                 <span className="mt-1 block text-sm font-medium text-[#1A1318] group-hover:underline dark:text-[#F8F2F6]">
-                  ← {prev.title}
+                  ← {docTitle(prev, t)}
                 </span>
               </Link>
             ) : (
@@ -91,7 +111,7 @@ export default async function DocPage({ params }: Params) {
                   {NEXT_LABEL}
                 </span>
                 <span className="mt-1 block text-sm font-medium text-[#1A1318] group-hover:underline dark:text-[#F8F2F6]">
-                  {next.title} →
+                  {docTitle(next, t)} →
                 </span>
               </Link>
             )}

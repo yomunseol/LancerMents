@@ -1,9 +1,11 @@
-import { listDocs } from "./lib/loader";
+import { getTranslations } from "next-intl/server";
+import { docTitle, listDocs } from "./lib/loader";
 import DocsSidebar from "./DocsSidebar";
 import SiteFooter from "@/app/components/SiteFooter";
 
-export default function DocsLayout({ children }: { children: React.ReactNode }) {
-  const docs = listDocs();
+export default async function DocsLayout({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations();
+  const docs = listDocs().map((doc) => ({ ...doc, title: docTitle(doc, t) }));
 
   return (
     <div>

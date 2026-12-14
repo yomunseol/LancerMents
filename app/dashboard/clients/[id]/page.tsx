@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -12,16 +11,6 @@ import FeedbackBanner, {
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
 import { useWorkspaceGate } from "../../useWorkspaceData";
-
-function MapLoading() {
-  const t = useTranslations();
-  return <p className="p-4 text-sm opacity-60">{t("loading")}</p>;
-}
-
-const ClientMap = dynamic(() => import("@/app/components/ClientMap"), {
-  ssr: false,
-  loading: MapLoading,
-});
 
 type Client = {
   id: string;
@@ -175,12 +164,6 @@ export default function ClientDetailPage() {
     );
   }
 
-  const hasCoords =
-    typeof client.address_lat === "number" &&
-    Number.isFinite(client.address_lat) &&
-    typeof client.address_lng === "number" &&
-    Number.isFinite(client.address_lng);
-
   return (
     <>
       <Link
@@ -237,36 +220,9 @@ export default function ClientDetailPage() {
 
       <section className={`mt-6 ${CARD}`}>
         <h2 className={sectionLabelClass}>{t("location")}</h2>
-        {hasCoords ? (
-          <div className="mt-3">
-            <div className={`h-64 overflow-hidden rounded-xl border ${BORDER}`}>
-              <ClientMap
-                lat={client.address_lat as number}
-                lng={client.address_lng as number}
-                label={client.name}
-              />
-            </div>
-            {client.address && (
-              <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
-                {client.address}
-              </p>
-            )}
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${client.address_lat},${client.address_lng}`}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-2 inline-block text-sm font-medium text-[#151115] hover:underline dark:text-[#F8F4F7]"
-            >
-              {t("open_in_maps")}
-            </a>
-          </div>
-        ) : client.address ? (
-          <p className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">
-            {t("client_detail_locating")}
-          </p>
-        ) : (
-          <p className="mt-3 text-sm opacity-60">{t("client_detail_no_location")}</p>
-        )}
+        <p className="mt-3 text-sm text-[#151115] dark:text-[#F8F4F7]">
+          {client.address ?? "—"}
+        </p>
       </section>
 
       <section className={`mt-6 ${CARD}`}>

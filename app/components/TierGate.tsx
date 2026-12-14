@@ -97,10 +97,12 @@ function CompactGate({
 
 function Unlocked({ children }: { children: React.ReactNode }) {
   const shown = useRevealed();
+  // Opacity only: a transform here would become the containing block for any
+  // position: fixed descendant (e.g. page modals).
   return (
     <div
-      className={`transition-all duration-200 ${
-        shown ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+      className={`transition-opacity duration-200 ${
+        shown ? "opacity-100" : "opacity-0"
       }`}
     >
       {children}

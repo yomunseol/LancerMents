@@ -9,8 +9,8 @@ export const CATEGORY_ORDER = [
 export type Category = (typeof CATEGORY_ORDER)[number];
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  "getting-started": "Getting started",
-  "daily-work": "Daily work",
+  "getting-started": "Getting Started",
+  "daily-work": "Daily Work",
   "clients-pipeline": "Clients & Pipeline",
   "money-data": "Money & Data",
   "help-beta": "Help & Beta FAQ",

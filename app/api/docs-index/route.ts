@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
-import { listDocs } from "../../docs/lib/loader";
+import { getTranslations } from "next-intl/server";
+import { docTitle, listDocs } from "../../docs/lib/loader";
+import {
+  hasLocalizedBody,
+  localizedHeadingTexts,
+} from "../../docs/localized-docs";
 
 const CONTENT_DIR = path.join(process.cwd(), "content", "docs");
 
@@ -21,11 +26,14 @@ function headingsOf(slug: string): string[] {
 }
 
 export async function GET() {
+  const t = await getTranslations();
   const index = listDocs().map((doc) => ({
     slug: doc.slug,
     category: doc.category,
-    title: doc.title,
-    headings: headingsOf(doc.slug),
+    title: docTitle(doc, t),
+    headings: hasLocalizedBody(doc.slug)
+      ? localizedHeadingTexts(doc.slug, t)
+      : headingsOf(doc.slug),
   }));
 
   return NextResponse.json(index);

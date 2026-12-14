@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
@@ -9,7 +9,9 @@ import { NAV_GROUPS, isNavLocked, type NavIcon } from "./nav-config";
 import { useProfile } from "./ProfileContext";
 import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
-import DockedNotes from "@/app/components/DockedNotes";
+import { CollabDockProvider } from "./CollabDockContext";
+import CornerDock from "@/app/components/CornerDock";
+import ClientsSubNav from "@/app/components/ClientsSubNav";
 import LancerMentsLogoMark from "@/app/components/LancerMentsLogoMark";
 
 const ICON_PATHS: Record<NavIcon, string> = {
@@ -22,6 +24,7 @@ const ICON_PATHS: Record<NavIcon, string> = {
   invoices: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
   analytics: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3",
   organizer: "M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5",
+  hub: "M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 20a6 6 0 0 1 12 0M14 14.5a6 6 0 0 1 8 5.5",
   profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M5 20a7 7 0 0 1 14 0",
   security: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z",
   settings:
@@ -351,19 +354,25 @@ function Sidebar() {
               const locked = isNavLocked(item, planCanonical);
 
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ${
-                    active
-                      ? "bg-[#151115]/10 font-semibold text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]"
-                      : "font-medium text-[#151115]/80 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
-                  }`}
-                >
-                  <NavIconSvg icon={item.icon} />
-                  <span className="flex-1 truncate">{t(`nav.${item.key}`)}</span>
-                  {locked && <LockIcon />}
-                </Link>
+                <div key={item.href} className="flex flex-col">
+                  <Link
+                    href={item.href}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ${
+                      active
+                        ? "bg-[#151115]/10 font-semibold text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]"
+                        : "font-medium text-[#151115]/80 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
+                    }`}
+                  >
+                    <NavIconSvg icon={item.icon} />
+                    <span className="flex-1 truncate">{t(`nav.${item.key}`)}</span>
+                    {locked && <LockIcon />}
+                  </Link>
+                  {item.key === "clients" && (
+                    <Suspense fallback={null}>
+                      <ClientsSubNav />
+                    </Suspense>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -394,11 +403,13 @@ export default function DashboardLayout({
 }) {
   return (
     <WorkspaceProvider>
-      <div className="flex min-h-screen flex-col bg-[#F8F4F7] text-[#151115] transition-colors duration-300 md:flex-row dark:bg-[#151115] dark:text-[#F8F4F7]">
-        <Sidebar />
-        <main className="min-w-0 flex-1 px-4 pt-8 pb-12 md:px-10">{children}</main>
-        <DockedNotes />
-      </div>
+      <CollabDockProvider>
+        <div className="flex min-h-screen flex-col bg-[#F8F4F7] text-[#151115] transition-colors duration-300 md:flex-row dark:bg-[#151115] dark:text-[#F8F4F7]">
+          <Sidebar />
+          <main className="min-w-0 flex-1 px-4 pt-8 pb-12 md:px-10">{children}</main>
+          <CornerDock />
+        </div>
+      </CollabDockProvider>
     </WorkspaceProvider>
   );
 }

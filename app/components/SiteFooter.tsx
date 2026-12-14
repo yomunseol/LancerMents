@@ -149,14 +149,8 @@ export default function SiteFooter() {
               <Link href="/docs" className={linkClass}>
                 {t("docs")}
               </Link>
-              <Link href="/docs#security" className={linkClass}>
-                {t("security")}
-              </Link>
-              <Link href="/docs#privacy" className={linkClass}>
-                {t("footer_privacy")}
-              </Link>
-              <Link href="/docs#terms" className={linkClass}>
-                {t("footer_terms")}
+              <Link href="/trust" className={linkClass}>
+                {t("footer_trust")}
               </Link>
               <a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>
                 {SUPPORT_EMAIL}

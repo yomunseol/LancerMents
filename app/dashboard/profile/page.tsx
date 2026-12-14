@@ -11,6 +11,7 @@ import FeedbackBanner, {
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
 import LanguageSelect from "@/app/components/LanguageSelect";
+import AvailableForChatToggle from "@/app/components/AvailableForChatToggle";
 import {
   FOCUS_ROW,
   MUTED_TEXT,
@@ -181,6 +182,8 @@ export default function ProfilePage() {
         <SectionCard title={t("language")}>
           <LanguageSelect value={locale} onChange={chooseLocale} />
         </SectionCard>
+
+        <AvailableForChatToggle />
 
         {fb && (
           <FeedbackBanner

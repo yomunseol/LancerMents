@@ -8,7 +8,29 @@ export type DocMeta = {
   title: string;
   description: string;
   order: number;
+  titleKey?: string;
+  descriptionKey?: string;
 };
+
+// Guides whose body lives in messages/*.json (VOCAB16) instead of markdown.
+export const LOCALIZED_DOC_KEYS: Record<
+  string,
+  { title: string; description: string }
+> = {
+  "getting-started/quickstart": { title: "qs_title", description: "qs_desc" },
+  "getting-started/profile-security": {
+    title: "ps_title",
+    description: "ps_desc",
+  },
+};
+
+export function docTitle(doc: DocMeta, t: (key: string) => string): string {
+  return doc.titleKey ? t(doc.titleKey) : doc.title;
+}
+
+export function docDescription(doc: DocMeta, t: (key: string) => string): string {
+  return doc.descriptionKey ? t(doc.descriptionKey) : doc.description;
+}
 
 const CONTENT_DIR = path.join(process.cwd(), "content", "docs");
 
@@ -16,12 +38,16 @@ function readMeta(category: string, file: string): DocMeta {
   const raw = fs.readFileSync(path.join(CONTENT_DIR, category, file), "utf8");
   const { data } = matter(raw);
   const name = file.replace(/\.mdx$/, "");
+  const slug = `${category}/${name}`;
+  const localized = LOCALIZED_DOC_KEYS[slug];
   return {
-    slug: `${category}/${name}`,
+    slug,
     category: typeof data.category === "string" ? data.category : category,
     title: typeof data.title === "string" ? data.title : name,
     description: typeof data.description === "string" ? data.description : "",
     order: Number(data.order ?? 0),
+    titleKey: localized?.title,
+    descriptionKey: localized?.description,
   };
 }
 

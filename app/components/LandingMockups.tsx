@@ -14,13 +14,13 @@ import {
 const TEXT = {
   gridAria:
     "Interactive preview of the LancerMents daily grid, with tasks you can check off, a notes panel, and a running client timer",
-  gridTitle: "Daily grid",
+  gridTitle: "Daily Grid",
   today: "Today",
   done: "done",
   notes: "Notes",
   notesBody:
     "Redline Pavings wants the driveway quote out before Friday. Send the invoice after the site visit.",
-  timer: "Client timer",
+  timer: "Client Timer",
   timerClient: "Redline Pavings",
   start: "Start timer",
   pause: "Pause timer",
