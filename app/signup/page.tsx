@@ -82,12 +82,14 @@ export default function SignupPage() {
 
   async function handleVerify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const token = otpCode.trim();
+    if (token.length < 6) return;
     setFb(null);
     setLoading(true);
 
     const { error: verifyError } = await supabase.auth.verifyOtp({
       email,
-      token: otpCode,
+      token,
       type: "signup",
     });
 
@@ -206,7 +208,7 @@ export default function SignupPage() {
               {t("verify_title")}
             </h1>
             <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
-              We sent a 6-digit code to{" "}
+              We sent an 8-digit verification code to{" "}
               <span className="font-medium text-[#151115] dark:text-[#F8F4F7]">
                 {email}
               </span>
@@ -222,15 +224,15 @@ export default function SignupPage() {
               inputMode="numeric"
               autoComplete="one-time-code"
               required
-              maxLength={6}
+              maxLength={8}
               value={otpCode}
-              onChange={(event) => setOtpCode(event.target.value)}
-              placeholder="000000"
+              onChange={(event) => setOtpCode(event.target.value.slice(0, 8))}
+              placeholder="12345678"
               className={otpInputClass}
             />
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || otpCode.trim().length < 6}
               className={`max-w-[280px] ${primaryButtonClass}`}
             >
               {loading ? t("loading") : "Verify"}

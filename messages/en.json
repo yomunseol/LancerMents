@@ -203,7 +203,7 @@
   "docs_title": "LancerMents Docs",
   "docs_sub": "Search the handbook from the sidebar, or start with a section below.",
   "login_sub": "Log in to your workspace.",
-  "verify_sub": "Enter the 6-digit code from your authenticator app.",
+  "verify_sub": "Enter the 8-digit verification code sent to your email.",
   "back_to_login": "Back to login",
   "hero_badge": "Built for solo freelancers",
   "hero_line1": "Ditch the spreadsheets.",

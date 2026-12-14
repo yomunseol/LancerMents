@@ -112,12 +112,14 @@ export default function LoginPage() {
 
   async function handleVerify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const token = code.trim();
+    if (token.length < 6) return;
     setLoading(true);
     setFb(null);
 
     const { error: verifyError } = await supabase.auth.verifyOtp({
       email,
-      token: code,
+      token,
       type: "email",
     });
 
@@ -205,18 +207,22 @@ export default function LoginPage() {
 
           <form onSubmit={handleVerify} className="mt-6 flex flex-col gap-4">
             <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
-              6-digit code
+              8-digit verification code
               <input
                 inputMode="numeric"
                 required
-                maxLength={6}
+                maxLength={8}
                 value={code}
-                onChange={(event) => setCode(event.target.value)}
-                placeholder="123456"
+                onChange={(event) => setCode(event.target.value.slice(0, 8))}
+                placeholder="12345678"
                 className={fieldClass}
               />
             </label>
-            <button type="submit" disabled={loading} className={primaryButtonClass}>
+            <button
+              type="submit"
+              disabled={loading || code.trim().length < 6}
+              className={primaryButtonClass}
+            >
               {loading ? "Verifying…" : "Verify"}
             </button>
           </form>
