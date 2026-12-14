@@ -19,8 +19,8 @@ export const CATEGORY_LABELS: Record<string, string> = {
 export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   "getting-started": "Create your account, switch workspaces, and learn the dashboard.",
   "daily-work": "Tasks, notes, and the calendar you use every day.",
-  "clients-pipeline": "Keep client details and move leads through your pipeline.",
-  "money-data": "Invoices, revenue checks, and the built-in spreadsheet.",
+  "clients-pipeline": "Client profiles, contact details, and linked notes.",
+  "money-data": "Invoices, plain-English analytics, and the Organizer launcher.",
   "help-beta": "What is free in beta, plus how to reach support.",
 };
 
@@ -38,10 +38,9 @@ export const HELP_MAP: Record<string, string> = {
   calendar: "daily-work",
   dashboard: "getting-started",
   clients: "clients-pipeline",
-  crm: "clients-pipeline",
   invoices: "money-data",
   analytics: "money-data",
-  spreadsheet: "money-data",
+  organizer: "money-data",
   security: "getting-started",
   settings: "getting-started",
   profile: "getting-started",

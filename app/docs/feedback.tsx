@@ -47,7 +47,7 @@ export default function Feedback({ page }: { page: string }) {
         </p>
       ) : (
         <>
-          <p className="text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+          <p className="text-sm font-medium text-[#1A1318] dark:text-[#F8F2F6]">
             {t("helpful_q")}
           </p>
           <div className="mt-3 flex gap-2">
@@ -63,7 +63,7 @@ export default function Feedback({ page }: { page: string }) {
               type="button"
               onClick={() => send(false)}
               disabled={busy}
-              className="rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg disabled:opacity-50 dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+              className="rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold text-[#1A1318] transition-all duration-200 hover:shadow-lg disabled:opacity-50 dark:border-[#4A2E46] dark:text-[#F8F2F6]"
             >
               No
             </button>

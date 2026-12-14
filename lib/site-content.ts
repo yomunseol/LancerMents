@@ -24,7 +24,7 @@ export const POLICY_SECTIONS: PolicySection[] = [
     title: "Security & Data Protection",
     updated: "Last Updated: November 2026",
     paragraphs: [
-      "Your account, workspace, task, client, deal, invoice, and spreadsheet records are sent over HTTPS/TLS and stored in Supabase.",
+      "Your account, workspace, task, client, deal, invoice, and organizer records are sent over HTTPS/TLS and stored in Supabase.",
       "Access is scoped to your authenticated account and active workspace. Session records show device, browser, operating system, approximate location, IP address, and last activity so you can revoke access you do not recognize.",
     ],
     bullets: [
@@ -37,7 +37,7 @@ export const POLICY_SECTIONS: PolicySection[] = [
     title: "Privacy Policy",
     updated: "Last Updated: November 2026",
     paragraphs: [
-      "We collect the email and password credentials you sign up with, your profile details such as display name, business type, plan, and language, and the workspace data you create: tasks, notes, clients, deals, invoices, and spreadsheets.",
+      "We collect the email and password credentials you sign up with, your profile details such as display name, business type, plan, and language, and the workspace data you create: tasks, notes, clients, deals, invoices, and organizer items.",
       "We also store session metadata, including device, browser, operating system, approximate location, IP address, and last activity, to support two-factor authentication and session revocation.",
       "We do not sell your data, and we do not use client data for advertising.",
     ],

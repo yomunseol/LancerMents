@@ -9,7 +9,7 @@ function textOf(node: ReactNode): string {
 }
 
 const Callout = ({ children }: { children?: React.ReactNode }) => (
-  <aside className="my-6 rounded-xl border-l-4 border-[#151115] bg-[#151115]/10 p-4 text-sm leading-6 text-[#151115] dark:border-[#D8A8D3] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]">
+  <aside className="my-6 rounded-xl border-l-4 border-[#1A1318] bg-[#E2D8E0]/60 p-4 text-sm leading-6 text-[#1A1318] dark:border-[#E2B4CC] dark:bg-[#E2B4CC]/10 dark:text-[#F8F2F6]">
     {children}
   </aside>
 );
@@ -19,7 +19,7 @@ export const mdxComponents: Record<string, ComponentType<Record<string, unknown>
     <h2
       {...props}
       id={slugifyHeading(textOf(children as ReactNode))}
-      className="mt-10 scroll-mt-24 text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]"
+      className="mt-10 scroll-mt-24 text-2xl font-bold text-[#1A1318] dark:text-[#F8F2F6]"
     >
       {children as ReactNode}
     </h2>
@@ -28,44 +28,47 @@ export const mdxComponents: Record<string, ComponentType<Record<string, unknown>
     <h3
       {...props}
       id={slugifyHeading(textOf(children as ReactNode))}
-      className="mt-8 scroll-mt-24 text-lg font-semibold text-[#151115] dark:text-[#F8F4F7]"
+      className="mt-8 scroll-mt-24 text-lg font-semibold text-[#1A1318] dark:text-[#F8F2F6]"
     >
       {children as ReactNode}
     </h3>
   ),
   p: (props) => (
-    <p className="mt-4 leading-7 text-[#151115]/85 dark:text-[#F8F2F6]" {...props} />
+    <p
+      className="mt-4 leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100"
+      {...props}
+    />
   ),
   ul: (props) => (
     <ul
-      className="mt-4 list-disc space-y-2 pl-6 leading-7 text-[#151115]/85 dark:text-[#F8F2F6]"
+      className="mt-4 list-disc space-y-2 pl-6 leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100"
       {...props}
     />
   ),
   ol: (props) => (
     <ol
-      className="mt-4 list-decimal space-y-2 pl-6 leading-7 text-[#151115]/85 dark:text-[#F8F2F6]"
+      className="mt-4 list-decimal space-y-2 pl-6 leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100"
       {...props}
     />
   ),
   a: (props) => (
     <a
-      className="font-medium text-[#151115] underline underline-offset-4 dark:text-[#F8F4F7]"
+      className="font-medium text-[#1A1318] underline underline-offset-4 dark:text-[#F8F2F6]"
       {...props}
     />
   ),
   strong: (props) => (
-    <strong className="font-semibold text-[#151115] dark:text-[#F8F4F7]" {...props} />
+    <strong className="font-semibold text-[#1A1318] dark:text-[#F8F2F6]" {...props} />
   ),
   code: (props) => (
     <code
-      className="rounded bg-[#151115]/10 px-1.5 py-0.5 text-sm text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]"
+      className="rounded bg-[#E2D8E0]/70 px-1.5 py-0.5 text-sm text-[#1A1318] dark:bg-[#E2B4CC]/10 dark:text-[#F8F2F6]"
       {...props}
     />
   ),
   pre: (props) => (
     <pre
-      className="mt-4 overflow-x-auto rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 text-sm text-[#F8F4F7] dark:border-[#4A2E46]"
+      className="mt-4 overflow-x-auto rounded-xl border border-[#E2D8E0] bg-[#F8F4F7] p-4 text-sm text-[#1A1318] dark:border-[#4A2E46] dark:bg-[#1E161E] dark:text-[#F8F2F6]"
       {...props}
     />
   ),

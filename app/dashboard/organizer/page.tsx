@@ -566,7 +566,7 @@ export default function OrganizerPage() {
   }));
 
   return (
-    <TierGate requiredTier="studio" featureKey="spreadsheet">
+    <TierGate requiredTier="studio" featureKey="organizer">
       <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
         {t("organizer")}
       </h1>

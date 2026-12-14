@@ -12,7 +12,8 @@ import { POLICY_SECTIONS } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "LancerMents Docs",
-  description: "Guides for the LancerMents workspace: setup, the daily grid, money, and help.",
+  description:
+    "Guides for the LancerMents workspace: setup, the Daily Grid, clients, invoices, calendar, analytics, the Organizer, and help.",
   openGraph: {
     title: "LancerMents Docs",
     description: "Guides for the LancerMents workspace.",
@@ -28,10 +29,10 @@ export default async function DocsIndexPage() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+      <h1 className="text-4xl font-bold tracking-tight text-[#1A1318] dark:text-[#F8F2F6]">
         {t("docs_title")}
       </h1>
-      <p className="mt-3 text-base leading-7 text-[#151115]/70 dark:text-[#F8F2F6]">
+      <p className="mt-3 text-base leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
         {t("docs_sub")}
       </p>
 
@@ -47,7 +48,7 @@ export default async function DocsIndexPage() {
               className="rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-6 transition-all duration-200 hover:border-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:hover:border-[#120D11]"
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#151115]/10 text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1A1318]/10 text-[#1A1318] dark:bg-[#D8A8D3]/10 dark:text-[#F8F2F6]">
                   <svg
                     width="18"
                     height="18"
@@ -63,10 +64,10 @@ export default async function DocsIndexPage() {
                   </svg>
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-lg font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                  <h2 className="text-lg font-semibold text-[#1A1318] dark:text-[#F8F2F6]">
                     {CATEGORY_LABELS[category] ?? category}
                   </h2>
-                  <p className="mt-1 text-sm leading-6 text-[#151115]/70 dark:text-[#F8F2F6]">
+                  <p className="mt-1 text-sm leading-6 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
                     {CATEGORY_DESCRIPTIONS[category] ?? ""}
                   </p>
                 </div>
@@ -77,7 +78,7 @@ export default async function DocsIndexPage() {
                   <li key={doc.slug}>
                     <Link
                       href={`/docs/${doc.slug}`}
-                      className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm font-medium text-[#151115] transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7]"
+                      className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm font-medium text-[#1A1318] transition-colors duration-200 hover:bg-[#1A1318]/10 hover:text-[#1A1318] dark:text-[#F8F2F6] dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F2F6]"
                     >
                       <span className="min-w-0 truncate">{doc.title}</span>
                       <span aria-hidden="true" className="shrink-0 opacity-40">
@@ -95,22 +96,22 @@ export default async function DocsIndexPage() {
       <div className="mt-14 flex flex-col gap-12">
         {POLICY_SECTIONS.map((section) => (
           <section key={section.id} id={section.id} className="scroll-mt-24">
-            <h2 className="text-2xl font-bold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+            <h2 className="text-2xl font-bold tracking-tight text-[#1A1318] dark:text-[#F8F2F6]">
               {section.title}
             </h2>
-            <p className="mt-1 text-xs font-semibold tracking-widest opacity-50">
+            <p className="mt-1 text-xs font-semibold tracking-widest text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
               {section.updated}
             </p>
             {section.paragraphs.map((paragraph) => (
               <p
                 key={paragraph}
-                className="mt-4 text-sm leading-7 text-[#151115]/80 dark:text-[#F8F2F6]"
+                className="mt-4 text-sm leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100"
               >
                 {paragraph}
               </p>
             ))}
             {section.bullets && (
-              <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-sm leading-7 text-[#151115]/80 dark:text-[#F8F2F6]">
+              <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-sm leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
                 {section.bullets.map((bullet) => (
                   <li key={bullet}>{bullet}</li>
                 ))}
