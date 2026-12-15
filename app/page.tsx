@@ -6,7 +6,7 @@ import SiteFooter from "./components/SiteFooter";
 import {
   DailyGridMockup,
   InvoiceMockup,
-  ClientCardMockup,
+  CollabChatMockup,
 } from "./components/LandingMockups";
 import { BORDER, BUTTON_PILL, FOCUS_RING } from "./components/landingStyles";
 import { FOUNDER_NOTE } from "@/lib/site-content";
@@ -22,7 +22,7 @@ const BODY =
 export default async function Home() {
   const t = await getTranslations();
   return (
-    <div className="min-h-screen bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#151115] dark:text-[#F8F4F7]">
+    <div className="min-h-screen overflow-x-hidden bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#151115] dark:text-[#F8F4F7]">
       <main className="mx-auto max-w-5xl px-6">
         <section className={HERO}>
           <div className="flex flex-col gap-12">
@@ -62,7 +62,7 @@ export default async function Home() {
           <h2 className={HEADING}>{t("feature_tasks_title")}</h2>
           <p className={BODY}>{t("feature_tasks_body")}</p>
           <div className="mt-12 w-full">
-            <ClientCardMockup />
+            <CollabChatMockup />
           </div>
         </section>
 

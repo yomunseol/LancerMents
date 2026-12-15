@@ -110,6 +110,48 @@ export default function CollabAttachmentCard({
     />
   ) : null;
 
+  if (attachment.type === "invoice_link") {
+    const lines = parseInvoiceLines(attachment.line_items);
+    const summary = lines
+      .map((line) => line.label)
+      .filter(Boolean)
+      .join(", ");
+    return (
+      <div className={card}>
+        <div className="flex items-center justify-between gap-2">
+          <p className={`${KICKER} truncate`}>
+            {t("invoice_link")} · {attachment.number ?? "—"}
+          </p>
+          {attachment.status && (
+            <span
+              className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${statusClass(attachment.status)}`}
+            >
+              {t(invoiceStatusKey(attachment.status))}
+            </span>
+          )}
+        </div>
+        {summary && (
+          <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-[#151115]/80 dark:text-white/75">
+            {summary}
+          </p>
+        )}
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <span className="font-mono text-sm font-bold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+            {formatCurrency(attachment.amount, locale)}
+          </span>
+          <a
+            href={`/i/${attachment.token}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-semibold text-[#7E4E68] underline-offset-4 transition-colors duration-200 hover:underline dark:text-[#E2B4CC]"
+          >
+            {t("att_view_pdf")} →
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   if (attachment.type === "invoice") {
     const lines = parseInvoiceLines(attachment.line_items);
     const summary = lines

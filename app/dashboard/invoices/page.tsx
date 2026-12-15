@@ -20,11 +20,16 @@ import AttachedNotes from "@/app/components/AttachedNotes";
 import InvoiceModal, { type EditableInvoice } from "./InvoiceModal";
 import InvoicePrintSheet, { type PrintableInvoice } from "./InvoicePrintSheet";
 import { parseInvoiceLines } from "@/lib/collab";
+import { ensureInvoiceShareToken, setInvoiceShareEnabled } from "@/lib/sharing";
 import { useWorkspaceGate } from "../useWorkspaceData";
 
 type InvoiceRow = EditableInvoice & {
   number: string | null;
   created_at?: string | null;
+  share_token?: string | null;
+  share_enabled?: boolean | null;
+  approved_at?: string | null;
+  approved_by?: string | null;
 };
 
 type ClientRow = { id: string; name: string; email: string | null };
@@ -39,7 +44,7 @@ type Tab = "active" | "archived";
 // `number`, `line_items`, `issue_date`, and `notes` come from the SQL
 // migrations. Reads fall back to the legacy columns until they are applied.
 const INVOICE_COLUMNS =
-  "id,number,amount,status,due_date,client_id,line_items,issue_date,notes,created_at";
+  "id,number,amount,status,due_date,client_id,line_items,issue_date,notes,created_at,share_token,share_enabled,approved_at,approved_by";
 const INVOICE_COLUMNS_LEGACY = "id,amount,status,due_date,client_id,created_at";
 const MISSING_COLUMN_CODES = ["PGRST204", "42703"];
 
@@ -99,7 +104,7 @@ function SkeletonRows() {
 }
 
 const ACTION =
-  "rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]";
+  "inline-flex min-h-11 items-center rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 sm:min-h-0 dark:text-[#E2B4CC]";
 
 function InvoicesContent() {
   const t = useTranslations();
@@ -120,6 +125,7 @@ function InvoicesContent() {
   const [tab, setTab] = useState<Tab>("active");
   const [editing, setEditing] = useState<InvoiceRow | null>(null);
   const [printing, setPrinting] = useState<InvoiceRow | null>(null);
+  const [shareBusyId, setShareBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!ws?.id) return; // WS-GATE
@@ -230,6 +236,61 @@ function InvoicesContent() {
     tab === "archived" ? row.status === "archived" : row.status !== "archived",
   );
 
+  async function generateTempLink(row: InvoiceRow) {
+    setFb(null);
+    setShareBusyId(row.id);
+    try {
+      const token = await ensureInvoiceShareToken(
+        row.id,
+        row.share_token ?? null,
+      );
+      try {
+        await navigator.clipboard.writeText(
+          `${window.location.origin}/i/${token}`,
+        );
+      } catch {
+        /* clipboard may be blocked; link still generated */
+      }
+      const patch = { share_token: token, share_enabled: true };
+      setRows((current) =>
+        current.map((item) => (item.id === row.id ? { ...item, ...patch } : item)),
+      );
+      setPrinting((current) =>
+        current && current.id === row.id ? { ...current, ...patch } : current,
+      );
+      setFb({ kind: "success", label: t("temp_link_copied") });
+    } catch (shareError) {
+      console.error("[invoices] temp link failed", shareError);
+      setFb({ kind: "error", label: t("err_save"), raw: rawReason(shareError) });
+    } finally {
+      setShareBusyId(null);
+    }
+  }
+
+  async function disableTempLink(row: InvoiceRow) {
+    setFb(null);
+    setShareBusyId(row.id);
+    try {
+      await setInvoiceShareEnabled(row.id, false);
+      setRows((current) =>
+        current.map((item) =>
+          item.id === row.id ? { ...item, share_enabled: false } : item,
+        ),
+      );
+      setPrinting((current) =>
+        current && current.id === row.id
+          ? { ...current, share_enabled: false }
+          : current,
+      );
+      setFb({ kind: "success", label: t("saved") });
+    } catch (shareError) {
+      console.error("[invoices] disable link failed", shareError);
+      setFb({ kind: "error", label: t("err_save"), raw: rawReason(shareError) });
+    } finally {
+      setShareBusyId(null);
+    }
+  }
+
   const printable: PrintableInvoice | null = printing
     ? {
         number: invoiceNumber(printing),
@@ -333,6 +394,13 @@ function InvoicesContent() {
                   >
                     {t(statusKey(row.status))}
                   </span>
+                  {row.approved_at && (
+                    <span className="rounded-md bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                      {row.approved_by
+                        ? t("approved_by", { name: row.approved_by })
+                        : t("approved")}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -350,6 +418,24 @@ function InvoicesContent() {
                 <button type="button" onClick={() => setPrinting(row)} className={ACTION}>
                   {t("print_pdf")}
                 </button>
+                <button
+                  type="button"
+                  disabled={shareBusyId === row.id}
+                  onClick={() => void generateTempLink(row)}
+                  className={`${ACTION} disabled:cursor-not-allowed disabled:opacity-50`}
+                >
+                  {row.share_enabled ? t("temp_link") : t("temp_link")}
+                </button>
+                {row.share_enabled && (
+                  <button
+                    type="button"
+                    disabled={shareBusyId === row.id}
+                    onClick={() => void disableTempLink(row)}
+                    className="rounded-md border border-red-500/40 px-2.5 py-1 text-[11px] font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
+                  >
+                    {t("disable_link")}
+                  </button>
+                )}
                 {(row.status ?? "draft") === "draft" && (
                   <button
                     type="button"
@@ -420,21 +506,42 @@ function InvoicesContent() {
       )}
 
       {printable &&
+        printing &&
         typeof document !== "undefined" &&
         createPortal(
           <div className="print-portal fixed inset-0 z-[80] overflow-y-auto bg-[#151115]/70 p-4">
-            <div className="print-toolbar mx-auto mb-3 flex max-w-[820px] justify-end gap-2">
+            <div className="print-toolbar mx-auto mb-3 flex max-w-[820px] flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={shareBusyId === printing.id}
+                onClick={() => void generateTempLink(printing)}
+                className="inline-flex min-h-11 items-center rounded-md border border-white/30 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {printing.share_enabled
+                  ? t("temp_link")
+                  : t("generate_temp_link")}
+              </button>
+              {printing.share_enabled && (
+                <button
+                  type="button"
+                  disabled={shareBusyId === printing.id}
+                  onClick={() => void disableTempLink(printing)}
+                  className="rounded-md border border-red-400/50 px-4 py-2 text-sm font-semibold text-red-200 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {t("disable_link")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="rounded-md bg-[#D8A8D3] px-4 py-2 text-sm font-semibold text-[#151115]"
+                className="inline-flex min-h-11 items-center rounded-md bg-[#D8A8D3] px-4 py-2 text-sm font-semibold text-[#151115]"
               >
                 {t("print_pdf")}
               </button>
               <button
                 type="button"
                 onClick={() => setPrinting(null)}
-                className="rounded-md border border-white/30 px-4 py-2 text-sm font-semibold text-white"
+                className="inline-flex min-h-11 items-center rounded-md border border-white/30 px-4 py-2 text-sm font-semibold text-white"
               >
                 {t("cancel")}
               </button>
@@ -445,7 +552,7 @@ function InvoicesContent() {
         )}
 
       {fb && (
-        <div className="fixed bottom-4 end-4 z-[70] w-[min(22rem,calc(100vw-2rem))]">
+        <div className="fixed bottom-4 end-4 z-[90] w-[min(22rem,calc(100vw-2rem))]">
           <FeedbackBanner kind={fb.kind} label={fb.label} raw={fb.raw} onRetry={fb.onRetry} />
         </div>
       )}

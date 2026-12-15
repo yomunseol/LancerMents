@@ -676,7 +676,7 @@ export default function CalendarPage() {
                   : { ...current, month: current.month - 1 },
               )
             }
-            className={`flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2B4CC]/25 text-[#151115] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6] ${FOCUS_ROW}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-lg border border-[#E2B4CC]/25 sm:h-8 sm:w-8 text-[#151115] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6] ${FOCUS_ROW}`}
           >
             <Chevron dir="left" />
           </button>
@@ -693,14 +693,14 @@ export default function CalendarPage() {
                   : { ...current, month: current.month + 1 },
               )
             }
-            className={`flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2B4CC]/25 text-[#151115] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6] ${FOCUS_ROW}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-lg border border-[#E2B4CC]/25 sm:h-8 sm:w-8 text-[#151115] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6] ${FOCUS_ROW}`}
           >
             <Chevron dir="right" />
           </button>
           <button
             type="button"
             onClick={jumpToToday}
-            className={`ms-1 rounded-lg border border-[#E2B4CC]/40 px-3 py-1.5 text-xs font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC] ${FOCUS_ROW}`}
+            className={`ms-1 inline-flex min-h-11 items-center rounded-lg border border-[#E2B4CC]/40 px-3 py-1.5 text-xs font-semibold text-[#7E4E68] sm:min-h-0 transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC] ${FOCUS_ROW}`}
           >
             {t("today")}
           </button>
@@ -712,7 +712,7 @@ export default function CalendarPage() {
                 type="button"
                 onClick={() => setView(mode)}
                 aria-pressed={view === mode}
-                className={`px-2.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
+                className={`inline-flex min-h-11 items-center px-2.5 py-1.5 text-xs font-semibold transition-colors duration-200 sm:min-h-0 ${
                   view === mode
                     ? "bg-[#7E4E68] text-[#FFFFFF] dark:bg-[#E2B4CC] dark:text-[#120D12]"
                     : "text-[#151115]/80 hover:bg-[#E2B4CC]/10 dark:text-white/75"
@@ -731,7 +731,7 @@ export default function CalendarPage() {
               type="button"
               onClick={() => setFilter(key)}
               aria-pressed={filter === key}
-              className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-200 ${
+              className={`inline-flex min-h-11 items-center rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-200 sm:min-h-0 ${
                 filter === key
                   ? "border-[#7E4E68] bg-[#7E4E68] text-[#FFFFFF] dark:border-[#E2B4CC] dark:bg-[#E2B4CC] dark:text-[#120D12]"
                   : "border-[#E2B4CC]/40 text-[#151115]/80 hover:bg-[#E2B4CC]/10 dark:text-white/75"
@@ -743,7 +743,7 @@ export default function CalendarPage() {
           <button
             type="button"
             onClick={focusNewEvent}
-            className={`rounded-lg bg-[#7E4E68] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] transition-colors duration-200 hover:brightness-110 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
+            className={`inline-flex min-h-11 items-center rounded-lg bg-[#7E4E68] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] sm:min-h-0 transition-colors duration-200 hover:brightness-110 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
           >
             {t("new_event")}
           </button>
@@ -1042,7 +1042,7 @@ export default function CalendarPage() {
                     type="button"
                     onClick={() => void removeEvent(event)}
                     aria-label={t("delete")}
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#151115]/70 transition-colors duration-200 hover:bg-red-500/10 hover:text-red-600 dark:text-white/75 dark:hover:text-red-400 ${FOCUS_ROW}`}
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[#151115]/70 sm:h-6 sm:w-6 transition-colors duration-200 hover:bg-red-500/10 hover:text-red-600 dark:text-white/75 dark:hover:text-red-400 ${FOCUS_ROW}`}
                   >
                     <TrashIcon />
                   </button>

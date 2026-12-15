@@ -78,11 +78,25 @@ export type NoteAttachment = {
   content: string;
 };
 
+export type InvoiceLinkAttachment = {
+  type: "invoice_link";
+  token: string;
+  number: string | null;
+  amount: number | null;
+  status?: string | null;
+  line_items?: unknown;
+  issue_date?: string | null;
+  due_date?: string | null;
+  notes?: string | null;
+  sender_name?: string | null;
+};
+
 export type CollabAttachment =
   | InvoiceAttachment
   | TaskAttachment
   | OfferAttachment
-  | NoteAttachment;
+  | NoteAttachment
+  | InvoiceLinkAttachment;
 
 export type CollabMessage = {
   id: string;
@@ -155,6 +169,22 @@ export function normalizeCollabAttachment(value: unknown): CollabAttachment | nu
       id,
       title: typeof row.title === "string" ? row.title : "",
       content: typeof row.content === "string" ? row.content : "",
+    };
+  }
+  if (row.type === "invoice_link") {
+    const token = typeof row.token === "string" ? row.token : "";
+    if (!token) return null;
+    return {
+      type: "invoice_link",
+      token,
+      number: asTextOrNull(row.number),
+      amount: toNumberOrNull(row.amount),
+      status: asTextOrNull(row.status),
+      line_items: row.line_items ?? null,
+      issue_date: asTextOrNull(row.issue_date),
+      due_date: asTextOrNull(row.due_date),
+      notes: asTextOrNull(row.notes),
+      sender_name: asTextOrNull(row.sender_name),
     };
   }
   return null;
@@ -795,7 +825,10 @@ function toNumberOrNull(value: unknown): number | null {
   return Number.isFinite(numeric) ? numeric : null;
 }
 
-export type AttachableInvoice = InvoiceAttachment & { clientName: string | null };
+export type AttachableInvoice = InvoiceAttachment & {
+  clientName: string | null;
+  shareToken?: string | null;
+};
 
 export async function listAttachableInvoices(
   workspaceId: string,
@@ -803,7 +836,7 @@ export async function listAttachableInvoices(
   const [invoicesResult, clientsResult] = await Promise.all([
     supabase
       .from("invoices")
-      .select("id,number,amount,status,line_items,issue_date,due_date,notes,client_id")
+      .select("id,number,amount,status,line_items,issue_date,due_date,notes,client_id,share_token")
       .eq("workspace_id", workspaceId)
       .order("created_at", { ascending: false })
       .limit(40),
@@ -834,6 +867,7 @@ export async function listAttachableInvoices(
     notes: typeof row.notes === "string" ? row.notes : null,
     clientName:
       typeof row.client_id === "string" ? names[row.client_id] ?? null : null,
+    shareToken: typeof row.share_token === "string" ? row.share_token : null,
   }));
 }
 

@@ -634,7 +634,7 @@ export default function OrganizerPage() {
                   onChange={(event) => setTitle(event.target.value)}
                   placeholder={t("organizer_item_ph")}
                   aria-label={t("organizer_item")}
-                  className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
+                  className="h-11 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none sm:h-10 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
                 />
               </label>
 
@@ -650,7 +650,7 @@ export default function OrganizerPage() {
 
               <div className="block w-32 shrink-0">
                 <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_rate")}</span>
-                <div className="flex h-10 items-center rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3 font-mono tabular-nums transition-colors duration-200 focus-within:border-[#7E4E68] dark:bg-[#261C26] dark:focus-within:border-[#E2B4CC]">
+                <div className="flex h-11 items-center rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3 font-mono sm:h-10 tabular-nums transition-colors duration-200 focus-within:border-[#7E4E68] dark:bg-[#261C26] dark:focus-within:border-[#E2B4CC]">
                   <span className="mr-1.5 select-none text-[#C4B0BC]">$</span>
                   <input
                     type="text"
@@ -668,7 +668,7 @@ export default function OrganizerPage() {
                 type="button"
                 onClick={() => setShowMoreDetails((current) => !current)}
                 aria-expanded={showMoreDetails}
-                className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#E2B4CC]/25 px-3 text-xs font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:bg-[#261C26] dark:text-[#E2B4CC] ${FOCUS_ROW}`}
+                className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#E2B4CC]/25 sm:h-10 px-3 text-xs font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:bg-[#261C26] dark:text-[#E2B4CC] ${FOCUS_ROW}`}
               >
                 <span aria-hidden="true">{showMoreDetails ? "−" : "+"}</span>
                 {t("more_details")}
@@ -677,7 +677,7 @@ export default function OrganizerPage() {
               <button
                 type="submit"
                 disabled={saving || !title.trim()}
-                className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#7E4E68] px-5 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
+                className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#7E4E68] sm:h-10 px-5 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
               >
                 {t("add")}
               </button>
@@ -691,7 +691,7 @@ export default function OrganizerPage() {
                     value={category}
                     onChange={(event) => setCategory(event.target.value)}
                     aria-label={t("organizer_category")}
-                    className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
+                    className="h-11 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none sm:h-10 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
                   />
                 </label>
 
@@ -717,7 +717,7 @@ export default function OrganizerPage() {
                     onChange={(event) => setNotes(event.target.value)}
                     placeholder={t("organizer_context_ph")}
                     aria-label={t("organizer_context")}
-                    className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
+                    className="h-11 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none sm:h-10 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
                   />
                 </label>
 
@@ -728,7 +728,7 @@ export default function OrganizerPage() {
                     onChange={(event) => setAdditionalInfo(event.target.value)}
                     placeholder={t("organizer_additional_info_ph")}
                     aria-label={t("additional_information")}
-                    className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
+                    className="h-11 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none sm:h-10 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
                   />
                 </label>
               </div>
@@ -803,7 +803,7 @@ export default function OrganizerPage() {
                       type="button"
                       onClick={() => setGridItem(item)}
                       disabled={busyId === item.id}
-                      className={`rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:opacity-50 dark:text-[#E2B4CC] ${FOCUS_ROW}`}
+                      className={`inline-flex min-h-11 items-center rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors sm:min-h-0 duration-200 hover:bg-[#E2B4CC]/10 disabled:opacity-50 dark:text-[#E2B4CC] ${FOCUS_ROW}`}
                     >
                       {t("send_to_grid")}
                     </button>
@@ -811,7 +811,7 @@ export default function OrganizerPage() {
                       type="button"
                       onClick={() => openSendInvoice(item)}
                       disabled={busyId === item.id}
-                      className={`rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:opacity-50 dark:text-[#E2B4CC] ${FOCUS_ROW}`}
+                      className={`inline-flex min-h-11 items-center rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors sm:min-h-0 duration-200 hover:bg-[#E2B4CC]/10 disabled:opacity-50 dark:text-[#E2B4CC] ${FOCUS_ROW}`}
                     >
                       {t("draft_invoice")}
                     </button>
@@ -819,7 +819,7 @@ export default function OrganizerPage() {
                       type="button"
                       onClick={() => void removeItem(item)}
                       disabled={busyId === item.id}
-                      className={`rounded-md border border-red-500/40 px-2.5 py-1 text-[11px] font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/10 disabled:opacity-50 dark:text-red-400 ${FOCUS_ROW}`}
+                      className={`inline-flex min-h-11 items-center rounded-md border border-red-500/40 px-2.5 py-1 text-[11px] font-semibold text-red-600 sm:min-h-0 transition-colors duration-200 hover:bg-red-500/10 disabled:opacity-50 dark:text-red-400 ${FOCUS_ROW}`}
                     >
                       {t("delete")}
                     </button>
@@ -878,7 +878,7 @@ export default function OrganizerPage() {
                 onClick={closeSendInvoice}
                 disabled={invoiceBusy !== null}
                 aria-label={t("cancel")}
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 disabled:opacity-50 dark:text-white/75 dark:hover:bg-[#151115]/10 ${FOCUS_ROW}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[#151115]/80 sm:h-8 sm:w-8 transition-colors duration-200 hover:bg-[#151115]/10 disabled:opacity-50 dark:text-white/75 dark:hover:bg-[#151115]/10 ${FOCUS_ROW}`}
               >
                 <CloseIcon />
               </button>
@@ -946,7 +946,7 @@ export default function OrganizerPage() {
                   type="button"
                   onClick={() => void mergeIntoInvoice()}
                   disabled={!selectedInvoiceId || invoiceBusy !== null || draftLoading}
-                  className={`mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#7E4E68] px-4 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
+                  className={`mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#7E4E68] sm:h-10 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
                 >
                   {invoiceBusy === "merge" ? t("loading") : t("merge_invoice_button")}
                 </button>
@@ -962,7 +962,7 @@ export default function OrganizerPage() {
                     type="button"
                     onClick={() => void createInvoice()}
                     disabled={invoiceBusy !== null}
-                    className={`inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#7E4E68] px-4 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
+                    className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#7E4E68] sm:h-10 px-4 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
                   >
                     {invoiceBusy === "create" ? t("loading") : t("create_draft_button")}
                   </button>
@@ -975,7 +975,7 @@ export default function OrganizerPage() {
                 type="button"
                 onClick={closeSendInvoice}
                 disabled={invoiceBusy !== null}
-                className={`rounded-md border px-6 py-2.5 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#151115]/5 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10 ${HAIRLINE} ${FOCUS_ROW}`}
+                className={`inline-flex min-h-11 items-center rounded-md border px-6 py-2.5 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#151115]/5 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10 ${HAIRLINE} ${FOCUS_ROW}`}
               >
                 {t("cancel")}
               </button>

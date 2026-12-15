@@ -17,7 +17,7 @@ export const PANE_LABEL = `text-xs tracking-normal tabular-nums ${MUTED_TEXT}`;
 export const ACCENT_TEXT = "text-[#151115] dark:text-[#F8F4F7]";
 
 export const FIELD =
-  "h-10 w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-3 text-sm text-[#151115] placeholder:text-[#151115]/45 transition-colors duration-200 focus:border-[#151115] focus:outline-none focus:ring-2 focus:ring-[#151115]/30 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/45 dark:focus:border-[#120D11] dark:focus:ring-[#120D11]/30";
+  "h-11 w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-3 text-sm text-[#151115] placeholder:text-[#151115]/45 transition-colors duration-200 focus:border-[#151115] focus:outline-none focus:ring-2 focus:ring-[#151115]/30 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/45 dark:focus:border-[#120D11] dark:focus:ring-[#120D11]/30 sm:h-10";
 
 export const POPOVER =
   "rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-1 shadow-xl dark:border-[#4A2E46] dark:bg-[#221C21]";

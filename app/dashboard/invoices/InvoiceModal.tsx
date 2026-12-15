@@ -175,7 +175,7 @@ function Dropdown({
   );
 }
 
-const ICON_BUTTON = `flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7] ${FOCUS_ROW}`;
+const ICON_BUTTON = `flex h-11 w-11 shrink-0 items-center justify-center rounded-md sm:h-7 sm:w-7 text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7] ${FOCUS_ROW}`;
 
 function toLines(items: Line[]): StoredLine[] {
   return items
@@ -455,7 +455,7 @@ export default function InvoiceModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="invoice-modal-title"
-        className="relative my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-6 shadow-2xl dark:border-[#4A2E46] dark:bg-[#221C21]"
+        className="relative my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 shadow-2xl sm:p-6 dark:border-[#4A2E46] dark:bg-[#221C21]"
       >
         <button
           type="button"
@@ -520,15 +520,16 @@ export default function InvoiceModal({
                 <span className="w-24 shrink-0 text-right">{t("inv_line_total")}</span>
                 <span className="w-7 shrink-0" aria-hidden="true" />
               </div>
+              <div className="overflow-x-auto">
               <ul className="flex flex-col gap-2">
                 {items.map((item) => (
-                  <li key={item.id} className="flex items-center gap-1.5">
+                  <li key={item.id} className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
                     <input
                       value={item.label}
                       onChange={(event) => updateLine(item.id, { label: event.target.value })}
                       placeholder={t("inv.description")}
                       aria-label={t("inv_item_col")}
-                      className={`${FIELD} min-w-0 flex-1`}
+                      className={`${FIELD} min-w-0 basis-full flex-1 sm:basis-auto`}
                     />
                     <input
                       type="text"
@@ -541,11 +542,11 @@ export default function InvoiceModal({
                       }
                       placeholder={"1"}
                       aria-label={t("inv_qty")}
-                      className="h-10 w-16 shrink-0 rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-1 text-center font-mono text-sm tabular-nums text-[#151115] transition-colors duration-200 focus:border-[#151115] focus:outline-none dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:border-[#120D11]"
+                      className="h-11 w-16 shrink-0 rounded-lg border border-[#E2D8E0] sm:h-10 bg-[#FFFFFF] px-1 text-center font-mono text-sm tabular-nums text-[#151115] transition-colors duration-200 focus:border-[#151115] focus:outline-none dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:border-[#120D11]"
                     />
                     <span className="flex shrink-0">
                       <span
-                        className={`flex h-10 w-7 items-center justify-center rounded-l-lg border ${HAIRLINE} text-sm ${MUTED_TEXT}`}
+                        className={`flex h-11 w-7 items-center justify-center rounded-l-lg border sm:h-10 ${HAIRLINE} text-sm ${MUTED_TEXT}`}
                       >
                         $
                       </span>
@@ -560,7 +561,7 @@ export default function InvoiceModal({
                         }
                         placeholder="0.00"
                         aria-label={t("inv_unit_price")}
-                        className="-ml-px h-10 w-24 rounded-r-lg border border-[#E2D8E0] bg-[#FFFFFF] px-2 text-right font-mono text-sm tabular-nums text-[#151115] transition-colors duration-200 focus:border-[#151115] focus:outline-none dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:border-[#120D11]"
+                        className="-ml-px h-11 w-24 rounded-r-lg border border-[#E2D8E0] sm:h-10 bg-[#FFFFFF] px-2 text-right font-mono text-sm tabular-nums text-[#151115] transition-colors duration-200 focus:border-[#151115] focus:outline-none dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:border-[#120D11]"
                       />
                     </span>
                     <span className="w-24 shrink-0 text-right font-mono text-sm font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
@@ -582,6 +583,7 @@ export default function InvoiceModal({
                   </li>
                 ))}
               </ul>
+              </div>
               <button
                 type="button"
                 onClick={addLine}

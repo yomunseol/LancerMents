@@ -86,7 +86,7 @@ export default function SharedInvoiceModal({
         </div>
 
         <div
-          className="print-sheet relative mx-auto w-full max-w-[820px] rounded-lg bg-[#FFFFFF] p-10 text-[#1A1318] shadow-2xl"
+          className="print-sheet relative mx-auto w-full max-w-[820px] overflow-x-auto rounded-lg bg-[#FFFFFF] p-5 text-[#1A1318] shadow-2xl sm:p-10"
           style={{ colorScheme: "light" }}
         >
           <header className="flex items-start justify-between gap-6 border-b border-[#7E4E68]/30 pb-5">
@@ -130,7 +130,7 @@ export default function SharedInvoiceModal({
             </p>
           </section>
 
-          <table className="mt-6 w-full border-collapse text-sm">
+          <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[420px] border-collapse text-sm">
             <thead>
               <tr className="border-b border-[#7E4E68]/30 text-left text-[11px] uppercase tracking-[0.14em] text-[#7E4E68]">
                 <th className="py-2 font-semibold">{t("item")}</th>
@@ -168,7 +168,7 @@ export default function SharedInvoiceModal({
                     </tr>
                   ))}
             </tbody>
-          </table>
+          </table></div>
 
           <div className="mt-4 flex items-center justify-between border-t-2 border-[#1A1318] pt-3">
             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7E4E68]">

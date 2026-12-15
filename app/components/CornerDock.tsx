@@ -242,11 +242,11 @@ export default function CornerDock() {
     "absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E2B4CC] px-1 font-mono text-[10px] font-bold tabular-nums text-[#120D12]";
 
   return (
-    <div className="fixed bottom-5 end-5 z-40 flex flex-col items-end gap-2">
+    <div className="fixed bottom-5 end-4 z-40 flex flex-col items-end gap-2 sm:end-5">
       {notesOpen && (
         <section
           aria-label={t("notes")}
-          className="flex max-h-[70vh] w-80 flex-col rounded-2xl border border-[#E2B4CC]/25 bg-[#FFFFFF] shadow-2xl dark:bg-[#1E161E]"
+          className="flex max-h-[70vh] w-[calc(100vw-2rem)] max-w-sm flex-col rounded-2xl border border-[#E2B4CC]/25 bg-[#FFFFFF] shadow-2xl sm:w-80 dark:bg-[#1E161E]"
         >
           <header className="flex items-center justify-between gap-2 border-b border-[#E2B4CC]/25 px-3 py-2">
             <p className="text-xs font-semibold tracking-normal text-[#151115] dark:text-white/75">
@@ -329,7 +329,7 @@ export default function CornerDock() {
       {chatOpen && (
         <section
           aria-label={t("dock_chat")}
-          className="flex max-h-[75vh] w-80 flex-col overflow-hidden rounded-2xl border border-[#E2B4CC]/25 bg-[#FFFFFF] shadow-2xl sm:w-[400px] dark:bg-[#1E161E]"
+          className="flex max-h-[75vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-[#E2B4CC]/25 bg-[#FFFFFF] shadow-2xl sm:w-[400px] sm:max-w-none dark:bg-[#1E161E]"
         >
           {meId ? (
             <CollabChatPanel

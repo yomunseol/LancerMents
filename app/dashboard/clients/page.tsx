@@ -89,7 +89,7 @@ const fieldClass =
   "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/80 dark:focus:ring-[#120D11]";
 
 const accentButtonClass =
-  "inline-flex items-center gap-2 rounded-lg bg-[#85587D] px-5 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 dark:bg-[#D8A8D3] dark:text-[#120D11]";
+  "inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#85587D] px-5 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 dark:bg-[#D8A8D3] dark:text-[#120D11]";
 
 const sectionLabelClass = "text-[11px] tracking-normal text-[#151115]/80 dark:text-white/75";
 
@@ -776,7 +776,7 @@ function ClientsInner() {
                     type="button"
                     aria-pressed={typeFilter === option.id}
                     onClick={() => updateFilters({ type: option.id })}
-                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                    className={`inline-flex min-h-11 items-center rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
                       typeFilter === option.id
                         ? "bg-[#85587D] text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
                         : "text-[#151115]/70 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
@@ -794,7 +794,7 @@ function ClientsInner() {
                     type="button"
                     aria-pressed={statusFilter === option.id}
                     onClick={() => updateFilters({ status: option.id })}
-                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                    className={`inline-flex min-h-11 items-center rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
                       statusFilter === option.id
                         ? "bg-[#85587D] text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
                         : "text-[#151115]/70 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
@@ -880,7 +880,7 @@ function ClientsInner() {
                                   type="button"
                                   onClick={() => void chatWith(client)}
                                   disabled={chatBusyId === client.id}
-                                  className="rounded-lg bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12]"
+                                  className="inline-flex min-h-11 items-center rounded-lg bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 sm:min-h-0 dark:bg-[#E2B4CC] dark:text-[#120D12]"
                                 >
                                   {t("chat")}
                                 </button>
@@ -888,7 +888,7 @@ function ClientsInner() {
                             <button
                               type="button"
                               onClick={() => setConfirmBlockId(client.id)}
-                              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:text-[#F8F4F7] ${BORDER}`}
+                              className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg sm:min-h-0 dark:text-[#F8F4F7] ${BORDER}`}
                             >
                               {client.status === "blocked" ? t("unblock") : t("block")}
                             </button>
@@ -896,7 +896,7 @@ function ClientsInner() {
                               <button
                                 type="button"
                                 onClick={() => void toggleBlock(client)}
-                                className="rounded-lg bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-600 transition-all duration-200 dark:text-red-400"
+                                className="inline-flex min-h-11 items-center rounded-lg bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-600 transition-all duration-200 sm:min-h-0 dark:text-red-400"
                               >
                                 {t("sure")}
                               </button>
@@ -908,7 +908,7 @@ function ClientsInner() {
                                 void openClient(client);
                               }}
                               onKeyDown={(event) => event.stopPropagation()}
-                              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+                              className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 sm:min-h-0 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
                             >
                               {t("view")}
                             </button>
@@ -952,7 +952,7 @@ function ClientsInner() {
                     >
                       <Link
                         href={`/dashboard/clients/${client.id}`}
-                        className="rounded-lg px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+                        className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 sm:min-h-0 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
                       >
                         {t("view")}
                       </Link>
@@ -962,7 +962,7 @@ function ClientsInner() {
                             type="button"
                             onClick={() => void chatWith(client)}
                             disabled={chatBusyId === client.id}
-                            className="rounded-lg bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12]"
+                            className="inline-flex min-h-11 items-center rounded-lg bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 sm:min-h-0 dark:bg-[#E2B4CC] dark:text-[#120D12]"
                           >
                             {t("chat")}
                           </button>
@@ -970,7 +970,7 @@ function ClientsInner() {
                       <button
                         type="button"
                         onClick={() => setConfirmBlockId(client.id)}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 dark:text-[#F8F4F7] ${BORDER}`}
+                        className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 sm:min-h-0 dark:text-[#F8F4F7] ${BORDER}`}
                       >
                         {client.status === "blocked" ? t("unblock") : t("block")}
                       </button>
@@ -1015,7 +1015,7 @@ function ClientsInner() {
                 type="button"
                 onClick={closeAdd}
                 aria-label={t("cancel")}
-                className={`shrink-0 rounded-lg border p-2 text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10 ${BORDER}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border p-2 text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 sm:h-9 sm:w-9 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10 ${BORDER}`}
               >
                 <CloseIcon />
               </button>
@@ -1068,7 +1068,7 @@ function ClientsInner() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setNewType(option)}
-                      className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                      className={`inline-flex min-h-11 items-center rounded-md border px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
                         active
                           ? "border-[#85587D] bg-[#85587D] text-white dark:border-[#E2B4CC] dark:bg-[#E2B4CC] dark:text-[#120D12]"
                           : `text-[#7E4E68] hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100 ${BORDER}`
@@ -1142,7 +1142,7 @@ function ClientsInner() {
                 type="button"
                 onClick={closeSelected}
                 aria-label={t("close")}
-                className={`shrink-0 rounded-lg border p-2 text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-white/10 ${BORDER}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border p-2 text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 sm:h-9 sm:w-9 dark:text-[#F8F4F7] dark:hover:bg-white/10 ${BORDER}`}
               >
                 <CloseIcon />
               </button>
@@ -1246,7 +1246,7 @@ function ClientsInner() {
                   <button
                     type="button"
                     onClick={() => startEdit(selectedClient)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:text-[#F8F4F7] ${BORDER}`}
+                    className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg sm:min-h-0 dark:text-[#F8F4F7] ${BORDER}`}
                   >
                     {t("edit")}
                   </button>
@@ -1261,7 +1261,7 @@ function ClientsInner() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => void setClientType(selectedClient, option)}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                          className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
                             active
                               ? "border-[#85587D] bg-[#85587D] text-white dark:border-[#E2B4CC] dark:bg-[#E2B4CC] dark:text-[#120D12]"
                               : `text-[#151115] hover:shadow-lg dark:text-[#F8F4F7] ${BORDER}`
@@ -1278,7 +1278,7 @@ function ClientsInner() {
                         type="button"
                         onClick={() => void chatWith(selectedClient)}
                         disabled={chatBusyId === selectedClient.id}
-                        className="rounded-lg bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12]"
+                        className="inline-flex min-h-11 items-center rounded-lg bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 sm:min-h-0 dark:bg-[#E2B4CC] dark:text-[#120D12]"
                       >
                         {t("chat")}
                       </button>

@@ -38,7 +38,7 @@ export default function InvoicePrintSheet({ invoice }: { invoice: PrintableInvoi
 
   return (
     <div
-      className="print-sheet relative mx-auto w-full max-w-[820px] bg-[#FFFFFF] p-10 text-[#1A1318] shadow-2xl"
+      className="print-sheet relative mx-auto w-full max-w-[820px] overflow-x-auto bg-[#FFFFFF] p-5 text-[#1A1318] shadow-2xl sm:p-10"
       style={{ colorScheme: "light" }}
     >
       <header className="flex items-start justify-between gap-6 border-b border-[#7E4E68]/30 pb-5">

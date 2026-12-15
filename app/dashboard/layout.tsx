@@ -5,6 +5,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
+import { getStoredTheme, resolveDark, setTheme } from "@/lib/theme";
 import { NAV_GROUPS, isNavLocked, type NavIcon } from "./nav-config";
 import { useProfile } from "./ProfileContext";
 import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
@@ -94,7 +95,7 @@ function shiftDays(iso: string, days: number): string {
 }
 
 function alertKey(item: AlertItem): string {
-  return `${item.kind}-${item.id}-${item.date}`;
+  return `${item.kind}-${item.id}`;
 }
 
 function NotificationsBell() {
@@ -103,59 +104,81 @@ function NotificationsBell() {
   const [open, setOpen] = useState(false);
   const [overdue, setOverdue] = useState<AlertItem[]>([]);
   const [approaching, setApproaching] = useState<AlertItem[]>([]);
-  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [userId, setUserId] = useState<string | null>(null);
+  const [dismissedKeys, setDismissedKeys] = useState<string[]>([]);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
+  // Load persistent dismissals once the signed-in user is known.
   useEffect(() => {
-    const workspaceId = activeWorkspace?.id;
-    if (!workspaceId) {
-      setDismissed(new Set());
-      return;
-    }
-    try {
-      const raw = window.localStorage.getItem(
-        `lancerments_dismissed_alerts_${workspaceId}`,
+    let active = true;
+    (async () => {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user || !active) return;
+        setUserId(user.id);
+        const { data, error } = await supabase
+          .from("dismissed_notifications")
+          .select("alert_key")
+          .eq("user_id", user.id);
+        if (error) throw error;
+        if (!active) return;
+        setDismissedKeys(
+          ((data ?? []) as { alert_key: string }[])
+            .map((row) => row.alert_key)
+            .filter((key): key is string => typeof key === "string"),
+        );
+      } catch (loadError) {
+        console.error("[notifications] dismissed load failed", loadError);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function persistDismissals(keys: string[], previous: string[]) {
+    if (!userId || keys.length === 0) return;
+    const { error } = await supabase
+      .from("dismissed_notifications")
+      .upsert(
+        keys.map((alert_key) => ({ user_id: userId, alert_key })),
+        { onConflict: "user_id,alert_key" },
       );
-      const parsed: unknown = raw ? JSON.parse(raw) : [];
-      setDismissed(
-        new Set(
-          Array.isArray(parsed)
-            ? parsed.filter((entry): entry is string => typeof entry === "string")
-            : [],
+    if (error) {
+      console.error("[notifications] dismissal save failed", error);
+      // Roll back only the keys added by this failed write.
+      setDismissedKeys((current) =>
+        current.filter(
+          (key) => !keys.includes(key) || previous.includes(key),
         ),
       );
-    } catch {
-      setDismissed(new Set());
-    }
-  }, [activeWorkspace?.id]);
-
-  function persistDismissed(next: Set<string>, workspaceId: string) {
-    setDismissed(next);
-    try {
-      window.localStorage.setItem(
-        `lancerments_dismissed_alerts_${workspaceId}`,
-        JSON.stringify([...next]),
-      );
-    } catch {
-      /* storage unavailable — dismissal stays in memory */
     }
   }
 
   function dismissAlert(item: AlertItem) {
-    const workspaceId = activeWorkspace?.id;
-    if (!workspaceId) return;
-    const next = new Set(dismissed);
-    next.add(alertKey(item));
-    persistDismissed(next, workspaceId);
+    const key = alertKey(item);
+    if (dismissedKeys.includes(key)) return;
+    const previous = dismissedKeys;
+    setDismissedKeys((current) =>
+      current.includes(key) ? current : [...current, key],
+    );
+    void persistDismissals([key], previous);
   }
 
   function markAllRead() {
-    const workspaceId = activeWorkspace?.id;
-    if (!workspaceId) return;
-    const next = new Set(dismissed);
-    for (const item of [...overdue, ...approaching]) next.add(alertKey(item));
-    persistDismissed(next, workspaceId);
+    const keys = [...overdue, ...approaching]
+      .map((item) => alertKey(item))
+      .filter((key) => !dismissedKeys.includes(key));
+    if (keys.length === 0) return;
+    const previous = dismissedKeys;
+    setDismissedKeys((current) => [
+      ...current,
+      ...keys.filter((key) => !current.includes(key)),
+    ]);
+    void persistDismissals(keys, previous);
   }
 
   async function refresh() {
@@ -284,9 +307,11 @@ function NotificationsBell() {
     };
   }, [open]);
 
-  const activeOverdue = overdue.filter((item) => !dismissed.has(alertKey(item)));
+  const activeOverdue = overdue.filter(
+    (item) => !dismissedKeys.includes(alertKey(item)),
+  );
   const activeApproaching = approaching.filter(
-    (item) => !dismissed.has(alertKey(item)),
+    (item) => !dismissedKeys.includes(alertKey(item)),
   );
   const count = activeOverdue.length + activeApproaching.length;
 
@@ -392,32 +417,71 @@ function NotificationsBell() {
   );
 }
 
-function Sidebar() {
+function MenuIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
+
+function MobileThemeToggle() {
+  const t = useTranslations();
+  const [dark, setDark] = useState(true);
+
+  useEffect(() => {
+    setDark(resolveDark(getStoredTheme()));
+  }, []);
+
+  function toggle() {
+    const next = !dark;
+    setDark(next);
+    setTheme(next ? "dark" : "light");
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={dark ? t("light") : t("dark")}
+      aria-pressed={dark}
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E2B4CC]/25 text-[#E2B4CC] transition-colors duration-200 hover:bg-[#E2B4CC]/10"
+    >
+      {dark ? <SunIcon /> : <MoonIcon />}
+    </button>
+  );
+}
+
+function SidebarNavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations();
   const { planCanonical } = useProfile();
+
   async function handleLogout() {
     await supabase.auth.signOut();
     router.push("/login");
   }
 
   return (
-    <aside className="sticky top-0 flex h-screen w-full shrink-0 flex-col overflow-y-auto border-b border-[#E2D8E0] bg-[#FFFFFF] p-6 md:w-64 md:border-b-0 md:border-e dark:border-[#4A2E46] dark:bg-[#221C21]">
-      <div className="flex items-center justify-between gap-2 pt-5 pb-3">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5">
-          <LancerMentsLogoMark alt="" className="h-6 w-6 shrink-0 rounded-md object-contain" />
-          <span className="truncate text-xl font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
-            LancerMents
-          </span>
-        </Link>
-        <NotificationsBell />
-      </div>
-
-      <div className="mt-6">
-        <WorkspaceSwitcher />
-      </div>
-
+    <>
       <nav className="mt-6 flex flex-1 flex-col gap-5">
         {NAV_GROUPS.map((group, index) => (
           <div key={group.labelKey} className="flex flex-col gap-1">
@@ -439,7 +503,8 @@ function Sidebar() {
                 <div key={item.href} className="flex flex-col">
                   <Link
                     href={item.href}
-                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ${
+                    onClick={() => onNavigate?.()}
+                    className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ${
                       active
                         ? "bg-[#151115]/10 font-semibold text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]"
                         : "font-medium text-[#151115]/80 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
@@ -469,12 +534,91 @@ function Sidebar() {
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+          className="min-h-11 w-full rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
         >
           {t("logout")}
         </button>
       </div>
+    </>
+  );
+}
+
+function Sidebar() {
+  const t = useTranslations();
+
+  return (
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-e border-[#E2D8E0] bg-[#FFFFFF] p-6 md:flex dark:border-[#4A2E46] dark:bg-[#221C21]">
+      <div className="flex items-center justify-between gap-2 pt-5 pb-3">
+        <Link href="/" className="flex min-w-0 items-center gap-2.5">
+          <LancerMentsLogoMark alt="" className="h-6 w-6 shrink-0 rounded-md object-contain" />
+          <span className="truncate text-xl font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+            LancerMents
+          </span>
+        </Link>
+        <NotificationsBell />
+      </div>
+
+      <div className="mt-6">
+        <WorkspaceSwitcher />
+      </div>
+
+      <SidebarNavLinks />
     </aside>
+  );
+}
+
+function MobileDrawer({
+  onClose,
+  children,
+}: {
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const t = useTranslations();
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 md:hidden" onClick={onClose}>
+      <div
+        className={`absolute inset-0 bg-black/60 backdrop-blur-[2px] transition-opacity duration-200 ${
+          shown ? "opacity-100" : "opacity-0"
+        }`}
+      />
+      <aside
+        className={`absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-e border-[#E2B4CC]/25 bg-[#FFFFFF] p-5 shadow-2xl transition-transform duration-200 ease-out motion-reduce:transition-none dark:bg-[#1E161E] ${
+          shown ? "translate-x-0" : "-translate-x-full"
+        }`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate text-sm font-semibold tracking-tight text-[#151115] dark:text-[#F8F2F6]">
+            LancerMents
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("close")}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 dark:text-[#C4B0BC] dark:opacity-100 dark:hover:bg-white/10"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        {children}
+      </aside>
+    </div>
   );
 }
 
@@ -483,12 +627,58 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const t = useTranslations();
+  const pathname = usePathname();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
+
   return (
     <WorkspaceProvider>
       <CollabDockProvider>
-        <div className="flex min-h-screen flex-col bg-[#F8F4F7] text-[#151115] transition-colors duration-300 md:flex-row dark:bg-[#151115] dark:text-[#F8F4F7]">
-          <Sidebar />
-          <main className="min-w-0 flex-1 px-4 pt-8 pb-12 md:px-10">{children}</main>
+        <div className="min-h-screen bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#151115] dark:text-[#F8F4F7]">
+          <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#E2B4CC]/20 bg-[#120D12]/95 px-4 backdrop-blur-md md:hidden">
+            <div className="flex min-w-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label={t("menu")}
+                aria-expanded={drawerOpen}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#E2B4CC] transition-colors duration-200 hover:bg-[#E2B4CC]/10"
+              >
+                <MenuIcon />
+              </button>
+              <Link href="/" className="flex min-w-0 items-center gap-2">
+                <LancerMentsLogoMark alt="" className="h-6 w-6 shrink-0 rounded-md object-contain" />
+                <span className="truncate text-base font-semibold tracking-tight text-[#F8F2F6]">
+                  LancerMents
+                </span>
+              </Link>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <NotificationsBell />
+              <MobileThemeToggle />
+            </div>
+          </header>
+
+          <div className="flex min-h-screen flex-col md:flex-row">
+            <Sidebar />
+            <main className="min-w-0 flex-1 px-4 pb-24 pt-6 md:px-10 md:pb-12 md:pt-8">
+              {children}
+            </main>
+          </div>
+
+          {drawerOpen && (
+            <MobileDrawer onClose={() => setDrawerOpen(false)}>
+              <div className="mt-4">
+                <WorkspaceSwitcher />
+              </div>
+              <SidebarNavLinks onNavigate={() => setDrawerOpen(false)} />
+            </MobileDrawer>
+          )}
+
           <CornerDock />
         </div>
       </CollabDockProvider>

@@ -215,14 +215,14 @@ export default function HubPage() {
   }
 
   const pillClass = (active: boolean) =>
-    `shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-200 ${
+    `inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-200 sm:min-h-0 ${
       active
         ? "border-[#E2B4CC] bg-[#E2B4CC] text-[#120D12]"
         : "border-[#E2B4CC]/40 text-[#7E4E68] hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100"
     }`;
 
   const iconButton =
-    "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2B4CC]/40 text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#E2B4CC]";
+    "flex h-11 w-11 shrink-0 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-[#E2B4CC]/40 text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#E2B4CC]";
 
   return (
     <>
@@ -260,7 +260,7 @@ export default function HubPage() {
         )}
 
         {loading ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((item) => (
               <div
                 key={item}
@@ -291,7 +291,7 @@ export default function HubPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((profile) => {
               const isSaved = saved.has(profile.id);
               return (
