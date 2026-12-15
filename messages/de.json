@@ -598,5 +598,10 @@
   "menu": "Menü",
   "temp_chat_deleted": "Temp-Chat gelöscht",
   "delete_forever_q": "Endgültig löschen?",
-  "confirm": "Bestätigen"
+  "confirm": "Bestätigen",
+  "credits_title": "Mitwirkende & Danksagungen",
+  "credits_subtitle": "Menschen und frühe Tester, die LancerMents mitgeprägt haben.",
+  "credits_early_testers": "Frühe Tester",
+  "credits_early_tester_role": "Früher Tester",
+  "credits_callout": "Lust, neue Funktionen zu testen oder Feedback zu teilen? Schreib uns an support@lancerments.online"
 }

@@ -598,5 +598,10 @@
   "menu": "菜单",
   "temp_chat_deleted": "临时聊天已删除",
   "delete_forever_q": "永久删除？",
-  "confirm": "确认"
+  "confirm": "确认",
+  "credits_title": "协作者与致谢",
+  "credits_subtitle": "帮助塑造 LancerMents 的人与早期测试者。",
+  "credits_early_testers": "早期测试者",
+  "credits_early_tester_role": "早期测试者",
+  "credits_callout": "想测试新功能或分享反馈？请通过 support@lancerments.online 联系我们"
 }

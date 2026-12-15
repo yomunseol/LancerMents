@@ -598,5 +598,10 @@
   "menu": "Menyu",
   "temp_chat_deleted": "Gumzo la muda limefutwa",
   "delete_forever_q": "Futa kabisa?",
-  "confirm": "Thibitisha"
+  "confirm": "Thibitisha",
+  "credits_title": "Washiriki na Shukrani",
+  "credits_subtitle": "Watu na wajaribio wa awali waliosaidia kuunda LancerMents.",
+  "credits_early_testers": "Wajaribio wa awali",
+  "credits_early_tester_role": "Mjaribio wa awali",
+  "credits_callout": "Unataka kujaribu vipengele vipya au kushiriki maoni? Wasiliana nasi kupitia support@lancerments.online"
 }

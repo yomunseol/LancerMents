@@ -598,5 +598,10 @@
   "menu": "메뉴",
   "temp_chat_deleted": "임시 채팅 삭제됨",
   "delete_forever_q": "영구 삭제할까요?",
-  "confirm": "확인"
+  "confirm": "확인",
+  "credits_title": "협력자 및 크레딧",
+  "credits_subtitle": "LancerMents를 함께 만들어 온 사람들과 초기 테스터.",
+  "credits_early_testers": "초기 테스터",
+  "credits_early_tester_role": "초기 테스터",
+  "credits_callout": "새 기능을 테스트하거나 피드백을 공유하고 싶으신가요? support@lancerments.online으로 연락주세요"
 }

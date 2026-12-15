@@ -598,5 +598,10 @@
   "menu": "Kieslys",
   "temp_chat_deleted": "Tydelike klets geskrap",
   "delete_forever_q": "Vir altyd verwyder?",
-  "confirm": "Bevestig"
+  "confirm": "Bevestig",
+  "credits_title": "Medewerkers en erkenning",
+  "credits_subtitle": "Mense en vroeë toetsers wat gehelp het om LancerMents te vorm.",
+  "credits_early_testers": "Vroeë toetsers",
+  "credits_early_tester_role": "Vroeë toetser",
+  "credits_callout": "Wil jy nuwe funksies toets of terugvoer deel? Kontak ons by support@lancerments.online"
 }

@@ -598,5 +598,10 @@
   "menu": "Menu",
   "temp_chat_deleted": "Temp-chat deleted",
   "delete_forever_q": "Delete forever?",
-  "confirm": "Confirm"
+  "confirm": "Confirm",
+  "credits_title": "Collaborators & Credits",
+  "credits_subtitle": "People and early testers who helped shape LancerMents.",
+  "credits_early_testers": "Early Testers",
+  "credits_early_tester_role": "Early Tester",
+  "credits_callout": "Want to test new features or share feedback? Reach out at support@lancerments.online"
 }

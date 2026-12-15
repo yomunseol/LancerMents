@@ -598,5 +598,10 @@
   "menu": "תפריט",
   "temp_chat_deleted": "הצ׳אט הזמני נמחק",
   "delete_forever_q": "למחוק לצמיתות?",
-  "confirm": "אשר"
+  "confirm": "אשר",
+  "credits_title": "משתפים ותודות",
+  "credits_subtitle": "אנשים ובודקים מוקדמים שעזרו לעצב את LancerMents.",
+  "credits_early_testers": "בודקים מוקדמים",
+  "credits_early_tester_role": "בודק מוקדם",
+  "credits_callout": "רוצה לבדוק תכונות חדשות או לשתף משוב? כתוב לנו ל-support@lancerments.online"
 }

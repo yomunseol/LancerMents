@@ -598,5 +598,10 @@
   "menu": "القائمة",
   "temp_chat_deleted": "تم حذف الدردشة المؤقتة",
   "delete_forever_q": "حذف نهائي؟",
-  "confirm": "تأكيد"
+  "confirm": "تأكيد",
+  "credits_title": "المتعاونون والشكر",
+  "credits_subtitle": "الأشخاص والمختبرون الأوائل الذين ساعدوا في تشكيل LancerMents.",
+  "credits_early_testers": "مختبرون أوائل",
+  "credits_early_tester_role": "مختبر أول",
+  "credits_callout": "هل ترغب في اختبار ميزات جديدة أو مشاركة ملاحظاتك؟ تواصل معنا على support@lancerments.online"
 }

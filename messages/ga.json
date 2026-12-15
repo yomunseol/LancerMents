@@ -598,5 +598,10 @@
   "menu": "Rogha",
   "temp_chat_deleted": "Comhrá sealadach scriosta",
   "delete_forever_q": "Scrios go deo?",
-  "confirm": "Deimhnigh"
+  "confirm": "Deimhnigh",
+  "credits_title": "Comhpháirtithe agus Creidiúintí",
+  "credits_subtitle": "Daoine agus luath-thástálaithe a chabhraigh le LancerMents a mhúnlú.",
+  "credits_early_testers": "Luath-thástálaithe",
+  "credits_early_tester_role": "Luath-thástálaí",
+  "credits_callout": "An mian leat gnéithe nua a thástáil nó aiseolas a roinnt? Déan teagmháil linn ag support@lancerments.online"
 }

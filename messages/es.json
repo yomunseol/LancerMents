@@ -598,5 +598,10 @@
   "menu": "Menú",
   "temp_chat_deleted": "Chat temporal eliminado",
   "delete_forever_q": "¿Eliminar para siempre?",
-  "confirm": "Confirmar"
+  "confirm": "Confirmar",
+  "credits_title": "Colaboradores y créditos",
+  "credits_subtitle": "Personas y primeros probadores que ayudaron a dar forma a LancerMents.",
+  "credits_early_testers": "Primeros probadores",
+  "credits_early_tester_role": "Primer probador",
+  "credits_callout": "¿Quieres probar nuevas funciones o compartir comentarios? Escríbenos a support@lancerments.online"
 }

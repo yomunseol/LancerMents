@@ -598,5 +598,10 @@
   "menu": "Меню",
   "temp_chat_deleted": "Временный чат удалён",
   "delete_forever_q": "Удалить навсегда?",
-  "confirm": "Подтвердить"
+  "confirm": "Подтвердить",
+  "credits_title": "Соавторы и благодарности",
+  "credits_subtitle": "Люди и первые тестировщики, которые помогли сформировать LancerMents.",
+  "credits_early_testers": "Первые тестировщики",
+  "credits_early_tester_role": "Первый тестировщик",
+  "credits_callout": "Хотите тестировать новые функции или поделиться отзывом? Напишите нам на support@lancerments.online"
 }
