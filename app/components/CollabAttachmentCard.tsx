@@ -5,8 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { rawReason } from "@/app/components/FeedbackBanner";
 import SharedInvoiceModal from "@/app/components/SharedInvoiceModal";
+import TaskFolderPickerModal from "@/app/components/TaskFolderPickerModal";
 import {
-  addTaskToGrid,
   createDraftInvoiceFromOffer,
   parseInvoiceLines,
   saveNoteFromAttachment,
@@ -65,14 +65,18 @@ export default function CollabAttachmentCard({
 }) {
   const t = useTranslations();
   const locale = useLocale();
-  const [busy, setBusy] = useState<"grid" | "invoice" | "note" | null>(null);
+  const [busy, setBusy] = useState<"invoice" | "note" | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [folderTask, setFolderTask] = useState<{
+    title: string;
+    dueDate: string | null;
+  } | null>(null);
 
   const card =
     "mt-1.5 w-full min-w-[13rem] rounded-xl border border-[#E2B4CC]/30 bg-[#F8F4F7] p-3 text-left dark:bg-[#261C26]";
 
   async function runAction(
-    kind: "grid" | "invoice" | "note",
+    kind: "invoice" | "note",
     action: () => Promise<void>,
     successMessage: string,
   ) {
@@ -87,6 +91,24 @@ export default function CollabAttachmentCard({
       setBusy(null);
     }
   }
+
+  const folderModal = folderTask ? (
+    <TaskFolderPickerModal
+      workspaceId={workspaceId}
+      title={folderTask.title}
+      dueDate={folderTask.dueDate}
+      onClose={() => setFolderTask(null)}
+      onSaved={(folderName) => {
+        onToast(
+          t("saved_to_folder", {
+            title: folderTask.title,
+            folder: folderName,
+          }),
+        );
+        setFolderTask(null);
+      }}
+    />
+  ) : null;
 
   if (attachment.type === "invoice") {
     const lines = parseInvoiceLines(attachment.line_items);
@@ -135,104 +157,103 @@ export default function CollabAttachmentCard({
 
   if (attachment.type === "task") {
     return (
-      <div className={card}>
-        <p className={KICKER}>{t("att_task")}</p>
-        <p className="mt-1 text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
-          {attachment.title || "—"}
-        </p>
-        <div className={`mt-1 flex flex-wrap items-center gap-2 ${MUTED}`}>
-          {attachment.due_date && (
-            <span className="font-mono tabular-nums">
-              {formatDate(attachment.due_date, locale)}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1">
-            {attachment.completed ? (
-              <span className="text-emerald-600 dark:text-emerald-400">
-                <CheckIcon />
+      <>
+        <div className={card}>
+          <p className={KICKER}>{t("att_task")}</p>
+          <p className="mt-1 text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+            {attachment.title || "—"}
+          </p>
+          <div className={`mt-1 flex flex-wrap items-center gap-2 ${MUTED}`}>
+            {attachment.due_date && (
+              <span className="font-mono tabular-nums">
+                {formatDate(attachment.due_date, locale)}
               </span>
-            ) : (
-              <CircleIcon />
             )}
-            {attachment.completed ? t("completed") : t("att_open")}
-          </span>
+            <span className="inline-flex items-center gap-1">
+              {attachment.completed ? (
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  <CheckIcon />
+                </span>
+              ) : (
+                <CircleIcon />
+              )}
+              {attachment.completed ? t("completed") : t("att_open")}
+            </span>
+          </div>
+          {received && (
+            <button
+              type="button"
+              onClick={() =>
+                setFolderTask({
+                  title: attachment.title,
+                  dueDate: attachment.due_date,
+                })
+              }
+              className={ACTION}
+            >
+              <span aria-hidden="true">+</span>
+              {t("att_add_grid")}
+            </button>
+          )}
         </div>
-        {received && (
-          <button
-            type="button"
-            disabled={busy !== null}
-            onClick={() =>
-              void runAction(
-                "grid",
-                () => addTaskToGrid(workspaceId, attachment.title, attachment.due_date),
-                t("att_added_grid"),
-              )
-            }
-            className={ACTION}
-          >
-            <span aria-hidden="true">+</span>
-            {t("att_add_grid")}
-          </button>
-        )}
-      </div>
+        {folderModal}
+      </>
     );
   }
 
   if (attachment.type === "offer") {
     return (
-      <div className={card}>
-        <p className={KICKER}>{t("att_offer")}</p>
-        <div className="mt-1 flex items-start justify-between gap-2">
-          <p className="min-w-0 text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
-            {attachment.title || "—"}
-          </p>
-          <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
-            {formatCurrency(attachment.rate, locale)}
-          </span>
-        </div>
-        {attachment.context && (
-          <p className={`mt-1 line-clamp-2 ${MUTED}`}>{attachment.context}</p>
-        )}
-        {received && (
-          <div className="flex flex-wrap items-start gap-2">
-            <button
-              type="button"
-              disabled={busy !== null}
-              onClick={() =>
-                void runAction(
-                  "grid",
-                  () => addTaskToGrid(workspaceId, attachment.title),
-                  t("att_added_grid"),
-                )
-              }
-              className={ACTION}
-            >
-              <span aria-hidden="true">→</span>
-              {t("att_to_grid")}
-            </button>
-            <button
-              type="button"
-              disabled={busy !== null}
-              onClick={() =>
-                void runAction(
-                  "invoice",
-                  () =>
-                    createDraftInvoiceFromOffer(
-                      workspaceId,
-                      attachment.title,
-                      attachment.rate,
-                    ),
-                  t("att_added_invoice"),
-                )
-              }
-              className={ACTION_OUTLINE}
-            >
-              <span aria-hidden="true">→</span>
-              {t("att_draft_invoice")}
-            </button>
+      <>
+        <div className={card}>
+          <p className={KICKER}>{t("att_offer")}</p>
+          <div className="mt-1 flex items-start justify-between gap-2">
+            <p className="min-w-0 text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+              {attachment.title || "—"}
+            </p>
+            <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+              {formatCurrency(attachment.rate, locale)}
+            </span>
           </div>
-        )}
-      </div>
+          {attachment.context && (
+            <p className={`mt-1 line-clamp-2 ${MUTED}`}>{attachment.context}</p>
+          )}
+          {received && (
+            <div className="flex flex-wrap items-start gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setFolderTask({ title: attachment.title, dueDate: null })
+                }
+                className={ACTION}
+              >
+                <span aria-hidden="true">→</span>
+                {t("att_to_grid")}
+              </button>
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={() =>
+                  void runAction(
+                    "invoice",
+                    () =>
+                      createDraftInvoiceFromOffer(
+                        workspaceId,
+                        attachment.title,
+                        attachment.rate,
+                      ),
+                    t("att_added_invoice"),
+                  )
+                }
+                className={ACTION_OUTLINE}
+              >
+                <span aria-hidden="true">→</span>
+                {t("att_draft_invoice")}
+              </button>
+            </div>
+          )}
+        </div>
+        {folderModal}
+      </>
     );
   }
 

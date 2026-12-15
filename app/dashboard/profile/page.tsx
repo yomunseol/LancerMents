@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { canonicalPlan, type CanonicalPlan } from "@/lib/profile";
+import { PLAN_TIERS } from "@/lib/plans";
 import FeedbackBanner, {
   rawReason,
   type FeedbackState,
@@ -176,6 +177,50 @@ export default function ProfilePage() {
             >
               {t("change_plan")}
             </Link>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {PLAN_TIERS.map((tier) => (
+              <div
+                key={tier.slug}
+                className={`flex flex-col rounded-xl border p-4 transition-colors duration-200 ${
+                  plan?.name === tier.name
+                    ? "border-[#85587D] dark:border-[#D8A8D3]"
+                    : "border-[#E2D8E0] dark:border-[#4A2E46]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                    {tier.name}
+                  </p>
+                  <span className="font-mono text-xs tabular-nums text-[#7E4E68] dark:text-[#D8A8D3]">
+                    ${tier.monthly}
+                    {t("per_month")}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-[#151115]/70 dark:text-white/75">
+                  {t(tier.positionKey)}
+                </p>
+                {tier.popular && (
+                  <span className="mt-1.5 w-fit rounded-full border border-[#85587D]/40 px-2 py-0.5 text-[10px] font-semibold text-[#85587D] dark:border-[#D8A8D3]/40 dark:text-[#D8A8D3]">
+                    {t("best_for_solo")}
+                  </span>
+                )}
+                {tier.comingSoon && (
+                  <span className="mt-1.5 w-fit rounded-full border border-dashed border-[#E2D8E0] px-2 py-0.5 text-[10px] font-semibold text-[#151115]/80 dark:border-[#E2B4CC]/40 dark:text-white/75">
+                    {t("coming_soon")}
+                  </span>
+                )}
+                <ul className="mt-2.5 flex flex-col gap-1 text-xs text-[#151115]/80 dark:text-white/75">
+                  {tier.features.map((key) => (
+                    <li key={key} className="flex items-start gap-1.5">
+                      <span className="mt-[3px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#85587D] dark:bg-[#D8A8D3]" />
+                      <span>{t(key)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </SectionCard>
 

@@ -93,14 +93,70 @@ function shiftDays(iso: string, days: number): string {
   return isoDay(date);
 }
 
+function alertKey(item: AlertItem): string {
+  return `${item.kind}-${item.id}-${item.date}`;
+}
+
 function NotificationsBell() {
   const t = useTranslations();
   const { activeWorkspace } = useWorkspace();
   const [open, setOpen] = useState(false);
   const [overdue, setOverdue] = useState<AlertItem[]>([]);
   const [approaching, setApproaching] = useState<AlertItem[]>([]);
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const workspaceId = activeWorkspace?.id;
+    if (!workspaceId) {
+      setDismissed(new Set());
+      return;
+    }
+    try {
+      const raw = window.localStorage.getItem(
+        `lancerments_dismissed_alerts_${workspaceId}`,
+      );
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      setDismissed(
+        new Set(
+          Array.isArray(parsed)
+            ? parsed.filter((entry): entry is string => typeof entry === "string")
+            : [],
+        ),
+      );
+    } catch {
+      setDismissed(new Set());
+    }
+  }, [activeWorkspace?.id]);
+
+  function persistDismissed(next: Set<string>, workspaceId: string) {
+    setDismissed(next);
+    try {
+      window.localStorage.setItem(
+        `lancerments_dismissed_alerts_${workspaceId}`,
+        JSON.stringify([...next]),
+      );
+    } catch {
+      /* storage unavailable — dismissal stays in memory */
+    }
+  }
+
+  function dismissAlert(item: AlertItem) {
+    const workspaceId = activeWorkspace?.id;
+    if (!workspaceId) return;
+    const next = new Set(dismissed);
+    next.add(alertKey(item));
+    persistDismissed(next, workspaceId);
+  }
+
+  function markAllRead() {
+    const workspaceId = activeWorkspace?.id;
+    if (!workspaceId) return;
+    const next = new Set(dismissed);
+    for (const item of [...overdue, ...approaching]) next.add(alertKey(item));
+    persistDismissed(next, workspaceId);
+  }
 
   async function refresh() {
     const workspaceId = activeWorkspace?.id;
@@ -228,11 +284,15 @@ function NotificationsBell() {
     };
   }, [open]);
 
-  const count = overdue.length + approaching.length;
+  const activeOverdue = overdue.filter((item) => !dismissed.has(alertKey(item)));
+  const activeApproaching = approaching.filter(
+    (item) => !dismissed.has(alertKey(item)),
+  );
+  const count = activeOverdue.length + activeApproaching.length;
 
   const groups: { key: "overdue" | "approaching"; items: AlertItem[] }[] = [
-    { key: "overdue", items: overdue },
-    { key: "approaching", items: approaching },
+    { key: "overdue", items: activeOverdue },
+    { key: "approaching", items: activeApproaching },
   ];
 
   return (
@@ -265,9 +325,20 @@ function NotificationsBell() {
           aria-label={t("notifications")}
           className="fixed left-4 top-14 z-[70] max-h-[75vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-[#E2B4CC]/30 bg-[#FFFFFF] p-4 shadow-2xl dark:bg-[#1E161E] sm:left-60"
         >
-            <p className="text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
-              {t("notifications")}
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+                {t("notifications")}
+              </p>
+              {count > 0 && (
+                <button
+                  type="button"
+                  onClick={markAllRead}
+                  className="rounded-md border border-[#E2B4CC]/40 px-2 py-1 text-[10px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]"
+                >
+                  {t("mark_all_read")}
+                </button>
+              )}
+            </div>
 
             {count === 0 ? (
               <p className="mt-2 text-xs leading-relaxed text-[#151115]/80 dark:text-white/75">
@@ -283,11 +354,14 @@ function NotificationsBell() {
                       </p>
                       <ul className="mt-1 flex flex-col gap-1">
                         {group.items.map((item) => (
-                          <li key={`${item.kind}-${item.id}`}>
+                          <li
+                            key={alertKey(item)}
+                            className="flex items-center gap-1"
+                          >
                             <Link
                               href={item.href}
                               onClick={() => setOpen(false)}
-                              className="flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors duration-200 hover:bg-[#E2B4CC]/10"
+                              className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 transition-colors duration-200 hover:bg-[#E2B4CC]/10"
                             >
                               <span className="min-w-0 flex-1 truncate text-xs text-[#151115] dark:text-[#F8F2F6]">
                                 {item.title}
@@ -296,6 +370,14 @@ function NotificationsBell() {
                                 {item.date.slice(5)}
                               </span>
                             </Link>
+                            <button
+                              type="button"
+                              onClick={() => dismissAlert(item)}
+                              aria-label={t("dismiss")}
+                              className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/15 dark:text-[#C4B0BC] dark:opacity-100"
+                            >
+                              <span aria-hidden="true">×</span>
+                            </button>
                           </li>
                         ))}
                       </ul>

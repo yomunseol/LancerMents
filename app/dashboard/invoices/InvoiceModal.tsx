@@ -16,9 +16,21 @@ import {
 } from "@/app/components/dashboardStyles";
 
 type ClientOption = { id: string; name: string };
-type Line = { id: string; label: string; amount: string };
+type Line = { id: string; label: string; qty: string; unit_price: string };
 
-type StoredLine = { label: string; amount: number };
+type StoredLine = {
+  label: string;
+  qty: number;
+  unit_price: number;
+  amount: number;
+};
+
+function lineAmount(line: Line): number {
+  const qty = Number(line.qty);
+  const unit = Number(line.unit_price);
+  if (!Number.isFinite(qty) || !Number.isFinite(unit)) return 0;
+  return Math.round(qty * unit * 100) / 100;
+}
 
 export type EditableInvoice = {
   id: string;
@@ -167,8 +179,23 @@ const ICON_BUTTON = `flex h-7 w-7 shrink-0 items-center justify-center rounded-m
 
 function toLines(items: Line[]): StoredLine[] {
   return items
-    .map((item) => ({ label: item.label.trim(), amount: Number(item.amount) }))
-    .filter((line) => line.label.length > 0 && Number.isFinite(line.amount) && line.amount > 0);
+    .map((item) => {
+      const qty = Number(item.qty);
+      const unit_price = Number(item.unit_price);
+      return {
+        label: item.label.trim(),
+        qty: Number.isFinite(qty) ? qty : 0,
+        unit_price: Number.isFinite(unit_price) ? unit_price : 0,
+        amount: lineAmount(item),
+      };
+    })
+    .filter(
+      (line) =>
+        line.label.length > 0 &&
+        line.qty > 0 &&
+        Number.isFinite(line.unit_price) &&
+        line.amount > 0,
+    );
 }
 
 function fromStored(
@@ -188,29 +215,71 @@ function fromStored(
 
   const parsed = rows
     .map((entry: unknown) => {
-      const line = entry as { label?: unknown; description?: unknown; amount?: unknown };
+      const line = entry as {
+        label?: unknown;
+        description?: unknown;
+        amount?: unknown;
+        qty?: unknown;
+        unit_price?: unknown;
+        unitPrice?: unknown;
+        price?: unknown;
+      };
       const label =
         typeof line.label === "string"
           ? line.label
           : typeof line.description === "string"
             ? line.description
             : "";
-      const amount =
-        typeof line.amount === "number"
-          ? String(line.amount)
-          : typeof line.amount === "string"
-            ? line.amount
-            : "";
-      return { label, amount };
+      const amountNum =
+        typeof line.amount === "number" ? line.amount : Number(line.amount ?? 0);
+      const amountValid = Number.isFinite(amountNum);
+      const rawQty = line.qty;
+      const rawUnit = line.unit_price ?? line.unitPrice ?? line.price;
+      const hasQty =
+        rawQty !== undefined &&
+        rawQty !== null &&
+        rawQty !== "" &&
+        Number.isFinite(Number(rawQty)) &&
+        Number(rawQty) > 0;
+      const hasUnit =
+        rawUnit !== undefined &&
+        rawUnit !== null &&
+        rawUnit !== "" &&
+        Number.isFinite(Number(rawUnit));
+
+      if (!hasQty || !hasUnit) {
+        // Legacy amount-only line → 1 × amount.
+        return {
+          label,
+          qty: "1",
+          unit_price: hasUnit
+            ? String(Number(rawUnit))
+            : amountValid
+              ? String(amountNum)
+              : "",
+        };
+      }
+      return {
+        label,
+        qty: String(Number(rawQty)),
+        unit_price: String(Number(rawUnit)),
+      };
     })
-    .filter((line) => line.label || line.amount);
+    .filter((line) => line.label || line.unit_price);
 
   if (parsed.length === 0) {
     // Hydrate a legacy amount-only invoice so the total is accurate.
     if (fallbackAmount > 0) {
-      return [{ id: "1", label: fallbackLabel, amount: String(fallbackAmount) }];
+      return [
+        {
+          id: "1",
+          label: fallbackLabel,
+          qty: "1",
+          unit_price: String(fallbackAmount),
+        },
+      ];
     }
-    return [{ id: "1", label: "", amount: "" }];
+    return [{ id: "1", label: "", qty: "1", unit_price: "" }];
   }
 
   return parsed.map((line, index) => ({ id: String(index + 1), ...line }));
@@ -293,7 +362,7 @@ export default function InvoiceModal({
     nextLineId.current += 1;
     setItems((current) => [
       ...current,
-      { id: String(nextLineId.current), label: "", amount: "" },
+      { id: String(nextLineId.current), label: "", qty: "1", unit_price: "" },
     ]);
   }
 
@@ -386,7 +455,7 @@ export default function InvoiceModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="invoice-modal-title"
-        className="relative my-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-6 shadow-2xl dark:border-[#4A2E46] dark:bg-[#221C21]"
+        className="relative my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-6 shadow-2xl dark:border-[#4A2E46] dark:bg-[#221C21]"
       >
         <button
           type="button"
@@ -444,33 +513,62 @@ export default function InvoiceModal({
               <legend className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
                 {t("inv.items")}
               </legend>
+              <div className="mb-1.5 hidden items-center gap-1.5 text-[11px] font-medium text-[#151115]/80 sm:flex dark:text-white/75">
+                <span className="min-w-0 flex-1">{t("inv_item_col")}</span>
+                <span className="w-16 shrink-0 text-center">{t("inv_qty")}</span>
+                <span className="w-28 shrink-0 text-right">{t("inv_unit_price")}</span>
+                <span className="w-24 shrink-0 text-right">{t("inv_line_total")}</span>
+                <span className="w-7 shrink-0" aria-hidden="true" />
+              </div>
               <ul className="flex flex-col gap-2">
                 {items.map((item) => (
-                  <li key={item.id} className="flex items-center gap-2">
+                  <li key={item.id} className="flex items-center gap-1.5">
                     <input
                       value={item.label}
                       onChange={(event) => updateLine(item.id, { label: event.target.value })}
                       placeholder={t("inv.description")}
-                      aria-label={t("inv.description")}
+                      aria-label={t("inv_item_col")}
                       className={`${FIELD} min-w-0 flex-1`}
+                    />
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={item.qty}
+                      onChange={(event) =>
+                        updateLine(item.id, {
+                          qty: event.target.value.replace(/[^0-9]/g, ""),
+                        })
+                      }
+                      placeholder={"1"}
+                      aria-label={t("inv_qty")}
+                      className="h-10 w-16 shrink-0 rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-1 text-center font-mono text-sm tabular-nums text-[#151115] transition-colors duration-200 focus:border-[#151115] focus:outline-none dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:border-[#120D11]"
                     />
                     <span className="flex shrink-0">
                       <span
-                        className={`flex h-10 w-8 items-center justify-center rounded-l-lg border ${HAIRLINE} text-sm ${MUTED_TEXT}`}
+                        className={`flex h-10 w-7 items-center justify-center rounded-l-lg border ${HAIRLINE} text-sm ${MUTED_TEXT}`}
                       >
                         $
                       </span>
                       <input
-                        type="number"
+                        type="text"
                         inputMode="decimal"
-                        min="0"
-                        step="0.01"
-                        value={item.amount}
-                        onChange={(event) => updateLine(item.id, { amount: event.target.value })}
+                        value={item.unit_price}
+                        onChange={(event) =>
+                          updateLine(item.id, {
+                            unit_price: event.target.value.replace(/[^0-9.]/g, ""),
+                          })
+                        }
                         placeholder="0.00"
-                        aria-label={t("inv.amount")}
-                        className={`-ml-px h-10 w-28 rounded-r-lg border text-right font-mono tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${FIELD}`}
+                        aria-label={t("inv_unit_price")}
+                        className="-ml-px h-10 w-24 rounded-r-lg border border-[#E2D8E0] bg-[#FFFFFF] px-2 text-right font-mono text-sm tabular-nums text-[#151115] transition-colors duration-200 focus:border-[#151115] focus:outline-none dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:border-[#120D11]"
                       />
+                    </span>
+                    <span className="w-24 shrink-0 text-right font-mono text-sm font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
+                      $
+                      {lineAmount(item).toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     </span>
                     <button
                       type="button"

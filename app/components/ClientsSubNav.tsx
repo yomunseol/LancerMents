@@ -7,9 +7,9 @@ import { useTranslations } from "next-intl";
 
 const TABS: { id: string; key: string; href: string }[] = [
   { id: "all", key: "all", href: "/dashboard/clients" },
-  { id: "active", key: "active", href: "/dashboard/clients?tab=active" },
-  { id: "partners", key: "partners", href: "/dashboard/clients?tab=partners" },
-  { id: "blocked", key: "blocked", href: "/dashboard/clients?tab=blocked" },
+  { id: "active", key: "active", href: "/dashboard/clients?status=active" },
+  { id: "partners", key: "partners", href: "/dashboard/clients?type=partners" },
+  { id: "blocked", key: "blocked", href: "/dashboard/clients?status=blocked" },
 ];
 
 function ChevronIcon({ open }: { open: boolean }) {
@@ -39,12 +39,15 @@ export default function ClientsSubNav() {
 
   const inClients = pathname === "/dashboard/clients";
   const tab = searchParams.get("tab");
-  const activeId =
-    inClients && (tab === "active" || tab === "partners" || tab === "blocked")
-      ? tab
-      : inClients
-        ? "all"
-        : "";
+  const typeParam = searchParams.get("type");
+  const statusParam = searchParams.get("status");
+  let activeId = "";
+  if (inClients) {
+    if (statusParam === "blocked" || tab === "blocked") activeId = "blocked";
+    else if (typeParam === "partners" || typeParam === "partner" || tab === "partners") activeId = "partners";
+    else if (statusParam === "active" || tab === "active") activeId = "active";
+    else activeId = "all";
+  }
 
   const [open, setOpen] = useState(inClients);
 

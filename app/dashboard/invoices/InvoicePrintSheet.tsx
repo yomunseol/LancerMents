@@ -9,7 +9,7 @@ export type PrintableInvoice = {
   clientEmail: string | null;
   issueDate: string | null;
   dueDate: string | null;
-  items: { label: string; amount: number }[];
+  items: { label: string; qty: number; unit_price: number; amount: number }[];
   total: number;
   notes: string | null;
 };
@@ -77,7 +77,9 @@ export default function InvoicePrintSheet({ invoice }: { invoice: PrintableInvoi
         <thead>
           <tr className="border-b border-[#7E4E68]/30 text-left text-[11px] uppercase tracking-[0.14em] text-[#7E4E68]">
             <th className="py-2 font-semibold">{t("item")}</th>
-            <th className="py-2 text-right font-semibold">{t("inv.amount")}</th>
+            <th className="w-16 py-2 text-right font-semibold">{t("inv_qty")}</th>
+            <th className="w-28 py-2 text-right font-semibold">{t("inv_unit_price")}</th>
+            <th className="w-28 py-2 text-right font-semibold">{t("inv.amount")}</th>
           </tr>
         </thead>
         <tbody>
@@ -85,7 +87,11 @@ export default function InvoicePrintSheet({ invoice }: { invoice: PrintableInvoi
             ? invoice.total > 0 && (
                 <tr className="border-b border-[#7E4E68]/15">
                   <td className="py-2.5">{t("services_rendered")}</td>
-                  <td className="py-2.5 text-right font-mono tabular-nums">
+                  <td className="w-16 py-2.5 text-right font-mono tabular-nums">1</td>
+                  <td className="w-28 py-2.5 text-right font-mono tabular-nums">
+                    {formatMoney(invoice.total, locale)}
+                  </td>
+                  <td className="w-28 py-2.5 text-right font-mono tabular-nums">
                     {formatMoney(invoice.total, locale)}
                   </td>
                 </tr>
@@ -93,7 +99,13 @@ export default function InvoicePrintSheet({ invoice }: { invoice: PrintableInvoi
             : invoice.items.map((line, index) => (
                 <tr key={`${line.label}-${index}`} className="border-b border-[#7E4E68]/15">
                   <td className="py-2.5">{line.label}</td>
-                  <td className="py-2.5 text-right font-mono tabular-nums">
+                  <td className="w-16 py-2.5 text-right font-mono tabular-nums">
+                    {line.qty}
+                  </td>
+                  <td className="w-28 py-2.5 text-right font-mono tabular-nums">
+                    {formatMoney(line.unit_price, locale)}
+                  </td>
+                  <td className="w-28 py-2.5 text-right font-mono tabular-nums">
                     {formatMoney(line.amount, locale)}
                   </td>
                 </tr>

@@ -19,6 +19,7 @@ import { supabase } from "@/lib/supabase";
 import AttachedNotes from "@/app/components/AttachedNotes";
 import InvoiceModal, { type EditableInvoice } from "./InvoiceModal";
 import InvoicePrintSheet, { type PrintableInvoice } from "./InvoicePrintSheet";
+import { parseInvoiceLines } from "@/lib/collab";
 import { useWorkspaceGate } from "../useWorkspaceData";
 
 type InvoiceRow = EditableInvoice & {
@@ -75,39 +76,6 @@ function formatMoney(amount: number | null): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
-}
-
-type PrintLine = { label: string; amount: number };
-
-// Accepts a jsonb array, a JSON string, or nullish, and reads either `label`
-// (our modal) or `description` (legacy rows) so real items always print.
-function parseItems(value: unknown): PrintLine[] {
-  let source: unknown = value;
-  if (typeof source === "string") {
-    try {
-      source = JSON.parse(source);
-    } catch {
-      return [];
-    }
-  }
-  if (!Array.isArray(source)) return [];
-
-  const lines: PrintLine[] = [];
-  for (const entry of source) {
-    if (!entry || typeof entry !== "object") continue;
-    const record = entry as { label?: unknown; description?: unknown; amount?: unknown };
-    const label =
-      typeof record.label === "string"
-        ? record.label
-        : typeof record.description === "string"
-          ? record.description
-          : "";
-    const parsedAmount =
-      typeof record.amount === "number" ? record.amount : Number(record.amount ?? 0);
-    if (!label && !Number.isFinite(parsedAmount)) continue;
-    lines.push({ label, amount: Number.isFinite(parsedAmount) ? parsedAmount : 0 });
-  }
-  return lines;
 }
 
 function PlusIcon() {
@@ -270,7 +238,7 @@ function InvoicesContent() {
         clientEmail: printing.client_id ? clientEmails[printing.client_id] ?? null : null,
         issueDate: printing.issue_date ?? printing.created_at ?? null,
         dueDate: printing.due_date,
-        items: parseItems(printing.line_items),
+        items: parseInvoiceLines(printing.line_items),
         total: Number(printing.amount ?? 0),
         notes: printing.notes ?? null,
       }

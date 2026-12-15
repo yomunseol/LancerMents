@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency, formatDate, formatRelative } from "@/lib/format";
 import {
-  countUnreadCollabMessages,
   ensureCollabCode,
   ensureCollabThread,
   findCollabUser,
@@ -82,12 +81,16 @@ function PaperclipIcon() {
 export default function CollabChatPanel({
   meId,
   threadRequest,
-  onUnreadRefresh,
+  unreadByThread,
+  clearThreadUnread,
+  refreshUnread,
   workspaceId,
 }: {
   meId: string;
   threadRequest: ThreadRequest | null;
-  onUnreadRefresh: () => void;
+  unreadByThread: Record<string, number>;
+  clearThreadUnread: (threadId: string) => void;
+  refreshUnread: () => void;
   workspaceId: string;
 }) {
   const t = useTranslations();
@@ -206,8 +209,10 @@ export default function CollabChatPanel({
         if (!cancelled) setMessagesLoading(false);
       });
 
+    // Zero this thread locally right away, then persist read_at and re-count.
+    clearThreadUnread(threadId);
     void markCollabThreadRead(threadId, meId)
-      .then(() => onUnreadRefresh())
+      .then(() => refreshUnread())
       .catch(() => undefined);
 
     const channel = supabase
@@ -235,8 +240,9 @@ export default function CollabChatPanel({
               : [...current, incoming],
           );
           if (incoming.sender_id !== meId) {
+            clearThreadUnread(threadId);
             void markCollabThreadRead(threadId, meId)
-              .then(() => onUnreadRefresh())
+              .then(() => refreshUnread())
               .catch(() => undefined);
           }
         },
@@ -247,7 +253,7 @@ export default function CollabChatPanel({
       cancelled = true;
       void supabase.removeChannel(channel);
     };
-  }, [section, activeThread, meId, onUnreadRefresh]);
+  }, [section, activeThread, meId, clearThreadUnread, refreshUnread]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
@@ -388,9 +394,6 @@ export default function CollabChatPanel({
       if (created.attachment) {
         void refreshThreads();
       }
-      void countUnreadCollabMessages(meId)
-        .then(() => onUnreadRefresh())
-        .catch(() => undefined);
     } catch (error) {
       const detail = rawReason(error);
       console.error("[collab] send failed", error);
@@ -835,7 +838,18 @@ export default function CollabChatPanel({
                                 {rolePill(thread.partner.business_type)}
                               </span>
                             )}
-                            <span className="ms-auto shrink-0 font-mono text-[10px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                            {(unreadByThread[thread.id] ?? 0) > 0 && (
+                              <span className="ms-auto inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-[#E2B4CC] px-1 font-mono text-[9px] font-bold tabular-nums text-[#120D12]">
+                                {unreadByThread[thread.id] > 99
+                                  ? "99+"
+                                  : unreadByThread[thread.id]}
+                              </span>
+                            )}
+                            <span
+                              className={`${
+                                (unreadByThread[thread.id] ?? 0) > 0 ? "" : "ms-auto"
+                              } shrink-0 font-mono text-[10px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100`}
+                            >
                               {formatRelative(thread.lastActivity, locale)}
                             </span>
                           </span>

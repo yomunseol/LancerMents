@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
+import { formatDate } from "@/lib/format";
 import TierGate from "@/app/components/TierGate";
+import DatePicker from "@/app/components/DatePicker";
+import TaskFolderPickerModal from "@/app/components/TaskFolderPickerModal";
 import FeedbackBanner, {
   rawReason,
   type FeedbackState,
@@ -28,6 +31,8 @@ type OrganizerItem = {
   rate: number | null;
   status: string | null;
   notes: string | null;
+  due_date: string | null;
+  additional_info: string | null;
 };
 
 type Client = { id: string; name: string };
@@ -49,11 +54,12 @@ type DraftInvoice = {
   status: string | null;
   client_id: string | null;
   line_items: unknown;
+  notes: string | null;
 };
 
-type StoredLine = { label: string; amount: number };
+type StoredLine = { label: string; qty: number; unit_price: number; amount: number };
 
-type ToastState = { id: number; message: string; href: string };
+type ToastState = { id: number; message: string; href?: string };
 
 function invoiceNumber(row: { id: string; number?: string | null }): string {
   if (row.number) return row.number;
@@ -76,7 +82,13 @@ function parseLineItems(value: unknown): StoredLine[] {
   const lines: StoredLine[] = [];
   for (const entry of source) {
     if (!entry || typeof entry !== "object") continue;
-    const record = entry as { label?: unknown; description?: unknown; amount?: unknown };
+    const record = entry as {
+      label?: unknown;
+      description?: unknown;
+      amount?: unknown;
+      qty?: unknown;
+      unit_price?: unknown;
+    };
     const label =
       typeof record.label === "string"
         ? record.label
@@ -85,8 +97,27 @@ function parseLineItems(value: unknown): StoredLine[] {
           : "";
     const parsedAmount =
       typeof record.amount === "number" ? record.amount : Number(record.amount ?? 0);
-    if (!label && !Number.isFinite(parsedAmount)) continue;
-    lines.push({ label, amount: Number.isFinite(parsedAmount) ? parsedAmount : 0 });
+    const amount = Number.isFinite(parsedAmount) ? parsedAmount : 0;
+    const rawQty = record.qty;
+    const rawUnit = record.unit_price;
+    const hasQty =
+      rawQty !== undefined && rawQty !== null && rawQty !== "" &&
+      Number.isFinite(Number(rawQty)) && Number(rawQty) > 0;
+    const hasUnit =
+      rawUnit !== undefined && rawUnit !== null && rawUnit !== "" &&
+      Number.isFinite(Number(rawUnit));
+    if (hasQty && hasUnit) {
+      const qty = Number(rawQty);
+      const unitPrice = Number(rawUnit);
+      lines.push({
+        label,
+        qty,
+        unit_price: unitPrice,
+        amount: Math.round(qty * unitPrice * 100) / 100,
+      });
+    } else if (label || Number.isFinite(parsedAmount)) {
+      lines.push({ label, qty: 1, unit_price: amount, amount });
+    }
   }
   return lines;
 }
@@ -265,7 +296,11 @@ export default function OrganizerPage() {
   const [status, setStatus] = useState<Status>("planned");
   const [clientId, setClientId] = useState("");
   const [notes, setNotes] = useState("");
+  const [dueDate, setDueDate] = useState<string | null>(null);
+  const [additionalInfo, setAdditionalInfo] = useState("");
+  const [showMoreDetails, setShowMoreDetails] = useState(false);
 
+  const [gridItem, setGridItem] = useState<OrganizerItem | null>(null);
   const [invoiceItem, setInvoiceItem] = useState<OrganizerItem | null>(null);
   const [draftInvoices, setDraftInvoices] = useState<DraftInvoice[]>([]);
   const [draftLoading, setDraftLoading] = useState(false);
@@ -281,7 +316,9 @@ export default function OrganizerPage() {
       const [itemResult, clientResult] = await Promise.all([
         supabase
           .from("organizer_items")
-          .select("id,title,client_id,category,rate,status,notes")
+          .select(
+            "id,title,client_id,category,rate,status,notes,due_date,additional_info",
+          )
           .eq("workspace_id", workspaceId)
           .order("created_at", { ascending: false }),
         supabase
@@ -360,8 +397,12 @@ export default function OrganizerPage() {
           rate: Number(rate) || 0,
           status,
           notes: notes.trim() || null,
+          due_date: dueDate || null,
+          additional_info: additionalInfo.trim() || null,
         })
-        .select("id,title,client_id,category,rate,status,notes")
+        .select(
+          "id,title,client_id,category,rate,status,notes,due_date,additional_info",
+        )
         .single();
       if (error) throw error;
 
@@ -371,6 +412,9 @@ export default function OrganizerPage() {
       setRate("");
       setClientId("");
       setNotes("");
+      setDueDate(null);
+      setAdditionalInfo("");
+      setShowMoreDetails(false);
       setStatus("planned");
       setFb({ kind: "success", label: t("saved") });
     } catch (saveError) {
@@ -380,31 +424,13 @@ export default function OrganizerPage() {
     }
   }
 
-  async function sendToGrid(item: OrganizerItem) {
-    if (!ws?.id || busyId) return;
-    setBusyId(item.id);
-    setFb(null);
-    try {
-      const { error } = await supabase.from("tasks").insert({
-        workspace_id: ws.id,
-        title: item.title,
-      });
-      if (error) throw error;
-      setFb({ kind: "success", label: t("saved") });
-    } catch (taskError) {
-      setFb({ kind: "error", label: t("err_save"), raw: rawReason(taskError) });
-    } finally {
-      setBusyId(null);
-    }
-  }
-
   async function loadDraftInvoices(workspaceId: string) {
     setDraftLoading(true);
     setDraftError(null);
     try {
       const { data, error } = await supabase
         .from("invoices")
-        .select("id,number,amount,status,client_id,line_items")
+        .select("id,number,amount,status,client_id,line_items,notes")
         .eq("workspace_id", workspaceId)
         .eq("status", "draft")
         .order("created_at", { ascending: false });
@@ -444,12 +470,23 @@ export default function OrganizerPage() {
     setDraftError(null);
     try {
       const amount = Number(item.rate ?? 0);
-      const nextLines = [...parseLineItems(target.line_items), { label: item.title, amount }];
+      const nextLines = [
+        ...parseLineItems(target.line_items),
+        { label: item.title, qty: 1, unit_price: amount, amount },
+      ];
       const total = roundMoney(nextLines.reduce((sum, line) => sum + line.amount, 0));
+      const extraNote = item.additional_info?.trim();
+      const patch: Record<string, unknown> = {
+        line_items: nextLines,
+        amount: total,
+      };
+      if (extraNote) {
+        patch.notes = [target.notes?.trim(), extraNote].filter(Boolean).join("\n\n");
+      }
 
       const { error } = await supabase
         .from("invoices")
-        .update({ line_items: nextLines, amount: total })
+        .update(patch)
         .eq("id", target.id);
       if (error) throw error;
 
@@ -480,7 +517,9 @@ export default function OrganizerPage() {
         client_id: item.client_id,
         status: "draft",
         amount,
-        line_items: [{ label: item.title, amount }],
+        line_items: [{ label: item.title, qty: 1, unit_price: amount, amount }],
+        due_date: item.due_date || null,
+        notes: item.additional_info?.trim() || null,
       };
 
       let created: { id: string; number: string | null } | null = null;
@@ -586,84 +625,114 @@ export default function OrganizerPage() {
       >
         <p className={PANE_LABEL}>{t("organizer_new")}</p>
         {supported ? (
-          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-12">
-            <label className="block md:col-span-6 lg:col-span-4">
-              <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_item")}</span>
-              <input
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                placeholder={t("organizer_item_ph")}
-                aria-label={t("organizer_item")}
-                className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
-              />
-            </label>
-
-            <label className="block md:col-span-6 lg:col-span-3">
-              <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_category")}</span>
-              <input
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                aria-label={t("organizer_category")}
-                className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
-              />
-            </label>
-
-            <div className="block md:col-span-6 lg:col-span-3">
-              <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("inv.client")}</span>
-              <Dropdown
-                value={clientId}
-                options={clientOptions}
-                onChange={setClientId}
-                ariaLabel={t("inv.client")}
-              />
-            </div>
-
-            <div className="block md:col-span-6 lg:col-span-2">
-              <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_rate")}</span>
-              <div className="flex h-10 items-center rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 font-mono tabular-nums transition-colors duration-200 focus-within:border-[#7E4E68] dark:bg-[#261C26] dark:focus-within:border-[#E2B4CC]">
-                <span className="mr-1.5 select-none text-[#C4B0BC]">$</span>
+          <div className="mt-4 flex flex-col gap-3">
+            <div className="flex flex-wrap items-end gap-2 lg:flex-nowrap">
+              <label className="block min-w-0 flex-1 basis-full sm:basis-auto">
+                <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_item")}</span>
                 <input
-                  type="text"
-                  inputMode="decimal"
-                  value={rate}
-                  onChange={(event) => setRate(event.target.value.replace(/[^0-9.]/g, ""))}
-                  placeholder="0.00"
-                  aria-label={t("organizer_rate")}
-                  className="w-full bg-transparent text-right font-mono text-sm tabular-nums text-[#151115] placeholder:text-[#151115]/45 focus:outline-none dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0]"
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  placeholder={t("organizer_item_ph")}
+                  aria-label={t("organizer_item")}
+                  className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
+                />
+              </label>
+
+              <div className="block w-full sm:w-44 lg:w-48">
+                <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("inv.client")}</span>
+                <Dropdown
+                  value={clientId}
+                  options={clientOptions}
+                  onChange={setClientId}
+                  ariaLabel={t("inv.client")}
                 />
               </div>
-            </div>
 
-            <div className="block md:col-span-6 lg:col-span-3">
-              <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_status")}</span>
-              <Dropdown
-                value={status}
-                options={statusOptions}
-                onChange={(value) => setStatus(value as Status)}
-                ariaLabel={t("organizer_status")}
-              />
-            </div>
+              <div className="block w-32 shrink-0">
+                <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_rate")}</span>
+                <div className="flex h-10 items-center rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3 font-mono tabular-nums transition-colors duration-200 focus-within:border-[#7E4E68] dark:bg-[#261C26] dark:focus-within:border-[#E2B4CC]">
+                  <span className="mr-1.5 select-none text-[#C4B0BC]">$</span>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={rate}
+                    onChange={(event) => setRate(event.target.value.replace(/[^0-9.]/g, ""))}
+                    placeholder="0.00"
+                    aria-label={t("organizer_rate")}
+                    className="w-full bg-transparent text-right font-mono text-sm tabular-nums text-[#151115] placeholder:text-[#151115]/45 focus:outline-none dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0]"
+                  />
+                </div>
+              </div>
 
-            <label className="block md:col-span-6 lg:col-span-6">
-              <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_context")}</span>
-              <input
-                value={notes}
-                onChange={(event) => setNotes(event.target.value)}
-                placeholder={t("organizer_context_ph")}
-                aria-label={t("organizer_context")}
-                className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
-              />
-            </label>
+              <button
+                type="button"
+                onClick={() => setShowMoreDetails((current) => !current)}
+                aria-expanded={showMoreDetails}
+                className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#E2B4CC]/25 px-3 text-xs font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:bg-[#261C26] dark:text-[#E2B4CC] ${FOCUS_ROW}`}
+              >
+                <span aria-hidden="true">{showMoreDetails ? "−" : "+"}</span>
+                {t("more_details")}
+              </button>
 
-            <div className="flex items-end md:col-span-12 lg:col-span-3">
               <button
                 type="submit"
                 disabled={saving || !title.trim()}
-                className={`inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#7E4E68] px-4 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
+                className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#7E4E68] px-5 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
               >
                 {t("add")}
               </button>
             </div>
+
+            {showMoreDetails && (
+              <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E2B4CC]/25 bg-[#F8F4F7] p-4 md:grid-cols-6 dark:bg-[#1E161E]">
+                <label className="block md:col-span-3">
+                  <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_category")}</span>
+                  <input
+                    value={category}
+                    onChange={(event) => setCategory(event.target.value)}
+                    aria-label={t("organizer_category")}
+                    className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
+                  />
+                </label>
+
+                <div className="block md:col-span-3">
+                  <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_status")}</span>
+                  <Dropdown
+                    value={status}
+                    options={statusOptions}
+                    onChange={(value) => setStatus(value as Status)}
+                    ariaLabel={t("organizer_status")}
+                  />
+                </div>
+
+                <div className="block md:col-span-3">
+                  <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("due_date")}</span>
+                  <DatePicker value={dueDate} onChange={setDueDate} />
+                </div>
+
+                <label className="block md:col-span-3">
+                  <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_context")}</span>
+                  <input
+                    value={notes}
+                    onChange={(event) => setNotes(event.target.value)}
+                    placeholder={t("organizer_context_ph")}
+                    aria-label={t("organizer_context")}
+                    className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
+                  />
+                </label>
+
+                <label className="block md:col-span-6">
+                  <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("additional_information")}</span>
+                  <input
+                    value={additionalInfo}
+                    onChange={(event) => setAdditionalInfo(event.target.value)}
+                    placeholder={t("organizer_additional_info_ph")}
+                    aria-label={t("additional_information")}
+                    className="h-10 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 text-sm text-[#151115] placeholder:text-[#151115]/50 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
+                  />
+                </label>
+              </div>
+            )}
           </div>
         ) : (
           <p className={`mt-2 text-sm ${MUTED_TEXT}`}>{t("organizer_empty")}</p>
@@ -697,6 +766,22 @@ export default function OrganizerPage() {
                     <span className="font-semibold">{t("organizer_context")}:</span>{" "}
                     {item.notes || "—"}
                   </p>
+                  {item.due_date && (
+                    <p className={`mt-1 text-xs leading-5 ${MUTED_TEXT}`}>
+                      <span className="font-semibold">{t("due_date")}:</span>{" "}
+                      <span className="font-mono tabular-nums">
+                        {formatDate(item.due_date, locale)}
+                      </span>
+                    </p>
+                  )}
+                  {item.additional_info && (
+                    <p className={`mt-1 text-xs leading-5 ${MUTED_TEXT}`}>
+                      <span className="font-semibold">
+                        {t("additional_information")}:
+                      </span>{" "}
+                      {item.additional_info}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2 md:justify-end">
@@ -716,7 +801,7 @@ export default function OrganizerPage() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => void sendToGrid(item)}
+                      onClick={() => setGridItem(item)}
                       disabled={busyId === item.id}
                       className={`rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:opacity-50 dark:text-[#E2B4CC] ${FOCUS_ROW}`}
                     >
@@ -745,6 +830,28 @@ export default function OrganizerPage() {
           </ul>
         )}
       </div>
+
+      {gridItem && (
+        <TaskFolderPickerModal
+          workspaceId={ws.id}
+          title={gridItem.title}
+          dueDate={gridItem.due_date}
+          clientId={gridItem.client_id}
+          onClose={() => setGridItem(null)}
+          onSaved={(folderName) => {
+            const savedTitle = gridItem.title;
+            setGridItem(null);
+            setFb(null);
+            setToast({
+              id: Date.now(),
+              message: t("saved_to_folder", {
+                title: savedTitle,
+                folder: folderName,
+              }),
+            });
+          }}
+        />
+      )}
 
       {invoiceItem && (
         <div
@@ -894,13 +1001,15 @@ export default function OrganizerPage() {
               <CloseIcon size={12} />
             </button>
           </div>
-          <Link
-            href={toast.href}
-            onClick={() => setToast(null)}
-            className="mt-2 inline-block text-xs font-semibold text-[#7E4E68] hover:underline dark:text-[#E2B4CC]"
-          >
-            {t("view_invoice")}
-          </Link>
+          {toast.href && (
+            <Link
+              href={toast.href}
+              onClick={() => setToast(null)}
+              className="mt-2 inline-block text-xs font-semibold text-[#7E4E68] hover:underline dark:text-[#E2B4CC]"
+            >
+              {t("view_invoice")}
+            </Link>
+          )}
         </div>
       )}
     </TierGate>

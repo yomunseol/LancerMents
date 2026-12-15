@@ -23,7 +23,12 @@ export const PLAN_TIERS: PlanDef[] = [
     monthly: 9,
     annual: 99,
     positionKey: "pos_starter",
-    features: ["feat_task_grid", "feat_calendar", "feat_clients", "feat_workspace"],
+    features: [
+      "feat_task_folders",
+      "feat_calendar_bell",
+      "feat_clients_partners",
+      "feat_workspace",
+    ],
   },
   {
     slug: "pipeline",
@@ -33,9 +38,9 @@ export const PLAN_TIERS: PlanDef[] = [
     positionKey: "pos_pro",
     features: [
       "price_includes_starter",
-      "feat_deals",
-      "feat_invoices",
-      "feat_time_tracking",
+      "feat_pdf_invoices",
+      "feat_organizer_billing",
+      "feat_hub_collab",
     ],
     popular: true,
   },
@@ -47,9 +52,9 @@ export const PLAN_TIERS: PlanDef[] = [
     positionKey: "pos_expert",
     features: [
       "price_includes_pro",
-      "feat_analytics",
-      "feat_spreadsheet",
-      "feat_priority_support",
+      "feat_revenue_analytics",
+      "feat_multi_workspaces",
+      "feat_priority_email",
     ],
   },
   {
@@ -60,9 +65,9 @@ export const PLAN_TIERS: PlanDef[] = [
     positionKey: "pos_business",
     features: [
       "price_includes_expert",
-      "feat_multiseat",
-      "feat_roles",
-      "feat_white_label",
+      "feat_multiseat_team",
+      "feat_member_roles",
+      "feat_shared_threads",
     ],
     comingSoon: true,
   },

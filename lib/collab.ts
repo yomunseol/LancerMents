@@ -36,6 +36,8 @@ export type CollabThreadRow = {
   created_at: string;
   last_message_at: string | null;
   last_message_text: string | null;
+  user_a_last_read_at: string | null;
+  user_b_last_read_at: string | null;
 };
 
 export type InvoiceAttachment = {
@@ -164,6 +166,7 @@ export type CollabThread = {
   lastMessage: CollabMessage | null;
   lastMessageText: string | null;
   lastActivity: string;
+  unread: boolean;
 };
 
 export const ROLE_KEYS: Record<string, string> = {
@@ -385,7 +388,9 @@ export async function loadCollabThreadMeta(
 export async function loadCollabThreads(meId: string): Promise<CollabThread[]> {
   const { data: threadData, error: threadError } = await supabase
     .from("collab_threads")
-    .select("id,user_a,user_b,created_at,last_message_at,last_message_text")
+    .select(
+      "id,user_a,user_b,created_at,last_message_at,last_message_text,user_a_last_read_at,user_b_last_read_at",
+    )
     .or(`user_a.eq.${meId},user_b.eq.${meId}`)
     .order("last_message_at", { ascending: false });
   if (threadError) throw threadError;
@@ -425,6 +430,19 @@ export async function loadCollabThreads(meId: string): Promise<CollabThread[]> {
   return threads.map((thread) => {
     const partnerId = thread.user_a === meId ? thread.user_b : thread.user_a;
     const message = lastByThread.get(thread.id) ?? null;
+    const lastActivity =
+      message?.created_at ?? thread.last_message_at ?? thread.created_at;
+    const myLastRead =
+      thread.user_a === meId
+        ? thread.user_a_last_read_at
+        : thread.user_b_last_read_at;
+    const lastActivityMs = new Date(lastActivity).getTime();
+    const lastReadMs = myLastRead ? new Date(myLastRead).getTime() : 0;
+    const unread =
+      message !== null &&
+      message.sender_id !== meId &&
+      Number.isFinite(lastActivityMs) &&
+      lastActivityMs > lastReadMs;
     return {
       id: thread.id,
       partner: partners.get(partnerId) ?? {
@@ -434,8 +452,8 @@ export async function loadCollabThreads(meId: string): Promise<CollabThread[]> {
       },
       lastMessage: message,
       lastMessageText: thread.last_message_text ?? null,
-      lastActivity:
-        message?.created_at ?? thread.last_message_at ?? thread.created_at,
+      lastActivity,
+      unread,
     };
   });
 }
@@ -510,9 +528,26 @@ export async function markCollabThreadRead(
   threadId: string,
   meId: string,
 ): Promise<void> {
+  const now = new Date().toISOString();
+  const { data: threadRow, error: threadReadError } = await supabase
+    .from("collab_threads")
+    .select("user_a,user_b")
+    .eq("id", threadId)
+    .maybeSingle();
+  if (threadReadError) throw threadReadError;
+  if (threadRow) {
+    const row = threadRow as { user_a: string; user_b: string };
+    const column =
+      row.user_a === meId ? "user_a_last_read_at" : "user_b_last_read_at";
+    const { error: threadError } = await supabase
+      .from("collab_threads")
+      .update({ [column]: now })
+      .eq("id", threadId);
+    if (threadError) throw threadError;
+  }
   const { error } = await supabase
     .from("collab_messages")
-    .update({ read_at: new Date().toISOString() })
+    .update({ read_at: now })
     .eq("thread_id", threadId)
     .neq("sender_id", meId)
     .is("read_at", null);
@@ -529,6 +564,17 @@ export async function countUnreadCollabMessages(
     .neq("sender_id", meId);
   if (error) throw error;
   return count ?? 0;
+}
+
+export async function countUnreadCollabByThread(
+  meId: string,
+): Promise<Record<string, number>> {
+  const threads = await loadCollabThreads(meId);
+  const map: Record<string, number> = {};
+  for (const thread of threads) {
+    if (thread.unread) map[thread.id] = 1;
+  }
+  return map;
 }
 
 export async function loadCollabDirectory(
@@ -678,9 +724,14 @@ export async function unsyncPartnerClient(
 
 // Phase 2 — chat attachments -------------------------------------------------
 
-export function parseInvoiceLines(
-  value: unknown,
-): { label: string; amount: number }[] {
+export type InvoiceLine = {
+  label: string;
+  qty: number;
+  unit_price: number;
+  amount: number;
+};
+
+export function parseInvoiceLines(value: unknown): InvoiceLine[] {
   let parsed: unknown = value;
   if (typeof value === "string") {
     try {
@@ -690,7 +741,7 @@ export function parseInvoiceLines(
     }
   }
   if (!Array.isArray(parsed)) return [];
-  const lines: { label: string; amount: number }[] = [];
+  const lines: InvoiceLine[] = [];
   for (const entry of parsed) {
     if (!entry || typeof entry !== "object") continue;
     const row = entry as Record<string, unknown>;
@@ -700,8 +751,40 @@ export function parseInvoiceLines(
         : typeof row.description === "string"
           ? row.description
           : "";
-    const amount = Number(row.amount);
-    lines.push({ label, amount: Number.isFinite(amount) ? amount : 0 });
+    const amountNum = Number(row.amount);
+    const amountFallback = Number.isFinite(amountNum) ? amountNum : 0;
+    const rawQty = row.qty;
+    const rawUnit = row.unit_price ?? row.unitPrice ?? row.price;
+    const hasQty =
+      rawQty !== undefined &&
+      rawQty !== null &&
+      rawQty !== "" &&
+      Number.isFinite(Number(rawQty)) &&
+      Number(rawQty) > 0;
+    const hasUnit =
+      rawUnit !== undefined &&
+      rawUnit !== null &&
+      rawUnit !== "" &&
+      Number.isFinite(Number(rawUnit));
+
+    if (!hasQty || !hasUnit) {
+      // Legacy line (amount only): default to 1 × amount.
+      lines.push({
+        label,
+        qty: 1,
+        unit_price: amountFallback,
+        amount: amountFallback,
+      });
+    } else {
+      const qty = Number(rawQty);
+      const unit_price = Number(rawUnit);
+      lines.push({
+        label,
+        qty,
+        unit_price,
+        amount: Math.round(qty * unit_price * 100) / 100,
+      });
+    }
   }
   return lines;
 }
@@ -812,21 +895,6 @@ export async function listAttachableNotes(
   }));
 }
 
-export async function addTaskToGrid(
-  workspaceId: string,
-  title: string,
-  dueDate?: string | null,
-): Promise<void> {
-  const trimmed = title.trim();
-  if (!trimmed) throw new Error("Empty task title");
-  const payload: Record<string, unknown> = {
-    workspace_id: workspaceId,
-    title: trimmed,
-  };
-  if (dueDate) payload.due_date = dueDate;
-  const { error } = await supabase.from("tasks").insert(payload);
-  if (error) throw error;
-}
 
 const NUMBER_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -852,7 +920,7 @@ export async function createDraftInvoiceFromOffer(
     client_id: null,
     status: "draft",
     amount,
-    line_items: [{ label: title, amount }],
+    line_items: [{ label: title, qty: 1, unit_price: amount, amount }],
   };
   let lastError: unknown = new Error("Could not create draft invoice");
   for (let attempt = 0; attempt < 3; attempt += 1) {

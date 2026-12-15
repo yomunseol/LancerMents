@@ -44,24 +44,41 @@ type Note = { id: string; title: string | null };
 type Deal = { id: string; title: string; value: number | null; stage: string | null };
 type Invoice = { id: string; amount: number | null; status: string | null };
 
-type StatusFilter = "all" | "active" | "partners" | "blocked";
+type TypeFilter = "all" | "client" | "partner";
+type StatusFilter = "active" | "blocked";
 
 /** The four mutually exclusive render states of the page body. */
 type ViewState = "loading" | "empty" | "data";
 
-const STATUS_FILTERS: StatusFilter[] = ["all", "active", "partners", "blocked"];
+const TYPE_FILTERS: { id: TypeFilter; key: string }[] = [
+  { id: "all", key: "all_types" },
+  { id: "client", key: "clients" },
+  { id: "partner", key: "partners" },
+];
 
-const FILTER_KEY: Record<StatusFilter, string> = {
-  all: "all",
-  active: "active",
-  partners: "partners",
-  blocked: "blocked",
-};
+const STATUS_FILTERS: { id: StatusFilter; key: string }[] = [
+  { id: "active", key: "active" },
+  { id: "blocked", key: "blocked" },
+];
 
-function parseTab(value: string | null): StatusFilter {
-  return value === "active" || value === "partners" || value === "blocked"
-    ? value
-    : "all";
+function parseClientFilters(params: URLSearchParams): {
+  type: TypeFilter;
+  status: StatusFilter;
+} {
+  const typeParam = params.get("type");
+  const statusParam = params.get("status");
+  const legacyTab = params.get("tab");
+  let type: TypeFilter = "all";
+  if (typeParam === "partners" || typeParam === "partner") type = "partner";
+  else if (typeParam === "clients" || typeParam === "client") type = "client";
+  else if (legacyTab === "partners") type = "partner";
+
+  let status: StatusFilter = "active";
+  if (statusParam === "blocked" || statusParam === "active") status = statusParam;
+  else if (!statusParam && (legacyTab === "blocked" || legacyTab === "active")) {
+    status = legacyTab;
+  }
+  return { type, status };
 }
 
 const BORDER = "border-[#E2D8E0] dark:border-[#4A2E46]";
@@ -191,11 +208,17 @@ function StatusPill({ status }: { status: string | null }) {
   );
 }
 
-function PartnerPill() {
+function TypePill({ isPartner }: { isPartner: boolean }) {
   const t = useTranslations();
   return (
-    <span className="inline-flex items-center whitespace-nowrap rounded-md bg-[#85587D]/15 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]">
-      {t("partner")}
+    <span
+      className={`inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+        isPartner
+          ? "bg-[#85587D]/15 text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]"
+          : "bg-[#151115]/5 text-[#151115]/70 dark:bg-white/5 dark:text-white/75"
+      }`}
+    >
+      {isPartner ? t("partner") : t("client_singular")}
     </span>
   );
 }
@@ -208,13 +231,24 @@ function ClientsInner() {
   const searchParams = useSearchParams();
   const { openThread } = useCollabDock();
 
-  const filter = parseTab(searchParams.get("tab"));
+  const { type: typeFilter, status: statusFilter } = parseClientFilters(searchParams);
 
-  function setFilter(next: StatusFilter) {
-    router.replace(
-      next === "all" ? "/dashboard/clients" : `/dashboard/clients?tab=${next}`,
-      { scroll: false },
-    );
+  function updateFilters(next: { type?: TypeFilter; status?: StatusFilter }) {
+    const nextType = next.type ?? typeFilter;
+    const nextStatus = next.status ?? statusFilter;
+    const params = new URLSearchParams();
+    if (nextType !== "all") {
+      params.set("type", nextType === "partner" ? "partners" : "clients");
+    }
+    if (nextStatus !== "active") {
+      params.set("status", nextStatus);
+    } else if (searchParams.get("status") === "active") {
+      params.set("status", "active");
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/dashboard/clients?${qs}` : "/dashboard/clients", {
+      scroll: false,
+    });
   }
 
   const [clients, setClients] = useState<Client[]>([]);
@@ -229,7 +263,7 @@ function ClientsInner() {
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [newAddress, setNewAddress] = useState("");
-  const [newIsPartner, setNewIsPartner] = useState(false);
+  const [newType, setNewType] = useState<"client" | "partner">("client");
   const [nameError, setNameError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -300,7 +334,7 @@ function ClientsInner() {
     setAddOpen(false);
     setNameError(null);
     setEmailError(null);
-    setNewIsPartner(false);
+    setNewType("client");
   }
 
   async function chatWith(client: Client) {
@@ -322,23 +356,24 @@ function ClientsInner() {
     }
   }
 
-  async function togglePartner(client: Client) {
+  async function setClientType(client: Client, next: "client" | "partner") {
+    if ((client.relationship_type === "partner") === (next === "partner")) return;
     setFb(null);
-    const nextType = client.relationship_type === "partner" ? null : "partner";
+    const nextValue = next === "partner" ? "partner" : "client";
     setClients((current) =>
       current.map((item) =>
-        item.id === client.id ? { ...item, relationship_type: nextType } : item,
+        item.id === client.id ? { ...item, relationship_type: nextValue } : item,
       ),
     );
     setSelectedClient((current) =>
       current && current.id === client.id
-        ? { ...current, relationship_type: nextType }
+        ? { ...current, relationship_type: nextValue }
         : current,
     );
     try {
       const { error: updateError } = await supabase
         .from("clients")
-        .update({ relationship_type: nextType })
+        .update({ relationship_type: nextValue })
         .eq("id", client.id);
       if (updateError) throw updateError;
     } catch (updateError) {
@@ -405,16 +440,17 @@ function ClientsInner() {
     const term = search.trim().toLowerCase();
     return clients.filter((client) => {
       const blocked = client.status === "blocked";
-      if (filter === "active" && blocked) return false;
-      if (filter === "blocked" && !blocked) return false;
-      if (filter === "partners" && client.relationship_type !== "partner") return false;
+      const isPartner = client.relationship_type === "partner";
+      if (statusFilter === "blocked" ? !blocked : blocked) return false;
+      if (typeFilter === "partner" && !isPartner) return false;
+      if (typeFilter === "client" && isPartner) return false;
       if (!term) return true;
       return (
         client.name.toLowerCase().includes(term) ||
         (client.email ?? "").toLowerCase().includes(term)
       );
     });
-  }, [clients, search, filter]);
+  }, [clients, search, typeFilter, statusFilter]);
 
   async function handleAdd(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -453,7 +489,7 @@ function ClientsInner() {
         email: email || null,
         address: address || null,
         created_by: user.id,
-        relationship_type: newIsPartner ? "partner" : null,
+        relationship_type: newType === "partner" ? "partner" : "client",
       };
       const { data: inserted, error: insertError } = await supabase
         .from("clients")
@@ -476,7 +512,7 @@ function ClientsInner() {
       setNewName("");
       setNewEmail("");
       setNewAddress("");
-      setNewIsPartner(false);
+      setNewType("client");
       setFb({ kind: "success", label: t("saved") });
       await refresh();
     } catch (insertError) {
@@ -719,7 +755,7 @@ function ClientsInner() {
 
       {state === "data" && (
         <>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col gap-3">
             <div className="relative max-w-md flex-1">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#151115]/80 dark:text-white/75">
                 <MagnifierIcon />
@@ -731,21 +767,43 @@ function ClientsInner() {
                 className={`pl-10 ${fieldClass}`}
               />
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {STATUS_FILTERS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setFilter(option)}
-                  className={`rounded-md px-4 py-2 text-xs font-semibold transition-all duration-200 ${
-                    filter === option
-                      ? "bg-[#85587D] text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
-                      : "text-[#151115]/70 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
-                  }`}
-                >
-                  {t(FILTER_KEY[option])}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={sectionLabelClass}>{t("type_label")}</span>
+                {TYPE_FILTERS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={typeFilter === option.id}
+                    onClick={() => updateFilters({ type: option.id })}
+                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                      typeFilter === option.id
+                        ? "bg-[#85587D] text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
+                        : "text-[#151115]/70 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
+                    }`}
+                  >
+                    {t(option.key)}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={sectionLabelClass}>{t("status")}</span>
+                {STATUS_FILTERS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={statusFilter === option.id}
+                    onClick={() => updateFilters({ status: option.id })}
+                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                      statusFilter === option.id
+                        ? "bg-[#85587D] text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
+                        : "text-[#151115]/70 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
+                    }`}
+                  >
+                    {t(option.key)}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -753,12 +811,12 @@ function ClientsInner() {
             <div className="mt-6">
               <EmptyState
                 title={
-                  filter === "partners" && !search.trim()
+                  typeFilter === "partner" && !search.trim()
                     ? t("empty_partners")
                     : "No matches."
                 }
                 subtitle={
-                  filter === "partners" && !search.trim()
+                  typeFilter === "partner" && !search.trim()
                     ? ""
                     : "Try a different search or filter."
                 }
@@ -808,7 +866,7 @@ function ClientsInner() {
                         <td className="px-5 py-3">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <StatusPill status={client.status} />
-                            {client.relationship_type === "partner" && <PartnerPill />}
+                            <TypePill isPartner={client.relationship_type === "partner"} />
                           </div>
                         </td>
                         <td className="px-5 py-3">
@@ -884,7 +942,7 @@ function ClientsInner() {
                         </span>
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
-                        {client.relationship_type === "partner" && <PartnerPill />}
+                        <TypePill isPartner={client.relationship_type === "partner"} />
                         <StatusPill status={client.status} />
                         <ChevronRightIcon />
                       </span>
@@ -1000,18 +1058,27 @@ function ClientsInner() {
                 />
               </div>
 
-              <button
-                type="button"
-                aria-pressed={newIsPartner}
-                onClick={() => setNewIsPartner((current) => !current)}
-                className={`w-fit rounded-md border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
-                  newIsPartner
-                    ? "border-[#85587D] bg-[#85587D] text-white dark:border-[#E2B4CC] dark:bg-[#E2B4CC] dark:text-[#120D12]"
-                    : `text-[#7E4E68] hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100 ${BORDER}`
-                }`}
-              >
-                {t("partner")}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={sectionLabelClass}>{t("type_label")}</span>
+                {(["client", "partner"] as const).map((option) => {
+                  const active = newType === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setNewType(option)}
+                      className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                        active
+                          ? "border-[#85587D] bg-[#85587D] text-white dark:border-[#E2B4CC] dark:bg-[#E2B4CC] dark:text-[#120D12]"
+                          : `text-[#7E4E68] hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100 ${BORDER}`
+                      }`}
+                    >
+                      {option === "partner" ? t("partners") : t("clients")}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {fb && (
@@ -1068,7 +1135,7 @@ function ClientsInner() {
                 </h2>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <StatusPill status={selectedClient.status} />
-                  {selectedClient.relationship_type === "partner" && <PartnerPill />}
+                  <TypePill isPartner={selectedClient.relationship_type === "partner"} />
                 </div>
               </div>
               <button
@@ -1183,15 +1250,28 @@ function ClientsInner() {
                   >
                     {t("edit")}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void togglePartner(selectedClient)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:text-[#F8F4F7] ${BORDER}`}
-                  >
-                    {selectedClient.relationship_type === "partner"
-                      ? t("unmark_partner")
-                      : t("mark_partner")}
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {(["client", "partner"] as const).map((option) => {
+                      const active =
+                        (selectedClient.relationship_type === "partner") ===
+                        (option === "partner");
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => void setClientType(selectedClient, option)}
+                          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                            active
+                              ? "border-[#85587D] bg-[#85587D] text-white dark:border-[#E2B4CC] dark:bg-[#E2B4CC] dark:text-[#120D12]"
+                              : `text-[#151115] hover:shadow-lg dark:text-[#F8F4F7] ${BORDER}`
+                          }`}
+                        >
+                          {option === "partner" ? t("partners") : t("clients")}
+                        </button>
+                      );
+                    })}
+                  </div>
                   {selectedClient.relationship_type === "partner" &&
                     selectedClient.linked_profile_id && (
                       <button
