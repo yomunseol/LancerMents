@@ -17,6 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const TESTERS = [
   { name: "Jibeom Lee", initials: "JL" },
   { name: "Sidney Scott", initials: "SS" },
+  { name: "Minjae Kang", initials: "MK" },
+  { name: "Philip Suh", initials: "PS" },
 ];
 
 export default async function CreditsPage() {
