@@ -337,11 +337,21 @@ export default function TasksBoard({
   const [undoTask, setUndoTask] = useState<{ task: Task; index: number } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [query, setQuery] = useState("");
+  const [confirmDeleteGroupId, setConfirmDeleteGroupId] = useState<string | null>(
+    null,
+  );
+  const [folderToast, setFolderToast] = useState<string | null>(null);
   const groupInputRef = useRef<HTMLInputElement>(null);
+  const folderToastTimerRef = useRef<number | null>(null);
 
   const workspaceId = ws?.id ?? "";
-  const { groups, loaded: groupsLoaded, error: groupsError, createGroup } =
-    useTaskGroups(workspaceId);
+  const {
+    groups,
+    loaded: groupsLoaded,
+    error: groupsError,
+    createGroup,
+    deleteGroup,
+  } = useTaskGroups(workspaceId);
 
   useEffect(() => {
     if (
@@ -401,6 +411,9 @@ export default function TasksBoard({
     return () => {
       if (undoTimerRef.current !== null) {
         window.clearTimeout(undoTimerRef.current);
+      }
+      if (folderToastTimerRef.current !== null) {
+        window.clearTimeout(folderToastTimerRef.current);
       }
     };
   }, []);
@@ -589,6 +602,35 @@ export default function TasksBoard({
 
   function toggleGroup(id: string) {
     setExpandedGroups((current) => ({ ...current, [id]: !current[id] }));
+  }
+
+  async function handleDeleteGroup(group: TaskGroup) {
+    setConfirmDeleteGroupId(null);
+    setFb(null);
+    const taskSnapshot = tasks;
+    setTasks((current) =>
+      current.map((item) =>
+        item.group_id === group.id ? { ...item, group_id: null } : item,
+      ),
+    );
+    try {
+      await deleteGroup(group.id);
+      if (folderToastTimerRef.current !== null) {
+        window.clearTimeout(folderToastTimerRef.current);
+      }
+      setFolderToast(t("folder_deleted"));
+      folderToastTimerRef.current = window.setTimeout(() => {
+        setFolderToast(null);
+        folderToastTimerRef.current = null;
+      }, 2600);
+    } catch (deleteError) {
+      setTasks(taskSnapshot);
+      setFb({
+        kind: "error",
+        label: t("err_save"),
+        raw: rawReason(deleteError),
+      });
+    }
   }
 
   async function handleMoveTask(task: Task, groupId: string | null) {
@@ -785,27 +827,64 @@ export default function TasksBoard({
 
             return (
               <li key={group.id}>
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  onClick={() => toggleGroup(group.id)}
-                  className={`${ROW} ${ROW_INSET} ${ROW_HOVER} w-full text-left ${FOCUS_ROW}`}
-                >
-                  <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[#151115]/80 dark:text-white/75">
-                    <ChevronIcon open={open} />
-                  </span>
-                  <span className="flex min-w-0 flex-1 items-center gap-2">
-                    <FolderIcon className={`h-4 w-4 shrink-0 ${ACCENT_TEXT}`} />
-                    <span className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
-                      {group.name}
+                <div className={`${ROW} ${ROW_INSET} ${ROW_HOVER}`}>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => toggleGroup(group.id)}
+                    className={`flex min-w-0 flex-1 items-center gap-3 text-left ${FOCUS_ROW}`}
+                  >
+                    <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[#151115]/80 dark:text-white/75">
+                      <ChevronIcon open={open} />
                     </span>
-                  </span>
-                  <span className={`shrink-0 whitespace-nowrap ${PANE_LABEL}`}>
-                    {groupDone}/{groupTasks.length} {t("dashboard.done")}
-                  </span>
-                </button>
+                    <span className="flex min-w-0 flex-1 items-center gap-2">
+                      <FolderIcon className={`h-4 w-4 shrink-0 ${ACCENT_TEXT}`} />
+                      <span className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                        {group.name}
+                      </span>
+                    </span>
+                    <span className={`shrink-0 whitespace-nowrap ${PANE_LABEL}`}>
+                      {groupDone}/{groupTasks.length} {t("dashboard.done")}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfirmDeleteGroupId((current) =>
+                        current === group.id ? null : group.id,
+                      )
+                    }
+                    aria-label={t("delete_folder")}
+                    title={t("delete_folder")}
+                    aria-expanded={confirmDeleteGroupId === group.id}
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-red-500/10 hover:text-red-600 dark:text-white/75 dark:hover:text-red-400 ${FOCUS_ROW}`}
+                  >
+                    <TrashIcon />
+                  </button>
+                </div>
+                {confirmDeleteGroupId === group.id && (
+                  <div className="flex flex-wrap items-center justify-end gap-2 px-2.5 pb-2 pt-1">
+                    <span className={`me-auto text-xs ${MUTED_TEXT}`}>
+                      {t("folder_delete_q")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteGroup(group)}
+                      className="rounded-md bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/20 dark:text-red-400"
+                    >
+                      {t("delete")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteGroupId(null)}
+                      className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors duration-200 hover:bg-[#151115]/10 ${HAIRLINE} ${ACCENT_TEXT}`}
+                    >
+                      {t("cancel")}
+                    </button>
+                  </div>
+                )}
                 {open && groupTasks.length > 0 && (
-                  <ul className="space-y-3.5 ps-8">{groupTasks.map(rowFor)}</ul>
+                  <ul className={`space-y-3.5 ps-8`}>{groupTasks.map(rowFor)}</ul>
                 )}
               </li>
             );
@@ -960,6 +1039,16 @@ export default function TasksBoard({
             raw={fb.raw}
             onRetry={fb.onRetry}
           />
+        </div>
+      )}
+
+      {folderToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg border bg-[#FFFFFF] px-4 py-2 text-xs shadow-xl ${HAIRLINE} ${MUTED_TEXT} dark:bg-[#221C21]`}
+        >
+          {folderToast}
         </div>
       )}
 

@@ -659,6 +659,61 @@ export async function unsaveCollaborator(
   if (error) throw error;
 }
 
+export type ContactNicknameMap = Record<string, string>;
+
+export async function loadContactNicknames(
+  userId: string,
+): Promise<ContactNicknameMap> {
+  const { data, error } = await supabase
+    .from("contact_nicknames")
+    .select("target_user_id,nickname")
+    .eq("user_id", userId);
+  if (error) throw error;
+  const map: ContactNicknameMap = {};
+  for (const row of (data ?? []) as {
+    target_user_id: string;
+    nickname: string;
+  }[]) {
+    if (row.target_user_id && typeof row.nickname === "string" && row.nickname.trim()) {
+      map[row.target_user_id] = row.nickname.trim();
+    }
+  }
+  return map;
+}
+
+export async function saveContactNickname(
+  userId: string,
+  targetUserId: string,
+  nickname: string,
+): Promise<void> {
+  const trimmed = nickname.trim();
+  if (!trimmed) throw new Error("Nickname is required");
+  const { error } = await supabase
+    .from("contact_nicknames")
+    .upsert(
+      {
+        user_id: userId,
+        target_user_id: targetUserId,
+        nickname: trimmed,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id,target_user_id" },
+    );
+  if (error) throw error;
+}
+
+export async function resetContactNickname(
+  userId: string,
+  targetUserId: string,
+): Promise<void> {
+  const { error } = await supabase
+    .from("contact_nicknames")
+    .delete()
+    .eq("user_id", userId)
+    .eq("target_user_id", targetUserId);
+  if (error) throw error;
+}
+
 async function findPartnerClient(
   workspaceId: string,
   partnerId: string,

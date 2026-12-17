@@ -17,10 +17,13 @@ import {
   loadCollabMessages,
   loadCollabThreadMeta,
   loadCollabThreads,
+  loadContactNicknames,
   loadMyCollabProfile,
   markCollabThreadRead,
   normalizeCollabAttachment,
+  resetContactNickname,
   roleKey,
+  saveContactNickname,
   sendCollabMessage,
   type AttachableInvoice,
   type CollabAttachment,
@@ -34,6 +37,8 @@ import {
 import { rawReason } from "@/app/components/FeedbackBanner";
 import CollabAttachmentCard from "@/app/components/CollabAttachmentCard";
 import GuestChatPanel from "@/app/components/GuestChatPanel";
+import MoreVerticalIcon from "@/app/components/MoreVerticalIcon";
+import NicknameModal from "@/app/components/NicknameModal";
 import {
   createGuestRoom,
   deleteGuestRoom,
@@ -151,6 +156,10 @@ export default function CollabChatPanel({
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("");
+  const [nicknameMap, setNicknameMap] = useState<Record<string, string>>({});
+  const [nicknameTarget, setNicknameTarget] = useState<CollabPartner | null>(
+    null,
+  );
   const endRef = useRef<HTMLDivElement>(null);
 
   const refreshThreads = useCallback(async () => {
@@ -212,6 +221,46 @@ export default function CollabChatPanel({
       cancelled = true;
     };
   }, [meId]);
+
+  useEffect(() => {
+    let active = true;
+    loadContactNicknames(meId)
+      .then((map) => {
+        if (active) setNicknameMap(map);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [meId]);
+
+  function displayNameOf(partner: CollabPartner | null | undefined): string {
+    if (!partner) return "";
+    return (
+      nicknameMap[partner.id] ||
+      partner.display_name ||
+      partner.id.slice(0, 8)
+    );
+  }
+
+  function realNameOf(partner: CollabPartner | null | undefined): string {
+    if (!partner) return "";
+    return partner.display_name || partner.id.slice(0, 8);
+  }
+
+  async function saveNickname(partner: CollabPartner, nickname: string) {
+    await saveContactNickname(meId, partner.id, nickname);
+    setNicknameMap((current) => ({ ...current, [partner.id]: nickname }));
+  }
+
+  async function resetNickname(partner: CollabPartner) {
+    await resetContactNickname(meId, partner.id);
+    setNicknameMap((current) => {
+      const next = { ...current };
+      delete next[partner.id];
+      return next;
+    });
+  }
 
   // A request from the User Hub (or an invite link) opens that thread directly.
   useEffect(() => {
@@ -700,7 +749,14 @@ export default function CollabChatPanel({
         />
       ) : section === "thread" && activeThread ? (
         <>
-          <div className="flex items-center gap-2 border-b border-[#E2B4CC]/25 px-3 py-2">
+          <div
+            className="flex items-center gap-2 border-b border-[#E2B4CC]/25 px-3 py-2"
+            onContextMenu={(event) => {
+              if (!activeThread.partner?.id) return;
+              event.preventDefault();
+              setNicknameTarget(activeThread.partner);
+            }}
+          >
             <button
               type="button"
               onClick={() => {
@@ -714,11 +770,19 @@ export default function CollabChatPanel({
               ←
             </button>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#85587D]/15 text-xs font-bold text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]">
-              {initialsOf(activeThread.partner?.display_name)}
+              {initialsOf(displayNameOf(activeThread.partner))}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
-                {activeThread.partner?.display_name || activeThread.partner?.id.slice(0, 8)}
+                {displayNameOf(activeThread.partner)}
+                {activeThread.partner?.id &&
+                  nicknameMap[activeThread.partner.id] && (
+                    <span className="ms-1 text-[10px] font-normal text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                      {t("nickname_real_caption", {
+                        name: realNameOf(activeThread.partner),
+                      })}
+                    </span>
+                  )}
               </p>
               {activeThread.partner?.business_type && (
                 <span className="mt-0.5 inline-flex rounded-full border border-[#E2B4CC]/40 px-1.5 py-0.5 text-[10px] text-[#7E4E68] dark:text-[#E2B4CC]">
@@ -726,6 +790,17 @@ export default function CollabChatPanel({
                 </span>
               )}
             </div>
+            {activeThread.partner?.id && (
+              <button
+                type="button"
+                onClick={() => setNicknameTarget(activeThread.partner)}
+                aria-label={t("nickname_set")}
+                title={t("nickname_set")}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100"
+              >
+                <MoreVerticalIcon />
+              </button>
+            )}
           </div>
 
           <div className="max-h-[46vh] min-h-28 flex-1 space-y-2 overflow-y-auto p-3">
@@ -1044,47 +1119,70 @@ export default function CollabChatPanel({
                     </li>
                   ))}
                   {threads.map((thread) => (
-                    <li key={thread.id}>
-                      <button
-                        type="button"
-                        onClick={() => void openThread(thread)}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors duration-200 hover:bg-[#E2B4CC]/10"
-                      >
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#85587D]/15 text-xs font-bold text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]">
-                          {initialsOf(thread.partner?.display_name)}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-center gap-1.5">
-                            <span className="truncate text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
-                              {thread.partner?.display_name || thread.partner?.id.slice(0, 8)}
+                    <li
+                      key={thread.id}
+                      onContextMenu={(event) => {
+                        if (!thread.partner?.id) return;
+                        event.preventDefault();
+                        setNicknameTarget(thread.partner);
+                      }}
+                    >
+                      <div className="flex items-center gap-1 rounded-lg transition-colors duration-200 hover:bg-[#E2B4CC]/10">
+                        <button
+                          type="button"
+                          onClick={() => void openThread(thread)}
+                          className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-2 text-left"
+                        >
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#85587D]/15 text-xs font-bold text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]">
+                            {initialsOf(displayNameOf(thread.partner))}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center gap-1.5">
+                              <span className="truncate text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+                                {displayNameOf(thread.partner)}
+                              </span>
+                              {thread.partner?.business_type && (
+                                <span className="shrink-0 rounded-full border border-[#E2B4CC]/40 px-1.5 py-0.5 text-[10px] text-[#7E4E68] dark:text-[#E2B4CC]">
+                                  {rolePill(thread.partner.business_type)}
+                                </span>
+                              )}
+                              {(unreadByThread[thread.id] ?? 0) > 0 && (
+                                <span className="ms-auto inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-[#E2B4CC] px-1 font-mono text-[9px] font-bold tabular-nums text-[#120D12]">
+                                  {unreadByThread[thread.id] > 99
+                                    ? "99+"
+                                    : unreadByThread[thread.id]}
+                                </span>
+                              )}
+                              <span
+                                className={`${
+                                  (unreadByThread[thread.id] ?? 0) > 0 ? "" : "ms-auto"
+                                } shrink-0 font-mono text-[10px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100`}
+                              >
+                                {formatRelative(thread.lastActivity, locale)}
+                              </span>
                             </span>
-                            {thread.partner?.business_type && (
-                              <span className="shrink-0 rounded-full border border-[#E2B4CC]/40 px-1.5 py-0.5 text-[10px] text-[#7E4E68] dark:text-[#E2B4CC]">
-                                {rolePill(thread.partner.business_type)}
-                              </span>
-                            )}
-                            {(unreadByThread[thread.id] ?? 0) > 0 && (
-                              <span className="ms-auto inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-[#E2B4CC] px-1 font-mono text-[9px] font-bold tabular-nums text-[#120D12]">
-                                {unreadByThread[thread.id] > 99
-                                  ? "99+"
-                                  : unreadByThread[thread.id]}
-                              </span>
-                            )}
-                            <span
-                              className={`${
-                                (unreadByThread[thread.id] ?? 0) > 0 ? "" : "ms-auto"
-                              } shrink-0 font-mono text-[10px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100`}
-                            >
-                              {formatRelative(thread.lastActivity, locale)}
+                            <span className="mt-0.5 block truncate text-[11px] text-[#151115]/80 dark:text-white/75">
+                              {thread.lastMessage?.body ||
+                                thread.lastMessageText ||
+                                t("dock_no_messages")}
                             </span>
                           </span>
-                          <span className="mt-0.5 block truncate text-[11px] text-[#151115]/80 dark:text-white/75">
-                            {thread.lastMessage?.body ||
-                              thread.lastMessageText ||
-                              t("dock_no_messages")}
-                          </span>
-                        </span>
-                      </button>
+                        </button>
+                        {thread.partner?.id && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const target = thread.partner;
+                              if (target) setNicknameTarget(target);
+                            }}
+                            aria-label={t("nickname_set")}
+                            title={t("nickname_set")}
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 sm:h-8 sm:w-8 dark:text-[#C4B0BC] dark:opacity-100"
+                          >
+                            <MoreVerticalIcon />
+                          </button>
+                        )}
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -1247,6 +1345,15 @@ export default function CollabChatPanel({
             </div>
           )}
         </>
+      )}
+      {nicknameTarget && (
+        <NicknameModal
+          targetName={realNameOf(nicknameTarget)}
+          currentNickname={nicknameMap[nicknameTarget.id] ?? null}
+          onClose={() => setNicknameTarget(null)}
+          onSave={(nickname) => saveNickname(nicknameTarget, nickname)}
+          onReset={() => resetNickname(nicknameTarget)}
+        />
       )}
     </div>
   );

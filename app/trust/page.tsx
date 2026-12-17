@@ -11,6 +11,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const TRUST_LINKS = [
+  { title: "trust_links_title", body: "trust_links_body" },
+  { title: "trust_signoff_title", body: "trust_signoff_body" },
+  { title: "trust_guest_title", body: "trust_guest_body" },
+] as const;
+
 const SECTIONS: { heading: string; paragraphs: string[] }[] = [
   { heading: "trust_s1_h", paragraphs: ["trust_s1_p"] },
   {
@@ -51,6 +57,22 @@ export default async function TrustPage() {
             ))}
           </section>
         ))}
+
+        <section className="mt-10">
+          <h2 className="text-2xl font-bold tracking-tight text-[#1A1318] dark:text-[#F8F2F6]">
+            {t("trust_links_h")}
+          </h2>
+          {TRUST_LINKS.map((point) => (
+            <div key={point.title} className="mt-4">
+              <h3 className="text-lg font-semibold text-[#1A1318] dark:text-[#F8F2F6]">
+                {t(point.title)}
+              </h3>
+              <p className="mt-2 leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
+                {t(point.body)}
+              </p>
+            </div>
+          ))}
+        </section>
       </main>
       <SiteFooter />
     </div>

@@ -10,15 +10,20 @@ import FeedbackBanner, {
 } from "@/app/components/FeedbackBanner";
 import { useCollabDock } from "../CollabDockContext";
 import { useWorkspaceGate } from "../useWorkspaceData";
+import MoreVerticalIcon from "@/app/components/MoreVerticalIcon";
+import NicknameModal from "@/app/components/NicknameModal";
 import {
   ensureCollabThread,
   findCollabUser,
   initialsOf,
   loadCollabDirectory,
+  loadContactNicknames,
   loadSavedCollaborators,
   requireUserId,
+  resetContactNickname,
   roleKey,
   saveCollaborator,
+  saveContactNickname,
   syncPartnerClient,
   unsaveCollaborator,
   unsyncPartnerClient,
@@ -76,6 +81,33 @@ export default function HubPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [fb, setFb] = useState<FeedbackState>(null);
   const [joinChecked, setJoinChecked] = useState(false);
+  const [nicknameMap, setNicknameMap] = useState<Record<string, string>>({});
+  const [nicknameTarget, setNicknameTarget] =
+    useState<CollabDirectoryProfile | null>(null);
+
+  const displayNameOf = useCallback(
+    (profile: { id: string; display_name: string | null }): string =>
+      nicknameMap[profile.id] ||
+      profile.display_name ||
+      profile.id.slice(0, 8),
+    [nicknameMap],
+  );
+
+  async function saveNickname(profile: CollabDirectoryProfile, nickname: string) {
+    if (!meId) throw new Error("Not signed in");
+    await saveContactNickname(meId, profile.id, nickname);
+    setNicknameMap((current) => ({ ...current, [profile.id]: nickname }));
+  }
+
+  async function resetNickname(profile: CollabDirectoryProfile) {
+    if (!meId) throw new Error("Not signed in");
+    await resetContactNickname(meId, profile.id);
+    setNicknameMap((current) => {
+      const next = { ...current };
+      delete next[profile.id];
+      return next;
+    });
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -83,12 +115,14 @@ export default function HubPage() {
     try {
       const me = await requireUserId();
       setMeId(me);
-      const [directory, savedIds] = await Promise.all([
+      const [directory, savedIds, nicknames] = await Promise.all([
         loadCollabDirectory(me),
         loadSavedCollaborators(me),
+        loadContactNicknames(me).catch(() => ({}) as Record<string, string>),
       ]);
       setProfiles(directory);
       setSaved(new Set(savedIds));
+      setNicknameMap(nicknames);
     } catch (loadError) {
       setError(rawReason(loadError));
     } finally {
@@ -297,20 +331,33 @@ export default function HubPage() {
               return (
                 <article
                   key={profile.id}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    setNicknameTarget(profile);
+                  }}
                   className="flex items-center gap-3 rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 transition-colors duration-200 dark:border-[#E2B4CC]/25 dark:bg-[#1E161E]"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#85587D] text-sm font-bold text-white dark:bg-[#E2B4CC] dark:text-[#120D12]">
-                    {initialsOf(profile.display_name)}
+                    {initialsOf(displayNameOf(profile))}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F2F6]">
-                      {profile.display_name || profile.id.slice(0, 8)}
+                      {displayNameOf(profile)}
                     </p>
                     <p className="mt-0.5 truncate text-xs text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
                       {roleLabel(profile.business_type)}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setNicknameTarget(profile)}
+                      aria-label={t("nickname_set")}
+                      title={t("nickname_set")}
+                      className={iconButton}
+                    >
+                      <MoreVerticalIcon />
+                    </button>
                     <button
                       type="button"
                       onClick={() => void messageProfile(profile)}
@@ -342,6 +389,17 @@ export default function HubPage() {
           </div>
         )}
       </div>
+      {nicknameTarget && meId && (
+        <NicknameModal
+          targetName={
+            nicknameTarget.display_name || nicknameTarget.id.slice(0, 8)
+          }
+          currentNickname={nicknameMap[nicknameTarget.id] ?? null}
+          onClose={() => setNicknameTarget(null)}
+          onSave={(nickname) => saveNickname(nicknameTarget, nickname)}
+          onReset={() => resetNickname(nicknameTarget)}
+        />
+      )}
     </>
   );
 }

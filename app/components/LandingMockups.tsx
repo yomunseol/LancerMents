@@ -54,19 +54,6 @@ const TEXT = {
   clientSinceLabel: "Since",
   rhythmTitle: "Today",
   rhythmAria: (client: string) => `Today's schedule for ${client}`,
-  collabAria:
-    "Preview of a temporary guest chat with an attached invoice that can be approved or downloaded as a PDF",
-  collabTitle: "Temp Chat",
-  collabRoom: "Project kickoff",
-  collabCode: "fc20481592",
-  collabTemp: "Temp",
-  collabInquiry: "Here's the invoice — drop your notes in the chat.",
-  collabInvoice: "LM-2048",
-  collabStatus: "Draft",
-  collabAmount: "$480.00",
-  collabApprove: "Approve",
-  collabPdf: "PDF",
-  collabFoot: "Shared straight into the chat with a temporary link.",
 };
 
 type Task = { id: string; title: string; client: string; done: boolean };
@@ -518,63 +505,3 @@ export function ClientCardMockup() {
 }
 
 
-export function CollabChatMockup() {
-  return (
-    <figure aria-label={TEXT.collabAria} className={`w-full overflow-hidden ${WINDOW}`}>
-      <WindowTitle title={TEXT.collabTitle} />
-
-      <div className="flex flex-col gap-4 px-5 py-5 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
-              {TEXT.collabRoom}
-            </p>
-            <p className={`mt-0.5 font-mono text-xs tabular-nums ${MUTED}`}>
-              {TEXT.collabCode}
-            </p>
-          </div>
-          <span className={BADGE}>{TEXT.collabTemp}</span>
-        </div>
-
-        <div className="flex items-start gap-2.5">
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#151115]/10 text-[10px] font-bold text-[#151115] dark:bg-[#D8A8D3]/15 dark:text-[#F8F4F7]"
-          >
-            RP
-          </span>
-          <div className="min-w-0 flex-1 rounded-2xl rounded-ss-sm border border-[#E2B4CC]/25 bg-[#F8F4F7] p-3 dark:bg-[#151115]">
-            <p className="text-xs leading-5 text-[#151115] dark:text-[#F8F4F7]">
-              {TEXT.collabInquiry}
-            </p>
-            <div className="mt-2 rounded-xl border border-[#E2B4CC]/30 bg-[#FFFFFF] p-3 dark:bg-[#1E161E]">
-              <div className="flex items-center justify-between gap-2">
-                <p className={`font-mono text-[11px] font-semibold tabular-nums ${MONO_LABEL}`}>
-                  {TEXT.collabInvoice}
-                </p>
-                <span className={BADGE}>{TEXT.collabStatus}</span>
-              </div>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-sm font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
-                  {TEXT.collabAmount}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="rounded-full border border-[#85587D]/50 px-2.5 py-1 text-[10px] font-semibold text-[#85587D] dark:border-[#D8A8D3]/50 dark:text-[#D8A8D3]">
-                    {TEXT.collabApprove}
-                  </span>
-                  <span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold text-[#151115] dark:text-[#F8F4F7] ${BORDER}`}>
-                    {TEXT.collabPdf}
-                  </span>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <p className={`border-t pt-3 text-xs leading-[1.6] ${MUTED} ${BORDER}`}>
-          {TEXT.collabFoot}
-        </p>
-      </div>
-    </figure>
-  );
-}
