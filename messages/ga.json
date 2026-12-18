@@ -94,7 +94,6 @@
   "two_factor": "Fíordheimhniú dhá fhachtóir",
   "method_none": "Gan 2FA",
   "method_email": "Cód ríomhphoist",
-  "method_totp": "Aip fíordheimhniú",
   "sessions": "Seisiúin ghníomhacha",
   "this_device": "An gléas seo",
   "revoke": "Cúlghair",
@@ -196,7 +195,6 @@
   "identity": "Céannacht",
   "plan": "Plean",
   "copy": "Cóipeáil",
-  "qr_alt": "Cód QR an fhíordaitheora",
   "workspace_name": "Ainm an spáis",
   "search_docs": "Cuardaigh na doiciméid",
   "search_docs_hint": "Cuardaigh na doiciméid…",
@@ -656,7 +654,6 @@
     "verificationCodeHint": "Cuir isteach an cód fíoraithe 8 ndigit a seoladh chuig do ríomhphost.",
     "verificationCodeSent": "Sheolamar cód fíoraithe 8 ndigit chuig {email}. Cuir isteach thíos é chun fíorú.",
     "emailCodeHint": "Seoltar cód 8 ndigit trí ríomhphost ag gach logáil isteach.",
-    "totpHint": "Cuir isteach an cód 6 dhigit ó d'aip fhíordaithe.",
     "verify": "Fíoraigh",
     "verifying": "Ag fíorú…",
     "resendIn": "Athsheol i gceann {seconds}s",
@@ -678,5 +675,7 @@
   "collapse_sidebar": "Lag an mbarra taoibh",
   "expand_sidebar": "Leath an mbarra taoibh",
   "sidebar_plan_free": "Saor in aisce",
-  "active_email_2fa": "Gníomhach: 2FA Ríomhphoist"
+  "active_email_2fa": "Gníomhach: 2FA Ríomhphoist",
+  "enable_email_2fa": "Cumasaigh 2FA Ríomhphoist",
+  "disable_email_2fa": "Díchumasaigh 2FA Ríomhphoist"
 }

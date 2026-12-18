@@ -94,7 +94,6 @@
   "two_factor": "Autenticación de dos factores",
   "method_none": "Sin 2FA",
   "method_email": "Código por correo",
-  "method_totp": "App de autenticación",
   "sessions": "Sesiones activas",
   "this_device": "Este dispositivo",
   "revoke": "Revocar",
@@ -196,7 +195,6 @@
   "identity": "Identidad",
   "plan": "Plan",
   "copy": "Copiar",
-  "qr_alt": "Código QR del autenticador",
   "workspace_name": "Nombre del espacio",
   "search_docs": "Buscar en la documentación",
   "search_docs_hint": "Buscar en la documentación…",
@@ -656,7 +654,6 @@
     "verificationCodeHint": "Introduce el código de verificación de 8 dígitos enviado a tu correo.",
     "verificationCodeSent": "Enviamos un código de verificación de 8 dígitos a {email}. Intróducelo abajo para verificar.",
     "emailCodeHint": "Se envía un código de 8 dígitos por correo en cada inicio de sesión.",
-    "totpHint": "Introduce el código de 6 dígitos de tu app de autenticación.",
     "verify": "Verificar",
     "verifying": "Verificando…",
     "resendIn": "Reenviar en {seconds} s",
@@ -678,5 +675,7 @@
   "collapse_sidebar": "Contraer barra lateral",
   "expand_sidebar": "Expandir barra lateral",
   "sidebar_plan_free": "Gratis",
-  "active_email_2fa": "Activo: 2FA por correo"
+  "active_email_2fa": "Activo: 2FA por correo",
+  "enable_email_2fa": "Activar 2FA por correo",
+  "disable_email_2fa": "Desactivar 2FA por correo"
 }

@@ -94,7 +94,6 @@
   "two_factor": "二段階認証",
   "method_none": "2FA なし",
   "method_email": "メールコード",
-  "method_totp": "認証アプリ",
   "sessions": "有効なセッション",
   "this_device": "このデバイス",
   "revoke": "取り消す",
@@ -196,7 +195,6 @@
   "identity": "アイデンティティ",
   "plan": "プラン",
   "copy": "コピー",
-  "qr_alt": "認証アプリのQRコード",
   "workspace_name": "ワークスペース名",
   "search_docs": "ドキュメントを検索",
   "search_docs_hint": "ドキュメントを検索…",
@@ -656,7 +654,6 @@
     "verificationCodeHint": "メールに送信された8桁の確認コードを入力してください。",
     "verificationCodeSent": "{email} に8桁の確認コードを送信しました。下に入力して認証してください。",
     "emailCodeHint": "ログインごとに8桁のコードをメールで送信します。",
-    "totpHint": "認証アプリの6桁コードを入力してください。",
     "verify": "認証",
     "verifying": "認証中…",
     "resendIn": "{seconds}秒後に再送",
@@ -678,5 +675,7 @@
   "collapse_sidebar": "サイドバーを折りたたむ",
   "expand_sidebar": "サイドバーを展開",
   "sidebar_plan_free": "無料",
-  "active_email_2fa": "有効: メール2FA"
+  "active_email_2fa": "有効: メール2FA",
+  "enable_email_2fa": "メール2FAを有効にする",
+  "disable_email_2fa": "メール2FAを無効にする"
 }

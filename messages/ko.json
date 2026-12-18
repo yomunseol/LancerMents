@@ -94,7 +94,6 @@
   "two_factor": "2단계 인증",
   "method_none": "2FA 없음",
   "method_email": "이메일 코드",
-  "method_totp": "인증 앱",
   "sessions": "활성 세션",
   "this_device": "이 기기",
   "revoke": "해제",
@@ -196,7 +195,6 @@
   "identity": "신원",
   "plan": "플랜",
   "copy": "복사",
-  "qr_alt": "인증 앱 QR 코드",
   "workspace_name": "워크스페이스 이름",
   "search_docs": "문서 검색",
   "search_docs_hint": "문서 검색…",
@@ -656,7 +654,6 @@
     "verificationCodeHint": "이메일로 전송된 8자리 인증 코드를 입력하세요.",
     "verificationCodeSent": "{email}(으)로 8자리 인증 코드를 보냈습니다. 아래에 입력해 인증하세요.",
     "emailCodeHint": "로그인할 때마다 8자리 코드를 이메일로 보냅니다.",
-    "totpHint": "인증 앱의 6자리 코드를 입력하세요.",
     "verify": "인증",
     "verifying": "인증 중…",
     "resendIn": "{seconds}초 후 재전송",
@@ -678,5 +675,7 @@
   "collapse_sidebar": "사이드바 접기",
   "expand_sidebar": "사이드바 펼치기",
   "sidebar_plan_free": "무료",
-  "active_email_2fa": "활성: 이메일 2FA"
+  "active_email_2fa": "이메일 2FA 활성",
+  "enable_email_2fa": "이메일 2FA 활성화",
+  "disable_email_2fa": "이메일 2FA 비활성화"
 }

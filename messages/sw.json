@@ -94,7 +94,6 @@
   "two_factor": "Uthibitishaji wa vipengele viwili",
   "method_none": "Bila 2FA",
   "method_email": "Msimbo wa barua pepe",
-  "method_totp": "Programu ya uthibitishaji",
   "sessions": "Vipindi hai",
   "this_device": "Kifaa hiki",
   "revoke": "Batilisha",
@@ -196,7 +195,6 @@
   "identity": "Utambulisho",
   "plan": "Mpango",
   "copy": "Nakili",
-  "qr_alt": "Msimbo QR wa kithibitishaji",
   "workspace_name": "Jina la nafasi",
   "search_docs": "Tafuta nyaraka",
   "search_docs_hint": "Tafuta nyaraka…",
@@ -656,7 +654,6 @@
     "verificationCodeHint": "Weka msimbo wa uthibitishaji wa tarakimu 8 uliotumwa kwa barua pepe yako.",
     "verificationCodeSent": "Tumetuma msimbo wa uthibitishaji wa tarakimu 8 kwa {email}. Uingize hapa chini ili kuthibitisha.",
     "emailCodeHint": "Msimbo wa tarakimu 8 hutumwa kwa barua pepe kila kuingia.",
-    "totpHint": "Weka msimbo wa tarakimu 6 kutoka programu yako ya uthibitishaji.",
     "verify": "Thibitisha",
     "verifying": "Inathibitisha…",
     "resendIn": "Tuma tena baada ya {seconds}s",
@@ -678,5 +675,7 @@
   "collapse_sidebar": "Kunja upau wa kando",
   "expand_sidebar": "Panua upau wa kando",
   "sidebar_plan_free": "Bure",
-  "active_email_2fa": "Hai: 2FA ya barua pepe"
+  "active_email_2fa": "Hai: 2FA ya barua pepe",
+  "enable_email_2fa": "Washa 2FA ya barua pepe",
+  "disable_email_2fa": "Zima 2FA ya barua pepe"
 }

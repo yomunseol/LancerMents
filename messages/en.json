@@ -94,7 +94,6 @@
   "two_factor": "Two-Factor Authentication",
   "method_none": "No 2FA",
   "method_email": "Email code",
-  "method_totp": "Authenticator app",
   "sessions": "Active sessions",
   "this_device": "This device",
   "revoke": "Revoke",
@@ -196,7 +195,6 @@
   "identity": "Identity",
   "plan": "Plan",
   "copy": "Copy",
-  "qr_alt": "Authenticator QR code",
   "workspace_name": "Workspace name",
   "search_docs": "Search docs",
   "search_docs_hint": "Search docs…",
@@ -656,7 +654,6 @@
     "verificationCodeHint": "Enter the 8-digit verification code sent to your email.",
     "verificationCodeSent": "We sent an 8-digit verification code to {email}. Enter it below to verify.",
     "emailCodeHint": "An 8-digit code is emailed at each sign-in.",
-    "totpHint": "Enter the 6-digit code from your authenticator app.",
     "verify": "Verify",
     "verifying": "Verifying…",
     "resendIn": "Resend in {seconds}s",
@@ -678,5 +675,7 @@
   "collapse_sidebar": "Collapse sidebar",
   "expand_sidebar": "Expand sidebar",
   "sidebar_plan_free": "Free",
-  "active_email_2fa": "Active: Email 2FA"
+  "active_email_2fa": "Email 2FA Active",
+  "enable_email_2fa": "Enable Email 2FA",
+  "disable_email_2fa": "Disable Email 2FA"
 }

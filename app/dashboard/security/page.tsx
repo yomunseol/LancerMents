@@ -13,7 +13,7 @@ import FeedbackBanner, {
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
 
-type Method = "none" | "email" | "totp";
+type Method = "none" | "email";
 
 const fieldClass =
   "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/80 dark:focus:ring-[#120D11]";
@@ -93,8 +93,6 @@ export default function SecurityPage() {
   const [selected, setSelected] = useState<Method | null>(null);
   const [password, setPassword] = useState("");
   const [fb, setFb] = useState<FeedbackState>(null);
-  const [dbMfaMethod, setDbMfaMethod] = useState<string | null>(null);
-  const [dbMfaLoaded, setDbMfaLoaded] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
 
   const loadSecurity = useCallback<() => Promise<void>>(async () => {
@@ -117,19 +115,12 @@ export default function SecurityPage() {
       if (profileError) throw profileError;
       const profileMethod =
         (profile as { mfa_method?: string | null } | null)?.mfa_method ?? null;
-      setMode(
-        profileMethod === "email" || profileMethod === "totp"
-          ? profileMethod
-          : "none",
-      );
-      setDbMfaMethod(profileMethod);
-      setDbMfaLoaded(true);
+      setMode(profileMethod === "email" ? "email" : "none");
 
       await trackSession(session.access_token, session.user.id);
     } catch (loadError) {
       const message = rawReason(loadError);
       setDbError(message);
-      setDbMfaLoaded(true);
       setFb({
         kind: "error",
         label: t("err_load"),
@@ -237,47 +228,63 @@ export default function SecurityPage() {
       });
       if (reauthError) throw new Error("Incorrect password.");
 
-      const nextMfaMethod =
-        selected === "none" ? null : (selected as "email" | "totp");
-      const { data: upsertedProfile, error: upsertError } = await supabase
-        .from("profiles")
-        .upsert(
-          { id: user.id, mfa_method: nextMfaMethod },
-          { onConflict: "id" },
-        )
-        .select("id, mfa_method")
-        .single();
+      const expectedMfaMethod: "email" | "none" =
+        selected === "email" ? "email" : "none";
+      const { data: updatedProfile, error: updateProfileError } =
+        selected === "email"
+          ? await supabase
+              .from("profiles")
+              .update({ mfa_method: "email" })
+              .eq("id", user.id)
+              .select("id, mfa_method")
+              .single()
+          : await supabase
+              .from("profiles")
+              .update({ mfa_method: "none" })
+              .eq("id", user.id)
+              .select("id, mfa_method")
+              .single();
 
-      if (upsertError) {
-        console.error("[security] mfa_method upsert failed", upsertError);
-        throw new Error(upsertError.message);
-      }
-
-      // Read back the persisted value directly from the database.
-      const { data: persistedProfile, error: readBackError } = await supabase
-        .from("profiles")
-        .select("mfa_method")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (readBackError) {
-        console.error("[security] mfa_method read-back failed", readBackError);
-        throw new Error(readBackError.message);
+      if (updateProfileError) {
+        console.error("[security] mfa_method update failed", updateProfileError);
+        throw new Error(updateProfileError.message);
       }
 
       const savedMfaMethod =
-        (persistedProfile as { mfa_method?: string | null } | null)
+        (updatedProfile as { id?: string; mfa_method?: string | null } | null)
           ?.mfa_method ?? null;
-      setDbMfaMethod(savedMfaMethod);
-      setDbMfaLoaded(true);
-
-      if (nextMfaMethod === "email" && savedMfaMethod !== "email") {
-        const message = `Email 2FA did not save: expected mfa_method "email" but received "${String(savedMfaMethod)}"`;
-        console.error("[security]", message, upsertedProfile, persistedProfile);
+      if (selected === "email" && savedMfaMethod !== "email") {
+        const message = `Email 2FA did not save: expected mfa_method "email" but got "${String(savedMfaMethod)}"`;
+        console.error("[security]", message, updatedProfile);
         throw new Error(message);
       }
-      if (savedMfaMethod !== nextMfaMethod) {
-        const message = `mfa_method mismatch: expected "${String(nextMfaMethod)}" but got "${String(savedMfaMethod)}"`;
-        console.error("[security]", message, upsertedProfile, persistedProfile);
+      if (savedMfaMethod !== expectedMfaMethod) {
+        const message = `mfa_method mismatch: expected "${expectedMfaMethod}" but got "${String(savedMfaMethod)}"`;
+        console.error("[security]", message, updatedProfile);
+        throw new Error(message);
+      }
+
+      // Immediately re-fetch from Supabase to verify the persisted DB value.
+      const { data: persistedProfile, error: persistedError } = await supabase
+        .from("profiles")
+        .select("mfa_method")
+        .eq("id", user.id)
+        .single();
+      if (persistedError) {
+        console.error("[security] mfa_method re-fetch failed", persistedError);
+        throw new Error(persistedError.message);
+      }
+      const persistedMfaMethod =
+        (persistedProfile as { mfa_method?: string | null } | null)
+          ?.mfa_method ?? null;
+      if (selected === "email" && persistedMfaMethod !== "email") {
+        const message = `Email 2FA did not persist: DB profiles.mfa_method is "${String(persistedMfaMethod)}" instead of "email"`;
+        console.error("[security]", message, persistedProfile);
+        throw new Error(message);
+      }
+      if (persistedMfaMethod !== expectedMfaMethod) {
+        const message = `mfa_method persistence mismatch: expected "${expectedMfaMethod}" but DB has "${String(persistedMfaMethod)}"`;
+        console.error("[security]", message, persistedProfile);
         throw new Error(message);
       }
 
@@ -294,7 +301,7 @@ export default function SecurityPage() {
         console.error("[security] session_2fa sync failed", secondaryError);
       }
 
-      setMode(selected);
+      setMode(persistedMfaMethod === "email" ? "email" : "none");
       setSelected(null);
       setPassword("");
       setFb({ kind: "success", label: t("saved") });
@@ -309,18 +316,6 @@ export default function SecurityPage() {
     }
   }
 
-  const dbMfaStatus =
-    dbMfaMethod === "email"
-      ? "Saved in DB: Email 2FA (email)"
-      : dbMfaMethod === "totp"
-        ? "Saved in DB: Authenticator 2FA (totp)"
-        : "Saved in DB: Off (none)";
-
-  const METHODS: { id: Method; title: string; sub: string }[] = [
-    { id: "none", title: t("method_none"), sub: t("mf_none_sub") },
-    { id: "email", title: t("method_email"), sub: t("auth.emailCodeHint") },
-    { id: "totp", title: t("method_totp"), sub: t("auth.totpHint") },
-  ];
 
   return (
     <>
@@ -348,22 +343,11 @@ export default function SecurityPage() {
         </SectionCard>
 
         <SectionCard title={t("two_factor")}>
-          {dbMfaLoaded && (
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-semibold ${
-                  dbMfaMethod === "email" || dbMfaMethod === "totp"
-                    ? "bg-green-500/15 text-green-600 dark:text-green-400"
-                    : "bg-[#151115]/10 text-[#151115]/70 dark:bg-white/10 dark:text-white/75"
-                }`}
-              >
-                {dbMfaStatus}
+          {mode === "email" && (
+            <div className="mb-4">
+              <span className="inline-flex w-fit items-center rounded-full bg-green-500/15 px-3 py-1 text-xs font-semibold text-green-600 dark:text-green-400">
+                {t("active_email_2fa")}
               </span>
-              {mode === "email" && (
-                <span className="inline-flex w-fit items-center rounded-full bg-green-500/15 px-3 py-1 text-xs font-semibold text-green-600 dark:text-green-400">
-                  {t("active_email_2fa")}
-                </span>
-              )}
             </div>
           )}
           {dbError && (
@@ -378,39 +362,24 @@ export default function SecurityPage() {
             <FeedbackBanner kind={fb.kind} label={fb.label} raw={fb.raw} onRetry={fb.onRetry} />
           )}
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {METHODS.map((option) => {
-              const active = mode === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => chooseMethod(option.id)}
-                  aria-pressed={active}
-                  className={`rounded-xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 ${
-                    active
-                      ? "border-2 border-[#151115] dark:border-[#D8A8D3]"
-                      : "border-[#E2D8E0] dark:border-[#4A2E46]"
-                  }`}
-                >
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
-                      {option.title}
-                    </span>
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
-                        active
-                          ? "bg-green-500/15 text-green-600 dark:text-green-400"
-                          : "bg-red-500/15 text-red-600 dark:text-red-400"
-                      }`}
-                    >
-                      {active ? t("enabled") : t("disabled")}
-                    </span>
-                  </span>
-                  <span className="mt-2 block text-xs opacity-70">{option.sub}</span>
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E2D8E0] p-4 dark:border-[#4A2E46]">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                {t("method_email")}
+              </p>
+              <p className="mt-1 text-xs opacity-70">{t("auth.emailCodeHint")}</p>
+              <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#151115]/60 dark:text-white/60">
+                {mode === "email" ? t("enabled") : t("disabled")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => chooseMethod(mode === "email" ? "none" : "email")}
+              aria-pressed={mode === "email"}
+              className="shrink-0 rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+            >
+              {mode === "email" ? t("disable_email_2fa") : t("enable_email_2fa")}
+            </button>
           </div>
 
           {selected && (
@@ -420,8 +389,8 @@ export default function SecurityPage() {
               </p>
               <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("password")} className={fieldClass} />
               <div className="flex gap-2">
-                <button type="submit" className="rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11]">
-                  {t("continue")}
+                <button type="submit" className="rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11]">
+                  {selected === "email" ? t("enable_email_2fa") : t("disable_email_2fa")}
                 </button>
                 <button type="button" onClick={() => { setSelected(null); setPassword(""); }} className="rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold transition-all duration-200 dark:border-[#4A2E46]">
                   {t("cancel")}

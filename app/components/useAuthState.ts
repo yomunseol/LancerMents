@@ -17,7 +17,7 @@ export type AuthSession = {
 };
 
 const TWO_FACTOR_STORAGE_KEY = "session_2fa_verified";
-const TWO_FACTOR_PENDING_KEY = "lm_pending_2fa";
+const TWO_FACTOR_PENDING_KEY = "lm_2fa_pending";
 const TWO_FACTOR_VERIFIED_FOR_KEY = "lm_2fa_verified_for";
 const TWO_FACTOR_COOKIE = "lm_2fa_verified";
 const TWO_FACTOR_EVENT = "lm-session-2fa-change";
@@ -71,6 +71,7 @@ export function clearTwoFactorState() {
   if (typeof window === "undefined") return;
   window.sessionStorage.removeItem(TWO_FACTOR_STORAGE_KEY);
   window.sessionStorage.removeItem(TWO_FACTOR_PENDING_KEY);
+  window.sessionStorage.removeItem("lm_pending_2fa");
   window.sessionStorage.removeItem(TWO_FACTOR_VERIFIED_FOR_KEY);
   clearTwoFactorCookie();
   dispatchTwoFactorChange();
@@ -191,9 +192,7 @@ export function useAuthSession(): AuthSession {
     };
   }, []);
 
-  const mfaActive = Boolean(
-    profile?.mfa_method && profile.mfa_method !== "none",
-  );
+  const mfaActive = profile?.mfa_method === "email";
   const pending2fa = Boolean(user && mfaActive && verifiedFor !== user.id);
   const state: AuthState = !user ? "guest" : pending2fa ? "pending_2fa" : "authed";
   const displayName = profile?.display_name ?? profile?.email ?? user?.email ?? null;

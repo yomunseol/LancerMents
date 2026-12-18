@@ -41,7 +41,7 @@ export async function GET(request: Request) {
       .maybeSingle();
 
     const mfaMethod = !profileError ? profile?.mfa_method : null;
-    if (mfaMethod === "email" || mfaMethod === "totp") {
+    if (mfaMethod === "email") {
       const nextParam = next ? `?next=${encodeURIComponent(next)}` : "";
       return NextResponse.redirect(`${origin}/verify-2fa${nextParam}`);
     }

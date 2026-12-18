@@ -94,7 +94,6 @@
   "two_factor": "Zwei-Faktor-Authentifizierung",
   "method_none": "Ohne 2FA",
   "method_email": "E-Mail-Code",
-  "method_totp": "Authenticator-App",
   "sessions": "Aktive Sitzungen",
   "this_device": "Dieses Gerät",
   "revoke": "Widerrufen",
@@ -196,7 +195,6 @@
   "identity": "Identität",
   "plan": "Tarif",
   "copy": "Kopieren",
-  "qr_alt": "Authenticator-QR-Code",
   "workspace_name": "Workspace-Name",
   "search_docs": "Docs durchsuchen",
   "search_docs_hint": "Docs durchsuchen…",
@@ -656,7 +654,6 @@
     "verificationCodeHint": "Gib den 8-stelligen Bestätigungscode ein, der an deine E-Mail gesendet wurde.",
     "verificationCodeSent": "Wir haben einen 8-stelligen Bestätigungscode an {email} gesendet. Gib ihn unten ein, um zu bestätigen.",
     "emailCodeHint": "Bei jeder Anmeldung wird ein 8-stelliger Code per E-Mail gesendet.",
-    "totpHint": "Gib den 6-stelligen Code aus deiner Authenticator-App ein.",
     "verify": "Bestätigen",
     "verifying": "Wird bestätigt…",
     "resendIn": "Erneut senden in {seconds} s",
@@ -678,5 +675,7 @@
   "collapse_sidebar": "Seitenleiste einklappen",
   "expand_sidebar": "Seitenleiste ausklappen",
   "sidebar_plan_free": "Kostenlos",
-  "active_email_2fa": "Aktiv: E-Mail-2FA"
+  "active_email_2fa": "Aktiv: E-Mail-2FA",
+  "enable_email_2fa": "E-Mail-2FA aktivieren",
+  "disable_email_2fa": "E-Mail-2FA deaktivieren"
 }

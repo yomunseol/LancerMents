@@ -17,6 +17,7 @@ type VerificationCodeCardProps = {
   feedback?: FeedbackState;
   onResend?: () => void;
   resendSeconds?: number;
+  resendLabel?: string;
   onBack?: () => void;
   backLabel?: string;
 };
@@ -41,6 +42,7 @@ export default function VerificationCodeCard({
   feedback,
   onResend,
   resendSeconds = 0,
+  resendLabel,
   onBack,
   backLabel,
 }: VerificationCodeCardProps) {
@@ -115,7 +117,7 @@ export default function VerificationCodeCard({
                 >
                   {resendSeconds > 0
                     ? t("auth.resendIn", { seconds: resendSeconds })
-                    : t("auth.didntGetCode")}
+                    : (resendLabel ?? t("auth.didntGetCode"))}
                 </button>
               )}
               {onBack && (

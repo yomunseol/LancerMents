@@ -94,7 +94,6 @@
   "two_factor": "Tweefaktor-stawing",
   "method_none": "Geen 2FA",
   "method_email": "E-poskode",
-  "method_totp": "Verifieerder-toepassing",
   "sessions": "Aktiewe sessies",
   "this_device": "Hierdie toestel",
   "revoke": "Herroep",
@@ -196,7 +195,6 @@
   "identity": "Identiteit",
   "plan": "Plan",
   "copy": "Kopieer",
-  "qr_alt": "Authenticator-QR-kode",
   "workspace_name": "Werkspasnaam",
   "search_docs": "Soek in dokumentasie",
   "search_docs_hint": "Soek in dokumentasie…",
@@ -656,7 +654,6 @@
     "verificationCodeHint": "Voer die 8-syfer-verifikasiekode in wat na jou e-pos gestuur is.",
     "verificationCodeSent": "Ons het 'n 8-syfer-verifikasiekode na {email} gestuur. Voer dit hieronder in om te verifieer.",
     "emailCodeHint": "’n 8-syferkode word by elke aanmelding per e-pos gestuur.",
-    "totpHint": "Voer die 6-syferkode van jou authenticator-app in.",
     "verify": "Verifieer",
     "verifying": "Verifieer tans…",
     "resendIn": "Stuur weer oor {seconds}s",
@@ -678,5 +675,7 @@
   "collapse_sidebar": "Vou sybalk in",
   "expand_sidebar": "Vou sybalk uit",
   "sidebar_plan_free": "Gratis",
-  "active_email_2fa": "Aktief: E-pos 2FA"
+  "active_email_2fa": "Aktief: E-pos 2FA",
+  "enable_email_2fa": "Aktiveer e-pos 2FA",
+  "disable_email_2fa": "Deaktiveer e-pos 2FA"
 }

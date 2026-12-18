@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import FeedbackBanner, {
   rawReason,
@@ -13,72 +13,109 @@ import { markTwoFactorVerified } from "@/app/components/useAuthState";
 
 export default function Verify2faPage() {
   const t = useTranslations();
-  const locale = useLocale();
   const router = useRouter();
 
-  const [method, setMethod] = useState<"email" | "totp" | null>(null);
   const [userId, setUserId] = useState("");
-  const [sessionId, setSessionId] = useState("");
-  const [factorId, setFactorId] = useState("");
+  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [cooldown, setCooldown] = useState(0);
-  const [nextPath, setNextPath] = useState("/dashboard");
   const [fb, setFb] = useState<FeedbackState>(null);
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
+  const autoSentOtpRef = useRef(false);
+
+  function completeVerification(uid: string) {
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem("lm_2fa_verified_for", uid);
+      window.sessionStorage.removeItem("lm_2fa_pending");
+    }
+    markTwoFactorVerified(uid);
+    router.replace("/dashboard");
+  }
+
+  async function sendEmailOtp(targetEmail: string): Promise<boolean> {
+    setFb(null);
+    const { error: otpError } = await supabase.auth.signInWithOtp({
+      email: targetEmail,
+      options: { shouldCreateUser: false },
+    });
+    if (otpError) {
+      setFb({
+        kind: "error",
+        label: t("err_save"),
+        raw: rawReason(otpError),
+      });
+      return false;
+    }
+    setCooldown(30);
+    return true;
+  }
 
   useEffect(() => {
-    (async () => {
-      const params = new URLSearchParams(window.location.search);
-      const next = params.get("next") || "/dashboard";
-      setNextPath(next);
+    let active = true;
 
+    (async () => {
       try {
         const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        if (!session) {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+        if (!active) return;
+        if (userError) throw userError;
+        if (!user) {
           router.replace("/login");
           return;
         }
-        setUserId(session.user.id);
-        setSessionId(session.access_token);
+
+        setUserId(user.id);
+        setEmail(user.email ?? "");
 
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
           .select("mfa_method")
-          .eq("id", session.user.id)
-          .maybeSingle();
+          .eq("id", user.id)
+          .single();
+
+        if (!active) return;
         if (profileError) throw profileError;
 
-        const m = ((profile as { mfa_method?: string | null } | null)?.mfa_method) ?? "none";
+        const mfaMethod =
+          (profile as { mfa_method?: string | null } | null)?.mfa_method ?? null;
 
-        if (m === "none") {
-          markTwoFactorVerified(session.user.id);
-          router.replace(next);
+        if (mfaMethod !== "email") {
+          if (typeof window !== "undefined") {
+            window.sessionStorage.setItem("lm_2fa_verified_for", user.id);
+            window.sessionStorage.removeItem("lm_2fa_pending");
+          }
+          markTwoFactorVerified(user.id);
+          router.replace("/dashboard");
           return;
         }
 
-        // Active 2FA (including mfa_method === 'email') must always verify
-        // here; never auto-redirect to the dashboard from a stale flag.
-        setMethod(m === "totp" ? "totp" : "email");
-
-        if (m === "totp") {
-          const { data: factors } = await supabase.auth.mfa.listFactors();
-          const totp = factors?.totp?.find((factor) => factor.status === "verified");
-          setFactorId(totp?.id ?? "");
+        if (!user.email) {
+          throw new Error("Missing email for 2FA verification.");
+        }
+        if (!autoSentOtpRef.current) {
+          autoSentOtpRef.current = true;
+          // Do not drop OTP errors on Strict Mode's first effect cleanup.
+          await sendEmailOtp(user.email);
         }
       } catch (loadError) {
-        setFb({
-          kind: "error",
-          label: t("err_load"),
-          raw: rawReason(loadError),
-        });
+        if (active) {
+          setFb({
+            kind: "error",
+            label: t("err_load"),
+            raw: rawReason(loadError),
+          });
+        }
       } finally {
-        setChecking(false);
+        if (active) setChecking(false);
       }
     })();
+
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   useEffect(() => {
@@ -87,61 +124,37 @@ export default function Verify2faPage() {
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  async function sendCode() {
-    setFb(null);
-    try {
-      const { error: rpcError } = await supabase.rpc("request_2fa_code", {
-        p_locale: locale,
-      });
-      if (rpcError) throw rpcError;
-      setCooldown(30);
-    } catch (sendError) {
-      setFb({
-        kind: "error",
-        label: t("err_save"),
-        raw: rawReason(sendError),
-      });
+  async function resendEmailCode() {
+    if (cooldown > 0 || !email) return;
+    const sent = await sendEmailOtp(email);
+    if (sent) {
+      setFb({ kind: "success", label: t("saved") });
     }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const requiredLength = method === "totp" ? 6 : 8;
-    if (code.trim().length < requiredLength) return;
+    if (code.trim().length < 8) return;
     setFb(null);
     setLoading(true);
 
     try {
-      if (method === "email") {
-        const { data, error: rpcError } = await supabase.rpc("verify_2fa_code", {
-          p_code: code,
-          p_session_id: sessionId,
+      if (!email) throw new Error("Missing email for 2FA verification.");
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        email,
+        token: code.trim(),
+        type: "email",
+      });
+      if (verifyError) {
+        setFb({
+          kind: "error",
+          label: t("invalid_code"),
+          raw: rawReason(verifyError),
         });
-        if (rpcError) throw rpcError;
-        if (data === true) {
-          markTwoFactorVerified(userId);
-          router.replace(nextPath);
-          return;
-        }
-        setFb({ kind: "error", label: t("invalid_code") });
-      } else if (method === "totp") {
-        const { data: challenge, error: challengeError } =
-          await supabase.auth.mfa.challenge({ factorId });
-        if (challengeError) throw challengeError;
-
-        const { error: verifyError } = await supabase.auth.mfa.verify({
-          factorId,
-          challengeId: challenge.id,
-          code,
-        });
-        if (verifyError) {
-          setFb({ kind: "error", label: t("invalid_code") });
-          return;
-        }
-        markTwoFactorVerified(userId);
-        router.replace(nextPath);
-      } else {
-        router.replace(nextPath);
+        return;
+      }
+      if (userId) {
+        completeVerification(userId);
       }
     } catch (submitError) {
       setFb({
@@ -157,19 +170,18 @@ export default function Verify2faPage() {
   return (
     <VerificationCodeCard
       title={t("verify_title")}
-      description={
-        method === "totp" ? t("auth.totpHint") : t("auth.verificationCodeHint")
-      }
+      description={t("auth.verificationCodeHint")}
       code={code}
       onCodeChange={setCode}
-      codeLength={method === "totp" ? 6 : 8}
+      codeLength={8}
       loading={loading}
       checking={checking}
       submitLabel={t("auth.verify")}
       onSubmit={handleSubmit}
       feedback={fb}
-      onResend={method === "email" ? sendCode : undefined}
+      onResend={resendEmailCode}
       resendSeconds={cooldown}
+      resendLabel={t("resend")}
     />
   );
 }

@@ -66,7 +66,7 @@ export async function saveProfile(
 
   if ("mfa_method" in fields) {
     const method = fields.mfa_method;
-    if (method !== null && method !== "email" && method !== "totp") {
+    if (method !== "email" && method !== "none") {
       return {
         ok: false,
         error: `mfa_method: "${String(method)}" is not a valid 2FA method`,

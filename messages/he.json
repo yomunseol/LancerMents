@@ -94,7 +94,6 @@
   "two_factor": "אימות דו-שלבי",
   "method_none": "ללא 2FA",
   "method_email": "קוד בדוא״ל",
-  "method_totp": "אפליקציית אימות",
   "sessions": "הפעלות פעילות",
   "this_device": "מכשיר זה",
   "revoke": "בטל",
@@ -196,7 +195,6 @@
   "identity": "זהות",
   "plan": "תוכנית",
   "copy": "העתק",
-  "qr_alt": "קוד QR של האפליקציה המאמתת",
   "workspace_name": "שם סביבת העבודה",
   "search_docs": "חיפוש במסמכים",
   "search_docs_hint": "חיפוש במסמכים…",
@@ -656,7 +654,6 @@
     "verificationCodeHint": "הזן את קוד האימות בן 8 הספרות שנשלח לדוא״ל שלך.",
     "verificationCodeSent": "שלחנו קוד אימות בן 8 ספרות אל {email}. הזן אותו למטה כדי לאמת.",
     "emailCodeHint": "קוד בן 8 ספרות נשלח בדוא״ל בכל התחברות.",
-    "totpHint": "הזן את הקוד בן 6 הספרות מאפליקציית האימות.",
     "verify": "אמת",
     "verifying": "מאמת…",
     "resendIn": "שלח שוב בעוד {seconds} שניות",
@@ -678,5 +675,7 @@
   "collapse_sidebar": "כווץ סרגל צד",
   "expand_sidebar": "הרחב סרגל צד",
   "sidebar_plan_free": "חינם",
-  "active_email_2fa": "פעיל: אימות דו-שלבי בדוא״ל"
+  "active_email_2fa": "פעיל: אימות דו-שלבי בדוא״ל",
+  "enable_email_2fa": "הפעל אימות דו-שלבי בדוא״ל",
+  "disable_email_2fa": "השבת אימות דו-שלבי בדוא״ל"
 }

@@ -719,7 +719,7 @@ function DashboardMfaGate({ children }: { children: React.ReactNode }) {
         } = await supabase.auth.getUser();
         if (!active) return;
         if (userError || !user) {
-          setAllowed(true);
+          router.replace("/login");
           return;
         }
 
@@ -733,7 +733,7 @@ function DashboardMfaGate({ children }: { children: React.ReactNode }) {
 
         const mfaMethod = (profile as { mfa_method?: string | null } | null)
           ?.mfa_method;
-        if (mfaMethod === "email" || mfaMethod === "totp") {
+        if (mfaMethod === "email") {
           const verifiedFor = window.sessionStorage.getItem("lm_2fa_verified_for");
           if (verifiedFor !== user.id) {
             setAllowed(false);
@@ -742,8 +742,9 @@ function DashboardMfaGate({ children }: { children: React.ReactNode }) {
           }
         }
         setAllowed(true);
-      } catch {
-        if (active) setAllowed(true);
+      } catch (gateError) {
+        console.error("[dashboard] 2FA gate check failed", gateError);
+        if (active) setAllowed(false);
       }
     })();
 

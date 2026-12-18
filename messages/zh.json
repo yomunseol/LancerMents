@@ -94,7 +94,6 @@
   "two_factor": "双因素认证",
   "method_none": "无 2FA",
   "method_email": "邮箱代码",
-  "method_totp": "验证器应用",
   "sessions": "活跃会话",
   "this_device": "此设备",
   "revoke": "撤销",
@@ -196,7 +195,6 @@
   "identity": "身份",
   "plan": "计划",
   "copy": "复制",
-  "qr_alt": "身份验证器二维码",
   "workspace_name": "工作区名称",
   "search_docs": "搜索文档",
   "search_docs_hint": "搜索文档…",
@@ -656,7 +654,6 @@
     "verificationCodeHint": "输入发送到您邮箱的 8 位验证码。",
     "verificationCodeSent": "我们已向 {email} 发送了 8 位验证码。请在下方输入以完成验证。",
     "emailCodeHint": "每次登录都会通过邮件发送 8 位代码。",
-    "totpHint": "输入身份验证器应用中的 6 位验证码。",
     "verify": "验证",
     "verifying": "验证中…",
     "resendIn": "{seconds} 秒后重新发送",
@@ -678,5 +675,7 @@
   "collapse_sidebar": "收起侧边栏",
   "expand_sidebar": "展开侧边栏",
   "sidebar_plan_free": "免费",
-  "active_email_2fa": "已启用：邮箱 2FA"
+  "active_email_2fa": "已启用：邮箱 2FA",
+  "enable_email_2fa": "启用邮箱 2FA",
+  "disable_email_2fa": "停用邮箱 2FA"
 }
