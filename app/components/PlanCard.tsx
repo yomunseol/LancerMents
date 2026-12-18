@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import type { CanonicalPlan } from "@/lib/profile";
 import type { PlanDef } from "@/lib/plans";
 
 function CheckIcon() {
@@ -50,6 +51,8 @@ export default function PlanCard({
   onSelect,
   current = false,
   compact = false,
+  signedIn = false,
+  currentPlan = null,
 }: {
   plan: PlanDef;
   annual?: boolean;
@@ -57,10 +60,14 @@ export default function PlanCard({
   onSelect?: (slug: string) => void;
   current?: boolean;
   compact?: boolean;
+  signedIn?: boolean;
+  currentPlan?: CanonicalPlan | null;
 }) {
   const t = useTranslations();
   const price = annual ? plan.annual : plan.monthly;
   const emphasized = plan.popular || selected;
+  const isCurrentPlan = signedIn && currentPlan === plan.slug;
+  const switchHref = `/onboarding?edit=1&from=${encodeURIComponent("/#pricing")}`;
 
   const classes = `relative flex w-full flex-col rounded-2xl border border-[#E2D8E0] bg-white text-left transition-all duration-200 dark:border-white/[0.08] dark:bg-[#141216] ${
     compact ? "p-5" : "p-6"
@@ -132,7 +139,25 @@ export default function PlanCard({
 
       {!onSelect && (
         <div className="mt-auto pt-6">
-          {plan.comingSoon ? (
+          {signedIn ? (
+            isCurrentPlan ? (
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="w-full cursor-not-allowed rounded-lg border border-[#E2D8E0] px-4 py-2.5 text-sm font-semibold text-[#151115]/50 opacity-60 dark:border-[#4A2E46] dark:text-[#DFD8DD]"
+              >
+                {t("current_plan")}
+              </button>
+            ) : (
+              <Link
+                href={switchHref}
+                className="block w-full rounded-lg bg-[#85587D] px-4 py-2.5 text-center text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 dark:bg-[#D8A8D3] dark:text-[#151115]"
+              >
+                {t("switch_to_plan", { plan: plan.name })}
+              </Link>
+            )
+          ) : plan.comingSoon ? (
             <button
               type="button"
               disabled

@@ -8,9 +8,11 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
-import { useWorkspace } from "../WorkspaceContext";
-
-const DEFAULT_WS_KEY = "lancermonts.defaultWorkspaceId";
+import {
+  ACTIVE_WORKSPACE_KEY,
+  DEFAULT_WORKSPACE_KEY,
+  useWorkspace,
+} from "../WorkspaceContext";
 
 const fieldClass =
   "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/80 dark:focus:ring-[#120D11]";
@@ -35,7 +37,7 @@ function SectionCard({
 export default function SettingsPage() {
   const router = useRouter();
   const t = useTranslations();
-  const { workspaces, activeWorkspace, refreshWorkspaces } = useWorkspace();
+  const { workspaces, activeWorkspace, refreshWorkspaces, switchWorkspace } = useWorkspace();
 
   const [defaultWorkspace, setDefaultWorkspace] = useState("");
   const [renameValue, setRenameValue] = useState("");
@@ -47,7 +49,7 @@ export default function SettingsPage() {
   const [dangerBusy, setDangerBusy] = useState(false);
 
   useEffect(() => {
-    setDefaultWorkspace(window.localStorage.getItem(DEFAULT_WS_KEY) ?? "");
+    setDefaultWorkspace(window.localStorage.getItem(DEFAULT_WORKSPACE_KEY) ?? "");
   }, []);
 
   useEffect(() => {
@@ -56,7 +58,13 @@ export default function SettingsPage() {
 
   function chooseDefaultWorkspace(id: string) {
     setDefaultWorkspace(id);
-    window.localStorage.setItem(DEFAULT_WS_KEY, id);
+    if (id) {
+      window.localStorage.setItem(DEFAULT_WORKSPACE_KEY, id);
+      switchWorkspace(id);
+    } else {
+      window.localStorage.removeItem(DEFAULT_WORKSPACE_KEY);
+      window.localStorage.removeItem(ACTIVE_WORKSPACE_KEY);
+    }
   }
 
   async function handleRename() {

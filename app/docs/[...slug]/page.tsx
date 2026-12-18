@@ -14,11 +14,6 @@ import LocalizedDocBody, {
   localizedHeadings,
 } from "../localized-docs";
 
-const TOC_LABEL = "On This Page";
-const PREV_LABEL = "Previous";
-const NEXT_LABEL = "Next";
-const NAV_LABEL = "Documentation pages";
-const SUPPORT_TEXT = "Need help? Email";
 const SUPPORT_EMAIL = "support@lancerments.online";
 
 type Params = { params: Promise<{ slug: string[] }> };
@@ -87,13 +82,13 @@ export default async function DocPage({ params }: Params) {
           <Feedback page={slug} />
 
           <nav
-            aria-label={NAV_LABEL}
+            aria-label={t("docs_pages_nav")}
             className="mt-10 flex flex-wrap justify-between gap-4 border-t border-[#E2D8E0] pt-6 dark:border-[#4A2E46]"
           >
             {prev ? (
               <Link href={`/docs/${prev.slug}`} className="group max-w-[45%]">
                 <span className="block text-[11px] font-semibold tracking-widest text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
-                  {PREV_LABEL}
+                  {t("docs_previous")}
                 </span>
                 <span className="mt-1 block text-sm font-medium text-[#1A1318] group-hover:underline dark:text-[#F8F2F6]">
                   ← {docTitle(prev, t)}
@@ -108,7 +103,7 @@ export default async function DocPage({ params }: Params) {
                 className="group ml-auto max-w-[45%] text-right"
               >
                 <span className="block text-[11px] font-semibold tracking-widest text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
-                  {NEXT_LABEL}
+                  {t("docs_next")}
                 </span>
                 <span className="mt-1 block text-sm font-medium text-[#1A1318] group-hover:underline dark:text-[#F8F2F6]">
                   {docTitle(next, t)} →
@@ -118,7 +113,7 @@ export default async function DocPage({ params }: Params) {
           </nav>
 
           <div className="mt-8 rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 text-sm text-[#5E4D57] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#C4B0BC] dark:opacity-100">
-            {SUPPORT_TEXT}{" "}
+            {t("docs_need_help")}{" "}
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
               className="font-medium text-[#1A1318] hover:underline dark:text-[#F8F2F6]"
@@ -132,7 +127,7 @@ export default async function DocPage({ params }: Params) {
           <aside className="hidden xl:block">
             <div className="sticky top-24">
               <p className="text-[11px] font-semibold tracking-widest text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
-                {TOC_LABEL}
+                {t("docs_on_this_page")}
               </p>
               <ul className="mt-3 flex flex-col gap-2 border-l border-[#E2D8E0] pl-3 dark:border-[#4A2E46]">
                 {headings.map((heading) => (

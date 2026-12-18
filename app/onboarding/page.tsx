@@ -22,23 +22,23 @@ type BusinessType = {
 const BUSINESS_TYPES: BusinessType[] = [
   {
     id: "content-creator",
-    title: "Content Creator",
-    description: "For creators managing brands, sponsors, and drops",
+    title: "bt_content_creator",
+    description: "bt_content_creator_desc",
   },
   {
     id: "freelance-artist",
-    title: "Freelance Artist",
-    description: "For artists juggling commissions and clients",
+    title: "bt_freelance_artist",
+    description: "bt_freelance_artist_desc",
   },
   {
     id: "sole-entrepreneur",
-    title: "Sole Entrepreneur",
-    description: "For founders running invoicing and pipeline solo",
+    title: "bt_sole_entrepreneur",
+    description: "bt_sole_entrepreneur_desc",
   },
   {
     id: "team-company",
-    title: "Team Company",
-    description: "For small teams coordinating workspaces and roles",
+    title: "bt_team_company",
+    description: "bt_team_company_desc",
   },
 ];
 
@@ -148,7 +148,7 @@ export default function OnboardingPage() {
 
       const currentLocale =
         (typeof document !== "undefined"
-          ? document.cookie.match(/NEXT_LOCALE=([^;]+)/)?.[1]
+          ? document.cookie.match(/lm_locale=([^;]+)/)?.[1]
           : null) ??
         (typeof window !== "undefined"
           ? window.localStorage.getItem("lancermonts.locale")
@@ -173,7 +173,7 @@ export default function OnboardingPage() {
   if (checking) {
     return (
       <main className="mx-auto max-w-4xl px-6 py-20">
-        <p className="text-sm opacity-50">Loading…</p>
+        <p className="text-sm opacity-50">{t("loading")}</p>
       </main>
     );
   }
@@ -181,7 +181,7 @@ export default function OnboardingPage() {
   return (
     <main className="mx-auto max-w-4xl px-6 py-20">
       <p className="mb-2 text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
-        Step {step} of 2
+        {t("onboarding_step", { step })}
       </p>
       <div className="h-1 w-full rounded-md bg-[#E2D8E0] dark:bg-[#4A2E46]">
         <div
@@ -197,7 +197,7 @@ export default function OnboardingPage() {
             {t("work_title")}
           </h1>
           <p className="mt-2 opacity-70">
-            {"We'll tailor your workspace to fit your workflow."}
+            {t("work_sub")}
           </p>
 
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -212,10 +212,10 @@ export default function OnboardingPage() {
                   className={`${CARD_BASE} ${businessCardClass(selected)}`}
                 >
                   <span className="block text-lg font-bold text-[#151115] dark:text-[#F8F4F7]">
-                    {type.title}
+                    {t(type.title)}
                   </span>
                   <span className="mt-1 block text-sm opacity-70">
-                    {type.description}
+                    {t(type.description)}
                   </span>
                 </button>
               );

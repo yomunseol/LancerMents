@@ -8,6 +8,8 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
+import VerificationCodeCard from "@/app/components/VerificationCodeCard";
+import { markTwoFactorVerified } from "@/app/components/useAuthState";
 
 export default function Verify2faPage() {
   const t = useTranslations();
@@ -15,14 +17,15 @@ export default function Verify2faPage() {
   const router = useRouter();
 
   const [method, setMethod] = useState<"email" | "totp" | null>(null);
+  const [userId, setUserId] = useState("");
   const [sessionId, setSessionId] = useState("");
   const [factorId, setFactorId] = useState("");
   const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [nextPath, setNextPath] = useState("/dashboard");
   const [fb, setFb] = useState<FeedbackState>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     (async () => {
@@ -39,21 +42,26 @@ export default function Verify2faPage() {
           router.replace("/login");
           return;
         }
+        setUserId(session.user.id);
         setSessionId(session.access_token);
 
-        const { data: profile } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from("profiles")
           .select("mfa_method")
           .eq("id", session.user.id)
           .maybeSingle();
+        if (profileError) throw profileError;
 
         const m = ((profile as { mfa_method?: string | null } | null)?.mfa_method) ?? "none";
 
         if (m === "none") {
+          markTwoFactorVerified(session.user.id);
           router.replace(next);
           return;
         }
 
+        // Active 2FA (including mfa_method === 'email') must always verify
+        // here; never auto-redirect to the dashboard from a stale flag.
         setMethod(m === "totp" ? "totp" : "email");
 
         if (m === "totp") {
@@ -68,7 +76,7 @@ export default function Verify2faPage() {
           raw: rawReason(loadError),
         });
       } finally {
-        setLoading(false);
+        setChecking(false);
       }
     })();
   }, [router]);
@@ -86,7 +94,6 @@ export default function Verify2faPage() {
         p_locale: locale,
       });
       if (rpcError) throw rpcError;
-      setSent(true);
       setCooldown(30);
     } catch (sendError) {
       setFb({
@@ -99,6 +106,8 @@ export default function Verify2faPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const requiredLength = method === "totp" ? 6 : 8;
+    if (code.trim().length < requiredLength) return;
     setFb(null);
     setLoading(true);
 
@@ -110,6 +119,7 @@ export default function Verify2faPage() {
         });
         if (rpcError) throw rpcError;
         if (data === true) {
+          markTwoFactorVerified(userId);
           router.replace(nextPath);
           return;
         }
@@ -128,6 +138,7 @@ export default function Verify2faPage() {
           setFb({ kind: "error", label: t("invalid_code") });
           return;
         }
+        markTwoFactorVerified(userId);
         router.replace(nextPath);
       } else {
         router.replace(nextPath);
@@ -143,76 +154,22 @@ export default function Verify2faPage() {
     }
   }
 
-  const inputClass =
-    "w-full max-w-[280px] mx-auto rounded-xl border border-[#E2D8E0] bg-[#F8F4F7] px-4 py-4 text-center font-mono text-2xl tracking-[0.5em] text-[#151115] outline-none transition-all duration-200 focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#D8A8D3] dark:text-[#120D11] dark:focus:ring-[#120D11]";
-
   return (
-    <main className="mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
-          {t("verify_title")}
-        </h1>
-        <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
-          {t("verify_subtitle")}
-        </p>
-      </div>
-
-      {loading ? (
-        <p className="py-8 text-center text-sm opacity-50">{t("loading")}</p>
-      ) : (
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col items-center gap-4">
-          {method === "email" && !sent && (
-            <button
-              type="button"
-              onClick={sendCode}
-              className="w-full max-w-[280px] rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11]"
-            >
-              {t("resend")}
-            </button>
-          )}
-
-          {(method === "totp" || sent) && (
-            <>
-              <input
-                inputMode="numeric"
-                required
-                maxLength={6}
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                placeholder="000000"
-                className={inputClass}
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full max-w-[280px] rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11]"
-              >
-                {t("continue")}
-              </button>
-            </>
-          )}
-
-          {method === "email" && sent && (
-            <button
-              type="button"
-              onClick={sendCode}
-              disabled={cooldown > 0}
-              className="text-sm font-medium text-[#151115] transition-all duration-200 hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#F8F4F7]"
-            >
-              {cooldown > 0 ? `${t("resend")} (${cooldown}s)` : t("resend")}
-            </button>
-          )}
-
-          {fb && (
-            <FeedbackBanner
-              kind={fb.kind}
-              label={fb.label}
-              raw={fb.raw}
-              onRetry={fb.onRetry}
-            />
-          )}
-        </form>
-      )}
-    </main>
+    <VerificationCodeCard
+      title={t("verify_title")}
+      description={
+        method === "totp" ? t("auth.totpHint") : t("auth.verificationCodeHint")
+      }
+      code={code}
+      onCodeChange={setCode}
+      codeLength={method === "totp" ? 6 : 8}
+      loading={loading}
+      checking={checking}
+      submitLabel={t("auth.verify")}
+      onSubmit={handleSubmit}
+      feedback={fb}
+      onResend={method === "email" ? sendCode : undefined}
+      resendSeconds={cooldown}
+    />
   );
 }

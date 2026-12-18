@@ -12,13 +12,12 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
+import VerificationCodeCard from "@/app/components/VerificationCodeCard";
 
 const fieldClass =
   "w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-4 py-3 text-sm text-[#1A1318] placeholder:text-[#7E4E68]/70 focus:outline-none focus:ring-2 focus:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:ring-[#E2B4CC]/40";
 const primaryButtonClass =
   "w-full rounded-lg bg-[#7E4E68] px-4 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] dark:opacity-100";
-const otpInputClass =
-  "w-full max-w-[280px] mx-auto rounded-xl border border-[#E2B4CC]/25 bg-[#F8F4F7] px-4 py-4 text-center font-mono text-2xl tracking-[0.5em] text-[#1A1318] outline-none focus:ring-2 focus:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:focus:ring-[#E2B4CC]/40";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -83,7 +82,7 @@ export default function SignupPage() {
   async function handleVerify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const token = otpCode.trim();
-    if (token.length < 6) return;
+    if (token.length < 8) return;
     setFb(null);
     setLoading(true);
 
@@ -121,145 +120,101 @@ export default function SignupPage() {
     setFb({ kind: "success", label: t("saved") });
   }
 
+  if (step === "otp") {
+    return (
+      <VerificationCodeCard
+        title={t("verify_title")}
+        description={t("auth.verificationCodeSent", { email })}
+        code={otpCode}
+        onCodeChange={setOtpCode}
+        codeLength={8}
+        loading={loading}
+        submitLabel={t("auth.verify")}
+        onSubmit={handleVerify}
+        feedback={fb}
+        onResend={handleResend}
+        resendSeconds={resendIn}
+      />
+    );
+  }
+
   return (
     <div className="mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
-      {step === "credentials" ? (
-        <>
-          <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
-            {t("signup_title")}
-          </h1>
-          <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
-            {t("signup_sub")}
-          </p>
+      <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+        {t("signup_title")}
+      </h1>
+      <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
+        {t("signup_sub")}
+      </p>
 
-          <form onSubmit={handleSignup} className="mt-6 flex flex-col gap-4">
-            <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
-              {t("email")}
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                className={fieldClass}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
-              {t("password")}
-              <input
-                type="password"
-                required
-                minLength={6}
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="••••••••"
-                className={fieldClass}
-              />
-            </label>
-            <PasswordStrengthBar password={password} />
-            <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
-              {t("confirm_password")}
-              <input
-                type="password"
-                required
-                minLength={6}
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                placeholder="••••••••"
-                className={fieldClass}
-              />
-            </label>
+      <form onSubmit={handleSignup} className="mt-6 flex flex-col gap-4">
+        <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+          {t("email")}
+          <input
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="you@example.com"
+            className={fieldClass}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+          {t("password")}
+          <input
+            type="password"
+            required
+            minLength={6}
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="••••••••"
+            className={fieldClass}
+          />
+        </label>
+        <PasswordStrengthBar password={password} />
+        <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+          {t("confirm_password")}
+          <input
+            type="password"
+            required
+            minLength={6}
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            placeholder="••••••••"
+            className={fieldClass}
+          />
+        </label>
 
-            <button
-              type="submit"
-              disabled={loading || getPasswordStrength(password) < 3}
-              className={primaryButtonClass}
-            >
-              {loading ? t("loading") : t("signup")}
-            </button>
+        <button
+          type="submit"
+          disabled={loading || getPasswordStrength(password) < 3}
+          className={primaryButtonClass}
+        >
+          {loading ? t("loading") : t("signup")}
+        </button>
 
-            {fb && (
-              <FeedbackBanner
-                kind={fb.kind}
-                label={fb.label}
-                raw={fb.raw}
-                onRetry={fb.onRetry}
-              />
-            )}
-          </form>
+        {fb && (
+          <FeedbackBanner
+            kind={fb.kind}
+            label={fb.label}
+            raw={fb.raw}
+            onRetry={fb.onRetry}
+          />
+        )}
+      </form>
 
-          <p className="mt-6 text-sm text-[#151115]/70 dark:text-white/75">
-            Already have an account?{" "}
-            <Link
-              href="/login"
-              className="font-medium text-[#151115] hover:underline dark:text-[#F8F4F7]"
-            >
-              {t("login")}
-            </Link>
-          </p>
-        </>
-      ) : (
-        <>
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
-              {t("verify_title")}
-            </h1>
-            <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
-              We sent an 8-digit verification code to{" "}
-              <span className="font-medium text-[#151115] dark:text-[#F8F4F7]">
-                {email}
-              </span>
-              . Enter it below to verify.
-            </p>
-          </div>
-
-          <form
-            onSubmit={handleVerify}
-            className="mt-6 flex flex-col items-center gap-4"
-          >
-            <input
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              required
-              maxLength={8}
-              value={otpCode}
-              onChange={(event) => setOtpCode(event.target.value.slice(0, 8))}
-              placeholder="12345678"
-              className={otpInputClass}
-            />
-            <button
-              type="submit"
-              disabled={loading || otpCode.trim().length < 6}
-              className={`max-w-[280px] ${primaryButtonClass}`}
-            >
-              {loading ? t("loading") : "Verify"}
-            </button>
-
-            {fb && (
-              <FeedbackBanner
-                kind={fb.kind}
-                label={fb.label}
-                raw={fb.raw}
-                onRetry={fb.onRetry}
-              />
-            )}
-          </form>
-
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={resendIn > 0}
-              className="text-sm font-medium text-[#151115] transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#F8F4F7]"
-            >
-              {resendIn > 0 ? `Resend in ${resendIn}s...` : "Didn't get the code? Resend"}
-            </button>
-          </div>
-        </>
-      )}
+      <p className="mt-6 text-sm text-[#151115]/70 dark:text-white/75">
+        Already have an account?{" "}
+        <Link
+          href="/login"
+          className="font-medium text-[#151115] hover:underline dark:text-[#F8F4F7]"
+        >
+          {t("login")}
+        </Link>
+      </p>
     </div>
   );
 }

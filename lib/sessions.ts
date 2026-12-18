@@ -46,27 +46,8 @@ export function parseUserAgent(ua: string) {
   return { browser, os, device };
 }
 
-export async function fetchLocation(): Promise<{ location: string; ip: string | null }> {
-  try {
-    const response = await fetch("https://ipapi.co/json/");
-    const data = (await response.json()) as {
-      city?: string;
-      country_name?: string;
-      ip?: string;
-    };
-    const parts = [data.city, data.country_name].filter(Boolean);
-    return {
-      location: parts.length > 0 ? parts.join(", ") : "Unknown location",
-      ip: data.ip ?? null,
-    };
-  } catch {
-    return { location: "Unknown location", ip: null };
-  }
-}
-
 export async function trackSession(sessionId: string, userId: string) {
   const { browser, os, device } = parseUserAgent(navigator.userAgent);
-  const { location, ip } = await fetchLocation();
 
   return supabase.from("session_ledger").upsert(
     {
@@ -75,8 +56,6 @@ export async function trackSession(sessionId: string, userId: string) {
       device,
       browser,
       os,
-      location,
-      ip,
       last_active: new Date().toISOString(),
       revoked: false,
     },

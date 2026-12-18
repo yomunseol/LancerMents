@@ -27,7 +27,8 @@ type WorkspaceContextValue = {
   error: string | null;
 };
 
-const STORAGE_KEY = "lm_active_ws";
+export const ACTIVE_WORKSPACE_KEY = "lm_active_ws";
+export const DEFAULT_WORKSPACE_KEY = "lancermonts.defaultWorkspaceId";
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
@@ -82,7 +83,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       const stored =
         typeof window === "undefined"
           ? null
-          : window.localStorage.getItem(STORAGE_KEY);
+          : window.localStorage.getItem(ACTIVE_WORKSPACE_KEY);
+      const storedDefault =
+        typeof window === "undefined"
+          ? null
+          : window.localStorage.getItem(DEFAULT_WORKSPACE_KEY);
 
       // Clamp a stale id (e.g. a deleted test user's workspace) out of storage.
       if (
@@ -90,13 +95,24 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         !rows.some((row) => row.id === stored) &&
         typeof window !== "undefined"
       ) {
-        window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(ACTIVE_WORKSPACE_KEY);
+      }
+      if (
+        storedDefault &&
+        !rows.some((row) => row.id === storedDefault) &&
+        typeof window !== "undefined"
+      ) {
+        window.localStorage.removeItem(DEFAULT_WORKSPACE_KEY);
       }
 
-      const next = rows.find((row) => row.id === stored)?.id ?? rows[0]?.id ?? null;
+      // Explicit session override wins; otherwise fall back to the saved
+      // default workspace before picking the first available row.
+      const storedValid = rows.find((row) => row.id === stored)?.id ?? null;
+      const defaultValid = rows.find((row) => row.id === storedDefault)?.id ?? null;
+      const next = storedValid ?? defaultValid ?? rows[0]?.id ?? null;
       setActiveId(next);
       if (next && typeof window !== "undefined") {
-        window.localStorage.setItem(STORAGE_KEY, next);
+        window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, next);
       }
     } catch (loadError) {
       setError(rawReason(loadError));
@@ -112,7 +128,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const switchWorkspace = useCallback((id: string) => {
     setActiveId(id);
     if (typeof window !== "undefined") {
-      window.localStorage.setItem(STORAGE_KEY, id);
+      window.localStorage.setItem(ACTIVE_WORKSPACE_KEY, id);
     }
   }, []);
 

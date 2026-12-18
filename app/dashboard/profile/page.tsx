@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
-import { canonicalPlan, type CanonicalPlan } from "@/lib/profile";
+import { canonicalPlan, saveProfile, type CanonicalPlan } from "@/lib/profile";
 import { PLAN_TIERS } from "@/lib/plans";
 import FeedbackBanner, {
   rawReason,
@@ -73,11 +73,8 @@ export default function ProfilePage() {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) throw new Error("Your session expired. Please sign in again.");
-        const { error: updateError } = await supabase
-          .from("profiles")
-          .update(patch)
-          .eq("id", user.id);
-        if (updateError) throw updateError;
+        const result = await saveProfile(user.id, patch);
+        if (!result.ok) throw new Error(result.error);
         await refresh();
         setFb({ kind: "success", label: t("saved") });
       } catch (saveError) {

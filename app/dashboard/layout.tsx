@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getStoredTheme, resolveDark, setTheme } from "@/lib/theme";
 import { NAV_GROUPS, isNavLocked, type NavIcon } from "./nav-config";
@@ -14,6 +15,15 @@ import { CollabDockProvider } from "./CollabDockContext";
 import CornerDock from "@/app/components/CornerDock";
 import ClientsSubNav from "@/app/components/ClientsSubNav";
 import LancerMentsLogoMark from "@/app/components/LancerMentsLogoMark";
+import { PLAN_TIERS } from "@/lib/plans";
+
+const SIDEBAR_COLLAPSED_KEY = "lm_sidebar_collapsed";
+const SIDEBAR_WIDTH_KEY = "lm_sidebar_width";
+const SIDEBAR_DEFAULT_WIDTH = 240;
+const SIDEBAR_MIN_WIDTH = 210;
+const SIDEBAR_MAX_WIDTH = 340;
+const SIDEBAR_COLLAPSE_THRESHOLD = 185;
+const SIDEBAR_RESTORE_MIN_WIDTH = 220;
 
 const ICON_PATHS: Record<NavIcon, string> = {
   dashboard: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
@@ -469,11 +479,23 @@ function MobileThemeToggle() {
   );
 }
 
-function SidebarNavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarNavLinks({
+  onNavigate,
+  narrow = false,
+}: {
+  onNavigate?: () => void;
+  narrow?: boolean;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations();
   const { planCanonical } = useProfile();
+  const activePlanName = planCanonical
+    ? PLAN_TIERS.find((plan) => plan.slug === planCanonical)?.name
+    : null;
+  const footerBadge = narrow
+    ? (activePlanName ?? t("sidebar_plan_free"))
+    : t("public_beta_free");
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -526,15 +548,15 @@ function SidebarNavLinks({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </nav>
 
-      <p className="mt-4 px-1 text-xs text-[#151115]/80 dark:text-white/75">
-        Public beta · Free
+      <p className="mt-4 inline-flex w-fit max-w-full items-center whitespace-nowrap rounded-full border border-[#E2D8E0] px-2.5 py-1 text-[11px] font-semibold text-[#151115]/80 dark:border-[#4A2E46] dark:text-white/75">
+        {footerBadge}
       </p>
 
       <div className="mt-3">
         <button
           type="button"
           onClick={handleLogout}
-          className="min-h-11 w-full rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+          className="min-h-11 w-full whitespace-nowrap rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
         >
           {t("logout")}
         </button>
@@ -543,26 +565,84 @@ function SidebarNavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function Sidebar() {
+function Sidebar({
+  width,
+  collapsed,
+  resizing,
+  onCollapse,
+  onResizeStart,
+}: {
+  width: number;
+  collapsed: boolean;
+  resizing: boolean;
+  onCollapse: () => void;
+  onResizeStart: (event: React.PointerEvent<HTMLDivElement>) => void;
+}) {
   const t = useTranslations();
+  const tight = width < 260;
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-e border-[#E2D8E0] bg-[#FFFFFF] p-6 md:flex dark:border-[#4A2E46] dark:bg-[#221C21]">
-      <div className="flex items-center justify-between gap-2 pt-5 pb-3">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5">
-          <LancerMentsLogoMark alt="" className="h-6 w-6 shrink-0 rounded-md object-contain" />
-          <span className="truncate text-xl font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
-            LancerMents
-          </span>
-        </Link>
-        <NotificationsBell />
+    <aside
+      style={{ width: collapsed ? 0 : `${width}px` }}
+      className={`relative sticky top-0 hidden h-screen shrink-0 overflow-hidden bg-[#FFFFFF] lg:flex dark:bg-[#221C21] ${
+        resizing && !collapsed ? "" : "transition-all duration-200"
+      } ${
+        collapsed
+          ? "w-0 overflow-hidden border-r-0 opacity-0 pointer-events-none"
+          : "border-r border-[#E2D8E0] opacity-100 dark:border-[#4A2E46]"
+      }`}
+    >
+      <div
+        className={`flex h-full min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden ${
+          tight ? "p-3" : "p-6"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2 pt-5 pb-3">
+          <Link
+            href="/"
+            className={`flex shrink-0 items-center ${tight ? "gap-1.5" : "gap-2.5"}`}
+          >
+            <LancerMentsLogoMark
+              alt=""
+              className={`shrink-0 rounded-md object-contain ${
+                tight ? "h-5 w-5" : "h-6 w-6"
+              }`}
+            />
+            <span
+              className={`whitespace-nowrap font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7] ${
+                tight ? "text-base" : "text-xl"
+              }`}
+            >
+              LancerMents
+            </span>
+          </Link>
+          <div className="flex shrink-0 items-center gap-1">
+            <NotificationsBell />
+            <button
+              type="button"
+              onClick={onCollapse}
+              aria-label={t("collapse_sidebar")}
+              title={t("collapse_sidebar")}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2D8E0] text-[#151115]/70 transition-colors duration-200 hover:bg-[#151115]/5 hover:text-[#151115] dark:border-[#4A2E46] dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-[#F8F4F7]"
+            >
+              <PanelLeftClose size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <WorkspaceSwitcher />
+        </div>
+
+        <SidebarNavLinks narrow={width < 250} />
       </div>
 
-      <div className="mt-6">
-        <WorkspaceSwitcher />
-      </div>
-
-      <SidebarNavLinks />
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        onPointerDown={onResizeStart}
+        className="absolute right-0 top-0 z-20 h-full cursor-col-resize w-1.5 hover:bg-[#E2B4CC]/40 transition-colors touch-none"
+      />
     </aside>
   );
 }
@@ -591,7 +671,7 @@ function MobileDrawer({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 md:hidden" onClick={onClose}>
+    <div className="fixed inset-0 z-50 lg:hidden" onClick={onClose}>
       <div
         className={`absolute inset-0 bg-black/60 backdrop-blur-[2px] transition-opacity duration-200 ${
           shown ? "opacity-100" : "opacity-0"
@@ -622,6 +702,74 @@ function MobileDrawer({
   );
 }
 
+function DashboardMfaGate({ children }: { children: React.ReactNode }) {
+  const t = useTranslations();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [allowed, setAllowed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    (async () => {
+      try {
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+        if (!active) return;
+        if (userError || !user) {
+          setAllowed(true);
+          return;
+        }
+
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("mfa_method")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (!active) return;
+        if (profileError) throw profileError;
+
+        const mfaMethod = (profile as { mfa_method?: string | null } | null)
+          ?.mfa_method;
+        if (mfaMethod === "email" || mfaMethod === "totp") {
+          const verifiedFor = window.sessionStorage.getItem("lm_2fa_verified_for");
+          if (verifiedFor !== user.id) {
+            setAllowed(false);
+            router.replace("/verify-2fa");
+            return;
+          }
+        }
+        setAllowed(true);
+      } catch {
+        if (active) setAllowed(true);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [router, pathname]);
+
+  if (!allowed) {
+    return (
+      <div
+        className="flex min-h-[50vh] items-center justify-center"
+        aria-busy="true"
+        aria-live="polite"
+      >
+        <span
+          aria-hidden="true"
+          className="h-6 w-6 animate-spin rounded-full border-2 border-[#85587D]/30 border-t-[#85587D] dark:border-[#D8A8D3]/30 dark:border-t-[#D8A8D3]"
+        />
+        <span className="sr-only">{t("loading")}</span>
+      </div>
+    );
+  }
+  return <>{children}</>;
+}
+
 export default function DashboardLayout({
   children,
 }: {
@@ -630,16 +778,192 @@ export default function DashboardLayout({
   const t = useTranslations();
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT_WIDTH);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
+  const lastSidebarWidthRef = useRef(SIDEBAR_DEFAULT_WIDTH);
+  const resizeStateRef = useRef<{
+    startX: number;
+    startWidth: number;
+    latestWidth: number;
+    collapsed: boolean;
+  } | null>(null);
+  const resizeCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedWidthRaw = window.localStorage.getItem(SIDEBAR_WIDTH_KEY);
+      const parsedWidth =
+        savedWidthRaw !== null && savedWidthRaw !== ""
+          ? Number(savedWidthRaw)
+          : NaN;
+      let restoredWidth = SIDEBAR_DEFAULT_WIDTH;
+      if (Number.isFinite(parsedWidth) && parsedWidth >= SIDEBAR_MIN_WIDTH) {
+        restoredWidth = Math.min(SIDEBAR_MAX_WIDTH, parsedWidth);
+      }
+      const restoreWidth = Math.max(
+        SIDEBAR_RESTORE_MIN_WIDTH,
+        restoredWidth,
+      );
+      lastSidebarWidthRef.current = restoreWidth;
+
+      const collapsedSaved =
+        window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+      const legacyNarrowRail =
+        Number.isFinite(parsedWidth) &&
+        parsedWidth > 0 &&
+        parsedWidth < SIDEBAR_COLLAPSE_THRESHOLD;
+
+      if (collapsedSaved || legacyNarrowRail) {
+        setSidebarWidth(0);
+        setIsSidebarCollapsed(true);
+      } else {
+        setSidebarWidth(restoredWidth);
+        setIsSidebarCollapsed(false);
+      }
+    } catch {
+      /* default to open */
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      resizeCleanupRef.current?.();
+      resizeCleanupRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     setDrawerOpen(false);
   }, [pathname]);
 
+  function persistSidebar(width: number, collapsed: boolean) {
+    try {
+      const storedWidth = collapsed
+        ? Math.max(SIDEBAR_RESTORE_MIN_WIDTH, lastSidebarWidthRef.current)
+        : width;
+      window.localStorage.setItem(SIDEBAR_WIDTH_KEY, String(storedWidth));
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed));
+    } catch {
+      /* ignore storage errors */
+    }
+  }
+
+  function collapseSidebar() {
+    if (sidebarWidth >= SIDEBAR_MIN_WIDTH) {
+      lastSidebarWidthRef.current = Math.max(
+        SIDEBAR_RESTORE_MIN_WIDTH,
+        sidebarWidth,
+      );
+    }
+    setSidebarWidth(0);
+    setIsSidebarCollapsed(true);
+    persistSidebar(0, true);
+  }
+
+  function expandSidebar() {
+    const restored = Math.max(
+      SIDEBAR_RESTORE_MIN_WIDTH,
+      Math.min(
+        SIDEBAR_MAX_WIDTH,
+        lastSidebarWidthRef.current || SIDEBAR_DEFAULT_WIDTH,
+      ),
+    );
+    lastSidebarWidthRef.current = restored;
+    setSidebarWidth(restored);
+    setIsSidebarCollapsed(false);
+    persistSidebar(restored, false);
+  }
+
+  function beginResize(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+
+    const startX = event.clientX;
+    const startWidth = sidebarWidth;
+    resizeStateRef.current = {
+      startX,
+      startWidth,
+      latestWidth: startWidth,
+      collapsed: false,
+    };
+    setIsResizing(true);
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const current = resizeStateRef.current;
+      if (!current) return;
+      const raw = current.startWidth + (moveEvent.clientX - current.startX);
+      if (raw < SIDEBAR_COLLAPSE_THRESHOLD) {
+        current.collapsed = true;
+        setSidebarWidth(0);
+        setIsSidebarCollapsed(true);
+        return;
+      }
+      current.collapsed = false;
+      const clamped = Math.max(
+        SIDEBAR_MIN_WIDTH,
+        Math.min(SIDEBAR_MAX_WIDTH, Math.round(raw)),
+      );
+      current.latestWidth = clamped;
+      lastSidebarWidthRef.current = Math.max(SIDEBAR_RESTORE_MIN_WIDTH, clamped);
+      setSidebarWidth(clamped);
+      setIsSidebarCollapsed(false);
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      resizeStateRef.current = null;
+      resizeCleanupRef.current = null;
+    };
+
+    function finish() {
+      const current = resizeStateRef.current;
+      if (current) {
+        if (current.collapsed) {
+          setSidebarWidth(0);
+          setIsSidebarCollapsed(true);
+          persistSidebar(0, true);
+        } else {
+          const finalWidth = Math.max(
+            SIDEBAR_MIN_WIDTH,
+            Math.min(SIDEBAR_MAX_WIDTH, current.latestWidth),
+          );
+          lastSidebarWidthRef.current = Math.max(
+            SIDEBAR_RESTORE_MIN_WIDTH,
+            finalWidth,
+          );
+          setSidebarWidth(finalWidth);
+          setIsSidebarCollapsed(false);
+          persistSidebar(finalWidth, false);
+        }
+      }
+      setIsResizing(false);
+      cleanup();
+    }
+
+    resizeCleanupRef.current = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+  }
+
   return (
     <WorkspaceProvider>
       <CollabDockProvider>
         <div className="min-h-screen bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#151115] dark:text-[#F8F4F7]">
-          <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#E2B4CC]/20 bg-[#120D12]/95 px-4 backdrop-blur-md md:hidden">
+          <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#E2B4CC]/20 bg-[#120D12]/95 px-4 backdrop-blur-md lg:hidden">
             <div className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
@@ -663,11 +987,36 @@ export default function DashboardLayout({
             </div>
           </header>
 
-          <div className="flex min-h-screen flex-col md:flex-row">
-            <Sidebar />
-            <main className="min-w-0 flex-1 px-4 pb-24 pt-6 md:px-10 md:pb-12 md:pt-8">
-              {children}
-            </main>
+          <div className="flex min-h-screen flex-col lg:flex-row">
+            <Sidebar
+              width={sidebarWidth}
+              collapsed={isSidebarCollapsed}
+              resizing={isResizing}
+              onCollapse={collapseSidebar}
+              onResizeStart={beginResize}
+            />
+            <div className="flex min-w-0 flex-1 flex-col">
+              {isSidebarCollapsed && (
+                <div className="sticky top-0 z-30 hidden items-center border-b border-[#E2D8E0] bg-[#F8F4F7]/95 px-4 py-2 backdrop-blur dark:border-[#4A2E46] dark:bg-[#151115]/95 lg:flex">
+                  <button
+                    type="button"
+                    onClick={expandSidebar}
+                    aria-label={t("expand_sidebar")}
+                    title={t("expand_sidebar")}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2D8E0] text-[#151115]/70 transition-colors duration-200 hover:bg-[#151115]/5 hover:text-[#151115] dark:border-[#4A2E46] dark:text-white/75 dark:hover:bg-white/5 dark:hover:text-[#F8F4F7]"
+                  >
+                    <PanelLeftOpen size={18} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+              <main
+                className={`min-w-0 flex-1 px-4 pb-24 pt-6 md:px-10 md:pb-12 md:pt-8 ${
+                  isSidebarCollapsed ? "w-full max-w-none" : ""
+                }`}
+              >
+                <DashboardMfaGate>{children}</DashboardMfaGate>
+              </main>
+            </div>
           </div>
 
           {drawerOpen && (

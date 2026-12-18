@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { intlLocale } from "@/lib/format";
 import {
   BADGE,
   BORDER,
@@ -12,20 +13,6 @@ import {
 } from "./landingStyles";
 
 const TEXT = {
-  gridAria:
-    "Interactive preview of the LancerMents daily grid, with tasks you can check off, a notes panel, and a running client timer",
-  gridTitle: "Daily Grid",
-  today: "Today",
-  done: "done",
-  notes: "Notes",
-  notesBody:
-    "Redline Pavings wants the driveway quote out before Friday. Send the invoice after the site visit.",
-  timer: "Client Timer",
-  timerClient: "Redline Pavings",
-  start: "Start timer",
-  pause: "Pause timer",
-  timerAriaFor: (client: string) => `Client timer for ${client}`,
-  mockExportPdf: "Export Q4 brand guideline PDF",
   invoiceAria:
     "Preview of a LancerMents invoice summary with line items, total, status, and due date",
   invoiceTitle: "Invoice",
@@ -43,43 +30,32 @@ const TEXT = {
   invoiceFoot: "Payment status stays visible in the invoice list.",
   clientAria:
     "Preview of a LancerMents client card with contact details, status, and today's work timeline",
-  clientTitle: "Client",
-  clientName: "Redline Pavings",
-  clientEmail: "billing@redlinepavings.co",
-  clientStatus: "Active",
-  clientAddress: "42 Kiln Yard, Leeds",
-  clientSince: "Client since Mar 2026",
-  clientEmailLabel: "Email",
-  clientAddressLabel: "Address",
-  clientSinceLabel: "Since",
-  rhythmTitle: "Today",
-  rhythmAria: (client: string) => `Today's schedule for ${client}`,
 };
 
-type Task = { id: string; title: string; client: string; done: boolean };
+type Task = { id: string; titleKey: string; client: string; done: boolean };
 
 type Client = {
   name: string;
   initials: string;
   email: string;
   address: string;
-  since: string;
+  sinceDate: string;
   rhythm: { time: string; label: string; state: string }[];
 };
 
 const INITIAL_TASKS: Task[] = [
-  { id: "t1", title: "Send Redline Pavings invoice", client: "Redline Pavings", done: false },
-  { id: "t2", title: "Review HashMinim Cafe menu copy", client: "HashMinim Cafe", done: true },
-  { id: "t3", title: "Book HashMinim Cafe launch call", client: "HashMinim Cafe", done: false },
+  { id: "t1", titleKey: "mock_task_send_invoice", client: "Redline Pavings", done: false },
+  { id: "t2", titleKey: "mock_task_review_menu", client: "HashMinim Cafe", done: true },
+  { id: "t3", titleKey: "mock_task_book_call", client: "HashMinim Cafe", done: false },
 ];
 
 const CLIENTS: Client[] = [
   {
-    name: TEXT.clientName,
+    name: "Redline Pavings",
     initials: "RP",
-    email: TEXT.clientEmail,
-    address: TEXT.clientAddress,
-    since: TEXT.clientSince,
+    email: "billing@redlinepavings.co",
+    address: "42 Kiln Yard, Leeds",
+    sinceDate: "2026-03-01",
     rhythm: [
       { time: "09:30", label: "Kickoff call", state: "Past" },
       { time: "11:00", label: "Driveway quote", state: "Now" },
@@ -92,7 +68,7 @@ const CLIENTS: Client[] = [
     initials: "HC",
     email: "hello@hashminimcafe.co",
     address: "8 Cobble Row, Manchester",
-    since: "Client since Jan 2026",
+    sinceDate: "2026-01-01",
     rhythm: [
       { time: "10:00", label: "Menu board proof", state: "Past" },
       { time: "12:30", label: "Espresso bar quote", state: "Now" },
@@ -112,6 +88,15 @@ function formatClock(total: number): string {
   const minutes = Math.floor(total / 60);
   const seconds = total % 60;
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+function formatSince(iso: string, locale: string): string {
+  const date = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    month: "short",
+    year: "numeric",
+  }).format(date);
 }
 
 function PlayIcon() {
@@ -192,11 +177,12 @@ export function DemoVideoWindow({
 
 export function DailyGridMockup() {
   const t = useTranslations();
+  const locale = useLocale();
   const [tasks, setTasks] = useState<Task[]>(() => [
     ...INITIAL_TASKS,
-    { id: "t4", title: t("mock_export_pdf"), client: "Redline Pavings", done: false },
+    { id: "t4", titleKey: "mock_export_pdf", client: "Redline Pavings", done: false },
   ]);
-  const [selected, setSelected] = useState(TEXT.timerClient);
+  const [selected, setSelected] = useState("Redline Pavings");
   const [seconds, setSeconds] = useState(107);
   const [running, setRunning] = useState(true);
 
@@ -210,22 +196,22 @@ export function DailyGridMockup() {
   const client = CLIENTS.find((item) => item.name === selected) ?? CLIENTS[0];
 
   return (
-    <section aria-label={TEXT.gridAria} className={`w-full overflow-hidden ${WINDOW}`}>
-      <WindowTitle title={TEXT.gridTitle} />
+    <section aria-label={t("mock_grid_aria")} className={`w-full overflow-hidden ${WINDOW}`}>
+      <WindowTitle title={t("mock_grid_title")} />
 
       <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1fr]">
         <div className={`flex min-w-0 flex-col gap-4 p-6 md:border-e ${BORDER}`}>
           <div className="flex items-center justify-between gap-3">
-            <p className={MONO_LABEL}>{TEXT.today}</p>
+            <p className={MONO_LABEL}>{t("today")}</p>
             <p
               aria-live="polite"
               className={`text-xs tracking-normal ${MUTED} dark:opacity-100`}
             >
-              {done}/{tasks.length} {TEXT.done}
+              {done}/{tasks.length} {t("mock_done")}
             </p>
           </div>
 
-          <ul className="flex flex-col gap-1.5" aria-label={TEXT.today}>
+          <ul className="flex flex-col gap-1.5" aria-label={t("today")}>
             {tasks.map((task) => (
               <li key={task.id}>
                 <button
@@ -273,7 +259,7 @@ export function DailyGridMockup() {
                           : "text-[#151115] dark:text-[#F8F4F7]"
                       }`}
                     >
-                      {task.title}
+                      {t(task.titleKey)}
                     </span>
                     <span
                       className={`block truncate text-xs tracking-normal ${MUTED} dark:opacity-100`}
@@ -287,9 +273,9 @@ export function DailyGridMockup() {
           </ul>
 
           <div className="rounded-xl border border-[#85587D]/30 p-4 dark:border-[#D8A8D3]/30">
-            <p className={MONO_LABEL}>{TEXT.notes}</p>
+            <p className={MONO_LABEL}>{t("mock_notes")}</p>
             <p className="mt-2 text-sm leading-[1.6] text-[#151115]/80 dark:text-white/75">
-              {TEXT.notesBody}
+              {t("mock_notes_body")}
             </p>
           </div>
         </div>
@@ -297,9 +283,9 @@ export function DailyGridMockup() {
         <div
           className={`flex min-w-0 flex-col gap-4 border-t bg-[#FFFFFF] p-6 dark:bg-[#221C21] md:border-t-0 ${BORDER}`}
         >
-          <p className={MONO_LABEL}>{TEXT.clientTitle}</p>
+          <p className={MONO_LABEL}>{t("mock_client")}</p>
 
-          <ul className="flex flex-col gap-2" aria-label={TEXT.clientTitle}>
+          <ul className="flex flex-col gap-2" aria-label={t("mock_client")}>
             {CLIENTS.map((item) => {
               const active = item.name === selected;
               return (
@@ -326,7 +312,7 @@ export function DailyGridMockup() {
                       </span>
                       <span className={`block text-xs ${MUTED}`}>{item.email}</span>
                     </span>
-                    <span className={`shrink-0 ${BADGE}`}>{TEXT.clientStatus}</span>
+                    <span className={`shrink-0 ${BADGE}`}>{t("status_active")}</span>
                   </button>
                 </li>
               );
@@ -335,28 +321,28 @@ export function DailyGridMockup() {
 
           <dl key={client.name} className="flex animate-fade-up flex-col gap-3">
             <div className="flex items-baseline justify-between gap-4">
-              <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientEmailLabel}</dt>
+              <dt className={`${MONO_LABEL} shrink-0`}>{t("email")}</dt>
               <dd className="min-w-0 break-all text-right text-sm text-[#151115] dark:text-[#F8F4F7]">
                 {client.email}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-4">
-              <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientAddressLabel}</dt>
+              <dt className={`${MONO_LABEL} shrink-0`}>{t("mock_address")}</dt>
               <dd className="min-w-0 text-right text-sm text-[#151115] dark:text-[#F8F4F7]">
                 {client.address}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-4">
-              <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientSinceLabel}</dt>
+              <dt className={`${MONO_LABEL} shrink-0`}>{t("mock_since")}</dt>
               <dd className="min-w-0 text-right text-sm text-[#151115] dark:text-[#F8F4F7]">
-                {client.since}
+                {t("mock_client_since", { date: formatSince(client.sinceDate, locale) })}
               </dd>
             </div>
           </dl>
 
           <div className={`mt-auto flex items-center justify-between gap-3 border-t pt-4 ${BORDER}`}>
             <div className="min-w-0">
-              <p className={MONO_LABEL}>{TEXT.timer}</p>
+              <p className={MONO_LABEL}>{t("mock_client_timer")}</p>
               <p className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
                 {client.name}
               </p>
@@ -364,7 +350,7 @@ export function DailyGridMockup() {
             <div className="flex min-w-0 shrink-0 items-center gap-2">
               <span
                 role="timer"
-                aria-label={TEXT.timerAriaFor(client.name)}
+                aria-label={t("mock_timer_aria", { client: client.name })}
                 className="whitespace-nowrap font-mono text-lg font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]"
               >
                 {formatClock(seconds)}
@@ -372,7 +358,7 @@ export function DailyGridMockup() {
               <button
                 type="button"
                 onClick={() => setRunning((value) => !value)}
-                aria-label={running ? TEXT.pause : TEXT.start}
+                aria-label={running ? t("mock_pause_timer") : t("mock_start_timer")}
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#85587D] text-[#FFFFFF] transition-all duration-200 hover:brightness-110 active:translate-y-px dark:bg-[#D8A8D3] dark:text-[#120D11] ${FOCUS_ROW}`}
               >
                 {running ? <PauseIcon /> : <PlayIcon />}
@@ -434,47 +420,51 @@ export function InvoiceMockup() {
 }
 
 export function ClientCardMockup() {
+  const t = useTranslations();
+  const locale = useLocale();
+  const client = CLIENTS[0];
+
   return (
     <figure aria-label={TEXT.clientAria} className={`w-full overflow-hidden ${WINDOW}`}>
-      <WindowTitle title={TEXT.clientTitle} />
+      <WindowTitle title={t("mock_client")} />
 
       <div className="flex items-center gap-3 px-5 py-5">
         <span
           aria-hidden="true"
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#151115]/15 text-sm font-bold text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]"
         >
-          {CLIENTS[0].initials}
+          {client.initials}
         </span>
         <p className="min-w-0 flex-1 truncate text-lg font-semibold text-[#151115] dark:text-[#F8F4F7]">
-          {TEXT.clientName}
+          {client.name}
         </p>
-        <span className={BADGE}>{TEXT.clientStatus}</span>
+        <span className={BADGE}>{t("status_active")}</span>
       </div>
 
       <dl className={`flex flex-col gap-3 border-t px-5 py-4 text-sm ${BORDER}`}>
         <div className="flex items-baseline justify-between gap-4">
-          <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientEmailLabel}</dt>
+          <dt className={`${MONO_LABEL} shrink-0`}>{t("email")}</dt>
           <dd className="min-w-0 break-all text-right text-[#151115] dark:text-[#F8F4F7]">
-            {TEXT.clientEmail}
+            {client.email}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4">
-          <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientAddressLabel}</dt>
+          <dt className={`${MONO_LABEL} shrink-0`}>{t("mock_address")}</dt>
           <dd className="min-w-0 truncate text-right text-[#151115] dark:text-[#F8F4F7]">
-            {TEXT.clientAddress}
+            {client.address}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4">
-          <dt className={`${MONO_LABEL} shrink-0`}>{TEXT.clientSinceLabel}</dt>
+          <dt className={`${MONO_LABEL} shrink-0`}>{t("mock_since")}</dt>
           <dd className="min-w-0 truncate text-right text-[#151115] dark:text-[#F8F4F7]">
-            {TEXT.clientSince}
+            {t("mock_client_since", { date: formatSince(client.sinceDate, locale) })}
           </dd>
         </div>
       </dl>
 
       <div className={`border-t px-5 py-4 ${BORDER}`}>
-        <p className={MONO_LABEL}>{TEXT.rhythmTitle}</p>
-        <ol className="mt-4 flex flex-col gap-3" aria-label={TEXT.rhythmAria(TEXT.clientName)}>
+        <p className={MONO_LABEL}>{t("today")}</p>
+        <ol className="mt-4 flex flex-col gap-3" aria-label={t("mock_rhythm_aria", { client: client.name })}>
           {RHYTHM.map((step) => (
             <li key={step.time} className="flex items-center gap-3">
               <span className={`w-11 shrink-0 font-mono text-xs tabular-nums ${MUTED}`}>

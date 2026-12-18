@@ -4,10 +4,13 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { PLAN_TIERS } from "@/lib/plans";
 import { FOCUS_RING } from "./landingStyles";
+import { useAuthSession } from "./useAuthState";
 import PlanCard from "./PlanCard";
 
 export default function PricingGrid() {
   const t = useTranslations();
+  const { state, plan: currentPlan } = useAuthSession();
+  const signedIn = state === "authed";
   const [annual, setAnnual] = useState(false);
 
   const option = (active: boolean) =>
@@ -52,7 +55,13 @@ export default function PricingGrid() {
 
       <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
         {PLAN_TIERS.map((plan) => (
-          <PlanCard key={plan.slug} plan={plan} annual={annual} />
+          <PlanCard
+            key={plan.slug}
+            plan={plan}
+            annual={annual}
+            signedIn={signedIn}
+            currentPlan={currentPlan}
+          />
         ))}
       </div>
     </section>

@@ -32,21 +32,29 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/login?error=auth-code-error`);
   }
 
-  if (next) {
-    return NextResponse.redirect(`${origin}${next}`);
-  }
-
   const user = data.user;
   if (user) {
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("business_type")
+      .select("business_type,mfa_method")
       .eq("id", user.id)
       .maybeSingle();
+
+    const mfaMethod = !profileError ? profile?.mfa_method : null;
+    if (mfaMethod === "email" || mfaMethod === "totp") {
+      const nextParam = next ? `?next=${encodeURIComponent(next)}` : "";
+      return NextResponse.redirect(`${origin}/verify-2fa${nextParam}`);
+    }
+
+    if (next) {
+      return NextResponse.redirect(`${origin}${next}`);
+    }
 
     if (!profileError && !profile?.business_type) {
       return NextResponse.redirect(`${origin}/onboarding`);
     }
+  } else if (next) {
+    return NextResponse.redirect(`${origin}${next}`);
   }
 
   return NextResponse.redirect(`${origin}/dashboard`);

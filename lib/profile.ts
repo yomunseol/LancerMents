@@ -64,6 +64,16 @@ export async function saveProfile(
     fields.plan_type = canonical;
   }
 
+  if ("mfa_method" in fields) {
+    const method = fields.mfa_method;
+    if (method !== null && method !== "email" && method !== "totp") {
+      return {
+        ok: false,
+        error: `mfa_method: "${String(method)}" is not a valid 2FA method`,
+      };
+    }
+  }
+
   const { error: writeError } = await supabase
     .from("profiles")
     .upsert({ id, ...fields }, { onConflict: "id" });

@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { supabase } from "@/lib/supabase";
 import { getStoredTheme, resolveDark, setTheme, type ThemeMode } from "@/lib/theme";
-import { useAuthState } from "./useAuthState";
+import { useAuthSession } from "./useAuthState";
 import LancerMentsLogoMark from "./LancerMentsLogoMark";
 
 function SunIcon() {
@@ -45,45 +44,12 @@ export default function GlobalNav() {
   const t = useTranslations();
   const pathname = usePathname();
 
-  const plan = useAuthState();
-  const [initials, setInitials] = useState("");
+  const { state, initials } = useAuthSession();
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
     const stored = getStoredTheme();
     setDark(resolveDark(stored));
-
-    (async () => {
-      try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) {
-          return;
-        }
-
-        const { data } = await supabase
-          .from("profiles")
-          .select("display_name")
-          .eq("id", user.id)
-          .maybeSingle();
-
-        const name =
-          (data as { display_name?: string | null } | null)?.display_name ??
-          user.email ??
-          "";
-        setInitials(
-          name
-            .split(/[\s@.]+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((part) => part[0]?.toUpperCase())
-            .join("") || "?",
-        );
-      } catch {
-        /* stay guest */
-      }
-    })();
   }, []);
 
   function chooseTheme(mode: ThemeMode) {
@@ -158,22 +124,7 @@ export default function GlobalNav() {
             </button>
           </div>
 
-          {plan === "guest" ? (
-            <>
-              <Link
-                href="/login"
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-[#151115] transition-opacity duration-200 hover:opacity-70 dark:text-[#F8F4F7]"
-              >
-                {t("login")}
-              </Link>
-              <Link
-                href="/signup"
-                className="rounded-full bg-[#85587D] px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]"
-              >
-                {t("get_started")}
-              </Link>
-            </>
-          ) : (
+          {state === "authed" ? (
             <>
               <Link
                 href="/dashboard"
@@ -187,6 +138,21 @@ export default function GlobalNav() {
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-[#85587D] text-sm font-bold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]"
               >
                 {initials || "?"}
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-[#151115] transition-opacity duration-200 hover:opacity-70 dark:text-[#F8F4F7]"
+              >
+                {t("login")}
+              </Link>
+              <Link
+                href="/signup"
+                className="rounded-full bg-[#85587D] px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#151115]"
+              >
+                {t("signup")}
               </Link>
             </>
           )}
