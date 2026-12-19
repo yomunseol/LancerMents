@@ -22,6 +22,14 @@ export const LOCALIZED_DOC_KEYS: Record<
     title: "ps_title",
     description: "ps_desc",
   },
+  "daily-work/tasks": { title: "tkg_title", description: "tkg_desc" },
+  "daily-work/notes": { title: "ntg_title", description: "ntg_desc" },
+  "daily-work/calendar": { title: "calg_title", description: "calg_desc" },
+  "clients-pipeline/clients": { title: "clg_title", description: "clg_desc" },
+  "money-data/invoices": { title: "ivg_title", description: "ivg_desc" },
+  "money-data/organizer": { title: "orgg_title", description: "orgg_desc" },
+  "money-data/analytics": { title: "ang_title", description: "ang_desc" },
+  "help-beta/beta-support": { title: "bsg_title", description: "bsg_desc" },
 };
 
 export function docTitle(doc: DocMeta, t: (key: string) => string): string {

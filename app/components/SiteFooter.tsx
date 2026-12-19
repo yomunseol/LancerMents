@@ -7,11 +7,43 @@ import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { saveProfile } from "@/lib/profile";
 import { LOCALE_LABELS, LOCALE_ORDER } from "@/lib/i18n/vocab";
-import { PAYMENT_NOTE } from "@/lib/site-content";
 
 const NAV_LABEL = "Help, policies, and contact";
-const ALSO_BUILDING = "Also building";
 const SUPPORT_EMAIL = "support@lancerments.online";
+const BUILDER_LINK_CLASS =
+  "font-medium text-[#85587D] hover:underline dark:text-[#D8A8D3]";
+
+function renderBuilderNote(text: string) {
+  const yomunseol = "Yomunseol";
+  const caremunicate = "Caremunicate";
+  const yIndex = text.indexOf(yomunseol);
+  const cIndex = text.indexOf(caremunicate);
+  if (yIndex < 0 || cIndex < 0 || cIndex < yIndex) return text;
+
+  return (
+    <>
+      {text.slice(0, yIndex)}
+      <a
+        href="https://www.github.com/yomunseol"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={BUILDER_LINK_CLASS}
+      >
+        {yomunseol}
+      </a>
+      {text.slice(yIndex + yomunseol.length, cIndex)}
+      <a
+        href="https://www.caremunicate.online"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={BUILDER_LINK_CLASS}
+      >
+        {caremunicate}
+      </a>
+      {text.slice(cIndex + caremunicate.length)}
+    </>
+  );
+}
 
 const pillClass =
   "flex h-9 items-center gap-2 rounded-full border border-[#85587D]/50 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#85587D] transition-all duration-150 hover:bg-[#85587D]/10 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-[#D8A8D3]/50 dark:text-[#D8A8D3] dark:hover:bg-[#D8A8D3]/10 dark:focus:ring-[#D8A8D3]";
@@ -163,28 +195,11 @@ export default function SiteFooter() {
         </div>
 
         <p className="text-xs leading-5 text-[#151115]/60 dark:text-[#DFD8DD]">
-          {PAYMENT_NOTE}
+          {t("footer_payment_note")}
         </p>
 
         <p className="text-xs text-[#151115]/60 dark:text-[#DFD8DD]">
-          2026{" "}
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-[#85587D] hover:underline dark:text-[#D8A8D3]"
-          >
-            Yomunseol
-          </a>{" "}
-          <span aria-hidden="true">•</span> {ALSO_BUILDING}{" "}
-          <a
-            href="https://caremunicate.online"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-[#85587D] hover:underline dark:text-[#D8A8D3]"
-          >
-            Caremunicate
-          </a>
+          {renderBuilderNote(t("footer_builder_note"))}
         </p>
       </div>
     </footer>

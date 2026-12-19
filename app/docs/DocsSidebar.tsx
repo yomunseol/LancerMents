@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CATEGORY_LABELS, CATEGORY_ORDER, HELP_MAP } from "./docs-nav";
+import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, HELP_MAP } from "./docs-nav";
 import type { DocMeta } from "./lib/loader";
 
 type IndexEntry = {
@@ -158,7 +158,9 @@ export default function DocsSidebar({ docs }: { docs: DocMeta[] }) {
                   }
                   className="w-full text-left text-xs font-semibold tracking-widest text-[#5E4D57] transition-colors duration-200 hover:text-[#1A1318] dark:text-[#C4B0BC] dark:opacity-100 dark:hover:text-[#F8F2F6]"
                 >
-                  {CATEGORY_LABELS[category] ?? category}
+                  {CATEGORY_LABEL_KEYS[category]
+                    ? t(CATEGORY_LABEL_KEYS[category])
+                    : category}
                 </button>
                 {!collapsed && (
                   <ul className="mt-2 flex flex-col gap-0.5">

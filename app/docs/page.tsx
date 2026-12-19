@@ -3,9 +3,9 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { docTitle, listDocs } from "./lib/loader";
 import {
-  CATEGORY_DESCRIPTIONS,
+  CATEGORY_DESCRIPTION_KEYS,
   CATEGORY_ICON_PATHS,
-  CATEGORY_LABELS,
+  CATEGORY_LABEL_KEYS,
   CATEGORY_ORDER,
 } from "./docs-nav";
 
@@ -64,10 +64,14 @@ export default async function DocsIndexPage() {
                 </span>
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold text-[#1A1318] dark:text-[#F8F2F6]">
-                    {CATEGORY_LABELS[category] ?? category}
+                    {CATEGORY_LABEL_KEYS[category]
+                      ? t(CATEGORY_LABEL_KEYS[category])
+                      : category}
                   </h2>
                   <p className="mt-1 text-sm leading-6 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
-                    {CATEGORY_DESCRIPTIONS[category] ?? ""}
+                    {CATEGORY_DESCRIPTION_KEYS[category]
+                      ? t(CATEGORY_DESCRIPTION_KEYS[category])
+                      : ""}
                   </p>
                 </div>
               </div>

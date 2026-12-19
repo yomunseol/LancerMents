@@ -8,20 +8,20 @@ export const CATEGORY_ORDER = [
 
 export type Category = (typeof CATEGORY_ORDER)[number];
 
-export const CATEGORY_LABELS: Record<string, string> = {
-  "getting-started": "Getting Started",
-  "daily-work": "Daily Work",
-  "clients-pipeline": "Clients & Pipeline",
-  "money-data": "Money & Data",
-  "help-beta": "Help & Beta FAQ",
+export const CATEGORY_LABEL_KEYS: Record<string, string> = {
+  "getting-started": "docs_cat_getting_started",
+  "daily-work": "docs_cat_daily_work",
+  "clients-pipeline": "docs_cat_clients_pipeline",
+  "money-data": "docs_cat_money_data",
+  "help-beta": "docs_cat_help_beta",
 };
 
-export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
-  "getting-started": "Create your account, switch workspaces, and learn the dashboard.",
-  "daily-work": "Tasks, notes, and the calendar you use every day.",
-  "clients-pipeline": "Client profiles, contact details, and linked notes.",
-  "money-data": "Invoices, plain-English analytics, and the Organizer launcher.",
-  "help-beta": "What is free in beta, plus how to reach support.",
+export const CATEGORY_DESCRIPTION_KEYS: Record<string, string> = {
+  "getting-started": "docs_cat_getting_started_desc",
+  "daily-work": "docs_cat_daily_work_desc",
+  "clients-pipeline": "docs_cat_clients_pipeline_desc",
+  "money-data": "docs_cat_money_data_desc",
+  "help-beta": "docs_cat_help_beta_desc",
 };
 
 export const CATEGORY_ICON_PATHS: Record<string, string> = {

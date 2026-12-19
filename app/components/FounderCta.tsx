@@ -12,10 +12,7 @@ export default function FounderCta() {
 
   return (
     <div className="rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-white/[0.08] dark:bg-[#131115] sm:p-10">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#85587D] dark:text-[#D8A8D3]">
-        {t("founder.eyebrow")}
-      </p>
-      <h2 className="mt-2 break-words text-2xl font-light leading-[1.2] tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+      <h2 className="break-words text-2xl font-light leading-[1.2] tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
         {t("founder.heading")}
       </h2>
       <p className="mt-4 text-base leading-[1.6] text-[#151115]/80 dark:text-white/75">
@@ -24,14 +21,8 @@ export default function FounderCta() {
       <p className="mt-4 text-base leading-[1.6] text-[#151115]/80 dark:text-white/75">
         {t("founder.paragraph2")}
       </p>
-      <p className="mt-6 flex flex-wrap items-center gap-2 text-sm font-semibold text-[#85587D] dark:text-[#D8A8D3]">
-        <span>{t("founder.signature")}</span>
-        <span aria-hidden="true" className="text-[#151115]/40 dark:text-white/40">
-          •
-        </span>
-        <span className="text-xs font-medium text-[#151115]/70 dark:text-white/75">
-          {t("founder.role")}
-        </span>
+      <p className="mt-6 text-sm font-semibold text-[#85587D] dark:text-[#D8A8D3]">
+        {t("founder.signature")}
       </p>
       <Link
         href={signedIn ? "/dashboard" : "/signup"}
