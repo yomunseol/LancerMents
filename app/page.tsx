@@ -1,9 +1,10 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import PricingGrid from "./components/PricingGrid";
 import TrustStrip from "./components/TrustStrip";
 import SiteFooter from "./components/SiteFooter";
 import { DailyGridMockup, InvoiceMockup } from "./components/LandingMockups";
-import { BORDER } from "./components/landingStyles";
+import { BORDER, BUTTON_PILL } from "./components/landingStyles";
 import FounderCta from "./components/FounderCta";
 import LandingHeroCta from "./components/LandingHeroCta";
 
@@ -144,6 +145,16 @@ export default async function Home() {
         <TrustStrip />
 
         <PricingGrid />
+
+        <section id="downloads" className={`${SECTION} ${RULE}`}>
+          <div className="max-w-2xl">
+            <h2 className={HEADING}>{t("downloads_section_title")}</h2>
+            <p className={BODY}>{t("downloads_section_body")}</p>
+            <Link href="/docs/releases-verification/releases" className={`mt-7 ${BUTTON_PILL}`}>
+              {t("downloads_section_cta")}
+            </Link>
+          </div>
+        </section>
 
         <section className={`${SECTION} ${RULE}`}>
           <FounderCta />

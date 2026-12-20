@@ -181,6 +181,9 @@ export default function SiteFooter() {
               <Link href="/docs" className={linkClass}>
                 {t("docs")}
               </Link>
+              <Link href="/docs/releases-verification/releases" className={linkClass}>
+                {t("docs_cat_downloads")}
+              </Link>
               <Link href="/trust" className={linkClass}>
                 {t("footer_trust")}
               </Link>
@@ -192,6 +195,26 @@ export default function SiteFooter() {
               </a>
             </nav>
           </div>
+        </div>
+
+        <div className="flex">
+          <a
+            href="https://www.zerogpt.com"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="lm-zerogpt-badge lm-zerogpt-badge--mauve lm-zerogpt-badge--light"
+          >
+            <span className="lm-zerogpt-icon-wrap" aria-hidden="true">
+              <img
+                src="https://www.zerogpt.com/favicon.png"
+                alt=""
+                width={16}
+                height={16}
+                loading="lazy"
+              />
+            </span>
+            <span>{t("zerogpt_badge")}</span>
+          </a>
         </div>
 
         <p className="text-xs leading-5 text-[#151115]/60 dark:text-[#DFD8DD]">

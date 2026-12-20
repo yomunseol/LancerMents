@@ -36,6 +36,61 @@ body {
   font-family: var(--font-sans);
 }
 
+.lm-zerogpt-badge--mauve,
+.lm-zerogpt-badge--light {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px 7px 9px;
+  border: 1.5px solid color-mix(in srgb, var(--color-accent-mauve) 72%, #85587d);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent-mauve) 16%, #ffffff);
+  color: #7e4e68;
+  font: 600 13px/1 system-ui, -apple-system, sans-serif;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.lm-zerogpt-badge--mauve:hover,
+.lm-zerogpt-badge--mauve:focus-visible,
+.lm-zerogpt-badge--light:hover,
+.lm-zerogpt-badge--light:focus-visible {
+  background: color-mix(in srgb, var(--color-accent-mauve) 26%, #ffffff);
+  border-color: color-mix(in srgb, var(--color-accent-mauve) 82%, #85587d);
+  color: #5e3d57;
+}
+
+.dark .lm-zerogpt-badge--mauve {
+  border-color: color-mix(in srgb, var(--color-accent-mauve) 48%, transparent);
+  background: color-mix(in srgb, var(--color-accent-mauve) 16%, transparent);
+  color: color-mix(in srgb, var(--color-accent-mauve) 35%, #f5f3ff);
+}
+
+.dark .lm-zerogpt-badge--mauve:hover,
+.dark .lm-zerogpt-badge--mauve:focus-visible {
+  background: color-mix(in srgb, var(--color-accent-mauve) 28%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent-mauve) 78%, transparent);
+  color: #ffffff;
+}
+
+.lm-zerogpt-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  flex: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent-mauve) 32%, transparent);
+}
+
+.lm-zerogpt-icon-wrap img {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  display: block;
+}
+
 h1,
 h2,
 h3 {

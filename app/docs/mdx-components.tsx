@@ -51,12 +51,25 @@ export const mdxComponents: Record<string, ComponentType<Record<string, unknown>
       {...props}
     />
   ),
-  a: (props) => (
-    <a
-      className="font-medium text-[#1A1318] underline underline-offset-4 dark:text-[#F8F2F6]"
-      {...props}
-    />
-  ),
+  a: (props) => {
+    const href = typeof props.href === "string" ? props.href : "";
+    const external = /^https?:\/\//.test(href);
+    const externalProps = external
+      ? { target: "_blank", rel: "noopener noreferrer" }
+      : {};
+
+    return (
+      <a
+        {...props}
+        {...externalProps}
+        className={
+          external
+            ? "mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#85587D] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#85587D] dark:bg-[#D8A8D3] dark:text-[#151115] dark:focus-visible:ring-[#D8A8D3]"
+            : "font-medium text-[#1A1318] underline underline-offset-4 dark:text-[#F8F2F6]"
+        }
+      />
+    );
+  },
   strong: (props) => (
     <strong className="font-semibold text-[#1A1318] dark:text-[#F8F2F6]" {...props} />
   ),

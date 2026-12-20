@@ -6,10 +6,13 @@ type Translator = (key: string) => string;
 
 type Block =
   | { kind: "h2"; key: string }
+  | { kind: "h3"; key: string }
   | { kind: "p"; key: string }
   | { kind: "pjoin"; keys: string[] }
   | { kind: "list"; keys: string[] }
-  | { kind: "bullets"; items: { label: string; text: string }[] };
+  | { kind: "bullets"; items: { label: string; text: string }[] }
+  | { kind: "code"; value: string }
+  | { kind: "link"; key: string; href: string };
 
 export const LOCALIZED_BODIES: Record<string, Block[]> = {
   "getting-started/quickstart": [
@@ -142,6 +145,32 @@ export const LOCALIZED_BODIES: Record<string, Block[]> = {
     { kind: "h2", key: "ang_reading_h" },
     { kind: "p", key: "ang_reading_p" },
   ],
+  "releases-verification/releases": [
+    { kind: "p", key: "rel_intro" },
+    {
+      kind: "link",
+      key: "rel_button",
+      href: "https://github.com/yomunseol/lancerments/releases",
+    },
+    { kind: "h2", key: "rel_downloads_h" },
+    { kind: "p", key: "rel_downloads_p" },
+    { kind: "h3", key: "rel_mac_h" },
+    { kind: "p", key: "rel_mac_p1" },
+    { kind: "p", key: "rel_mac_p2" },
+    { kind: "h3", key: "rel_linux_h" },
+    { kind: "p", key: "rel_linux_p" },
+    {
+      kind: "code",
+      value: "chmod +x LancerMents-*.AppImage\n./LancerMents-*.AppImage",
+    },
+    { kind: "h3", key: "rel_verify_h" },
+    { kind: "p", key: "rel_verify_p" },
+    { kind: "p", key: "rel_verify_mac" },
+    { kind: "code", value: "shasum -a 256 LancerMents-*.dmg" },
+    { kind: "p", key: "rel_verify_linux" },
+    { kind: "code", value: "sha256sum LancerMents-*.AppImage" },
+    { kind: "p", key: "rel_verify_cmp" },
+  ],
   "help-beta/beta-support": [
     { kind: "h2", key: "bsg_free_h" },
     { kind: "p", key: "bsg_free_p" },
@@ -164,9 +193,11 @@ export function localizedHeadings(
 ): DocHeading[] {
   const blocks = LOCALIZED_BODIES[slug] ?? [];
   return blocks.flatMap((block) => {
-    if (block.kind !== "h2") return [];
+    if (block.kind !== "h2" && block.kind !== "h3") return [];
     const text = t(block.key);
-    return [{ depth: 2, text, id: slugifyHeading(text) }];
+    return [
+      { depth: block.kind === "h2" ? 2 : 3, text, id: slugifyHeading(text) },
+    ];
   });
 }
 
@@ -185,15 +216,39 @@ export default function LocalizedDocBody({
   if (!blocks) return null;
 
   const H2 = mdxComponents.h2;
+  const H3 = mdxComponents.h3;
   const P = mdxComponents.p;
   const UL = mdxComponents.ul;
   const Strong = mdxComponents.strong;
+  const Pre = mdxComponents.pre;
+  const Code = mdxComponents.code;
 
   return (
     <div>
       {blocks.map((block, index) => {
         if (block.kind === "h2") return <H2 key={index}>{t(block.key)}</H2>;
+        if (block.kind === "h3") return <H3 key={index}>{t(block.key)}</H3>;
         if (block.kind === "p") return <P key={index}>{t(block.key)}</P>;
+        if (block.kind === "code") {
+          return (
+            <Pre key={index}>
+              <Code>{block.value}</Code>
+            </Pre>
+          );
+        }
+        if (block.kind === "link") {
+          return (
+            <a
+              key={index}
+              href={block.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#85587D] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#85587D] dark:bg-[#D8A8D3] dark:text-[#151115] dark:focus-visible:ring-[#D8A8D3]"
+            >
+              {t(block.key)}
+            </a>
+          );
+        }
         if (block.kind === "pjoin") {
           return (
             <P key={index}>{block.keys.map((key) => t(key)).join(" ")}</P>

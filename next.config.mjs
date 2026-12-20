@@ -8,6 +8,16 @@ const nextConfig = {
     return [
       { source: "/privacy", destination: "/trust", permanent: true },
       { source: "/terms", destination: "/trust", permanent: true },
+      {
+        source: "/docs/downloads",
+        destination: "/docs/releases-verification/releases",
+        permanent: true,
+      },
+      {
+        source: "/docs/help-beta/releases",
+        destination: "/docs/releases-verification/releases",
+        permanent: true,
+      },
     ];
   },
 };

@@ -29,6 +29,10 @@ export const LOCALIZED_DOC_KEYS: Record<
   "money-data/invoices": { title: "ivg_title", description: "ivg_desc" },
   "money-data/organizer": { title: "orgg_title", description: "orgg_desc" },
   "money-data/analytics": { title: "ang_title", description: "ang_desc" },
+  "releases-verification/releases": {
+    title: "rel_title",
+    description: "rel_desc",
+  },
   "help-beta/beta-support": { title: "bsg_title", description: "bsg_desc" },
 };
 
@@ -42,15 +46,17 @@ export function docDescription(doc: DocMeta, t: (key: string) => string): string
 
 const CONTENT_DIR = path.join(process.cwd(), "content", "docs");
 
-function readMeta(category: string, file: string): DocMeta {
-  const raw = fs.readFileSync(path.join(CONTENT_DIR, category, file), "utf8");
+function readMetaFromPath(relPath: string): DocMeta {
+  const raw = fs.readFileSync(path.join(CONTENT_DIR, relPath), "utf8");
   const { data } = matter(raw);
-  const name = file.replace(/\.mdx$/, "");
-  const slug = `${category}/${name}`;
+  const slug = relPath.replace(/\.mdx$/, "");
+  const name = path.basename(slug);
+  const categoryFromPath = slug.includes("/") ? slug.split("/")[0] : "";
   const localized = LOCALIZED_DOC_KEYS[slug];
   return {
     slug,
-    category: typeof data.category === "string" ? data.category : category,
+    category:
+      typeof data.category === "string" ? data.category : categoryFromPath,
     title: typeof data.title === "string" ? data.title : name,
     description: typeof data.description === "string" ? data.description : "",
     order: Number(data.order ?? 0),
@@ -63,11 +69,16 @@ export function listDocs(): DocMeta[] {
   if (!fs.existsSync(CONTENT_DIR)) return [];
 
   const docs: DocMeta[] = [];
-  for (const category of fs.readdirSync(CONTENT_DIR)) {
-    const dir = path.join(CONTENT_DIR, category);
-    if (!fs.statSync(dir).isDirectory()) continue;
-    for (const file of fs.readdirSync(dir)) {
-      if (file.endsWith(".mdx")) docs.push(readMeta(category, file));
+  for (const entry of fs.readdirSync(CONTENT_DIR)) {
+    const fullPath = path.join(CONTENT_DIR, entry);
+    if (fs.statSync(fullPath).isDirectory()) {
+      for (const file of fs.readdirSync(fullPath)) {
+        if (file.endsWith(".mdx")) {
+          docs.push(readMetaFromPath(`${entry}/${file}`));
+        }
+      }
+    } else if (entry.endsWith(".mdx")) {
+      docs.push(readMetaFromPath(entry));
     }
   }
 
@@ -77,13 +88,13 @@ export function listDocs(): DocMeta[] {
 }
 
 export function getDoc(slug: string): { meta: DocMeta; content: string } | null {
-  const [category, name] = slug.split("/");
-  if (!category || !name) return null;
+  if (!slug || slug.includes("..")) return null;
 
-  const file = path.join(CONTENT_DIR, category, `${name}.mdx`);
+  const relPath = `${slug}.mdx`;
+  const file = path.join(CONTENT_DIR, relPath);
   if (!fs.existsSync(file)) return null;
 
   const raw = fs.readFileSync(file, "utf8");
   const { content } = matter(raw);
-  return { meta: readMeta(category, `${name}.mdx`), content };
+  return { meta: readMetaFromPath(relPath), content };
 }
