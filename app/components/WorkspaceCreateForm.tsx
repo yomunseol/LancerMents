@@ -45,7 +45,7 @@ export default function WorkspaceCreateForm({
       PLAN_TIERS.find((tier) => tier.slug === planCanonical)?.name) ||
     "Starter";
   const limitMessage =
-    planCanonical === "engine" || !planCanonical
+    planCanonical === "starter" || !planCanonical
       ? t("workspace_limit_starter")
       : t("workspace_limit_reached", { plan: planName, limit: workspaceLimit });
 

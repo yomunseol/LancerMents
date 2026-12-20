@@ -1,7 +1,7 @@
 -- LancerMents MVP — optional setup. Run in the Supabase SQL editor.
 -- The tables exist and RLS is enabled, but no policies are defined yet, so a
 -- signed-in user sees zero rows. These policies grant owners access to their own
--- data, and the seed gives you 5 tasks + a Basic subscription to operate on.
+-- data, and the seed gives you sample tasks and a subscription to operate on.
 
 drop policy if exists "workspaces_owner_all" on public.workspaces;
 create policy "workspaces_owner_all" on public.workspaces
@@ -70,7 +70,7 @@ create policy "crm_deals_pipeline_owner_all" on public.crm_deals
     )
   );
 
--- Seed: 5 demo tasks + a Basic subscription for the first signed-up user.
+-- Seed: demo tasks and a subscription for the first signed-up user.
 do $$
 declare
   uid uuid;

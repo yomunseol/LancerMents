@@ -15,7 +15,7 @@ export type NavIcon =
   | "security"
   | "settings";
 
-export type NavTier = "engine" | "pipeline" | "studio";
+export type NavTier = "starter" | "pro" | "expert";
 
 export type NavItem = {
   key: NavIcon;
@@ -35,8 +35,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: "dashboard", href: "/dashboard", icon: "dashboard" },
       { key: "tasks", href: "/dashboard/tasks", icon: "tasks" },
-      { key: "clients", href: "/dashboard/clients", icon: "clients", tier: "engine" },
-      { key: "invoices", href: "/dashboard/invoices", icon: "invoices", tier: "pipeline" },
+      { key: "clients", href: "/dashboard/clients", icon: "clients", tier: "starter" },
+      { key: "invoices", href: "/dashboard/invoices", icon: "invoices", tier: "pro" },
       { key: "notes", href: "/dashboard/notes", icon: "notes" },
     ],
   },
@@ -44,8 +44,8 @@ export const NAV_GROUPS: NavGroup[] = [
     labelKey: "nav_group_tools",
     items: [
       { key: "calendar", href: "/dashboard/calendar", icon: "calendar" },
-      { key: "analytics", href: "/dashboard/analytics", icon: "analytics", tier: "pipeline" },
-      { key: "organizer", href: "/dashboard/organizer", icon: "organizer", tier: "studio" },
+      { key: "analytics", href: "/dashboard/analytics", icon: "analytics", tier: "pro" },
+      { key: "organizer", href: "/dashboard/organizer", icon: "organizer", tier: "expert" },
       { key: "hub", href: "/dashboard/hub", icon: "hub" },
     ],
   },

@@ -1,7 +1,5 @@
 # LancerMents — Project Context
 
-> High-density reference for future sessions. Verified against the live repo (`main`, HEAD `92151e9`).
-
 ## 1. Stack & Commands
 
 - **Framework:** Next.js `^16.3.8` App Router (`next/font/google`: `Plus_Jakarta_Sans`, `JetBrains_Mono`), React `^18.3.1`, TypeScript `^5`.
@@ -9,11 +7,11 @@
 - **Backend:** Supabase (`@supabase/supabase-js` `^2.117.2`, `@supabase/ssr` `^0.12.7`), Auth + Postgres + RLS. Project ref hardcoded in `lib/supabase.ts` (`createBrowserClient`, not `createClient` — sessions must stay in cookies for `middleware.ts`).
 - **Env quirk:** `.npmrc` sets `include=dev` because this machine's npm builtin config has `omit=dev`.
 - **Libraries:** `next-intl` `^4.14.9`, `lucide-react`, `react-markdown` + `remark-gfm` + `gray-matter` (no MDX runtime), `@hello-pangea/dnd`, `recharts` `^3.10.1`, `leaflet` + `react-leaflet` `^4.2.1` (keep at v4; v5 requires React 19), `jspdf`.
-- **i18n:** 15-locale no-URL-prefix `next-intl` driven by the `lm_locale` cookie (`i18n/request.ts`, default `en`). Locales in `lib/i18n/vocab.ts` (`LOCALE_ORDER`): `en, zh, es, fr, ar, pt, ru, de, ja, ko, sw, it, he, af, ga`. RTL (`RTL_LOCALES`): `ar`, `he` (`<html lang={locale} dir={dir}>` in `app/layout.tsx`). All 15 `messages/*.json` files currently have **653 keys** each.
+- **i18n:** 15-locale no-URL-prefix `next-intl` driven by the `lm_locale` cookie (`i18n/request.ts`, default `en`). Locales in `lib/i18n/vocab.ts` (`LOCALE_ORDER`): `en, zh, es, fr, ar, pt, ru, de, ja, ko, sw, it, he, af, ga`. RTL (`RTL_LOCALES`): `ar`, `he` (`<html lang={locale} dir={dir}>` in `app/layout.tsx`). All 15 `messages/*.json` files currently have **740 keys** each.
 - **Commands:**
   - `pnpm dev` / `pnpm build` (repo lockfile is `package-lock.json`, scripts live in `package.json`: `dev`, `build`, `start`, `lint`, `i18n:check`)
   - `npm run i18n:check` — runs `scripts/i18n-check.mjs` against `app/**/*.{ts,tsx}` using `i18n-whitelist.json`
-  - `supabase db push --remote` — pushes migrations from `supabase/migrations/` (latest: `20261218120203_fix_profiles_mfa_trigger.sql`)
+  - `supabase db push --remote` — pushes migrations from `supabase/migrations/` (latest: `20261220000600_rename_legacy_plan_names.sql`)
 
 ## 2. Design System & UI Conventions
 
@@ -51,7 +49,7 @@
 - **Security:**
   - `app/dashboard/security/page.tsx` — password change + **Email-only 2FA** (`"none" | "email"`). Reads and writes `profiles.mfa_method` (re-authenticates with password, updates with `.select("id, mfa_method").single()`, immediately re-fetches to verify persistence), and mirrors non-blockingly to `session_2fa`. Runs session heartbeat (`lib/sessions.ts`: `trackSession`, `touchSession`, `isSessionRevoked`).
 - **Profile Persistence:**
-  - `lib/profile.ts` — `CANONICAL_PLANS` (`engine | pipeline | studio | business`), `canonicalPlan()`, `planLocked()`, and `saveProfile(id, patch)` (validates `plan_type` & `mfa_method` as `'email' | 'none'`, upserts `onConflict: "id"`, re-selects and asserts every written field).
+  - `lib/profile.ts` — `CANONICAL_PLANS` (`starter | pro | expert | business` — Starter, Pro, Expert, Business), `canonicalPlan()`, `planLocked()`, and `saveProfile(id, patch)` (validates `plan_type` & `mfa_method` as `'email' | 'none'`, upserts `onConflict: "id"`, re-selects and asserts every written field).
 - **Landing & Public Routes:**
   - `app/page.tsx` — server component landing (`LandingHeroCta`, `DailyGridMockup`, `InvoiceMockup`, collab preview, `TrustStrip`, `PricingGrid`, `FounderCta`, `SiteFooter`).
   - `app/components/FounderCta.tsx` — auth-aware founder note (`useAuthSession()`; links to `/dashboard` if signed in, else `/signup`).
@@ -66,15 +64,15 @@
 
 - **Theme storage key:** Keep theme persistence untouched — `lib/theme.ts` stores `lancermonts.theme` (also never introduce/break a `lancerments_theme` key rename without explicit migration). Default is dark; `<html suppressHydrationWarning className="dark ...">`.
 - **Hydration safety:** **Never** read `localStorage`, `sessionStorage`, or `window` inside `useState(...)` initializers or render bodies — initialize deterministically and sync inside `useEffect`.
-- **15-locale parity:** Every UI key must exist in all 15 `messages/*.json` files (currently 653 keys each). Run `npm run i18n:check` after any UI/copy change — zero untranslated literals allowed outside `i18n-whitelist.json`. Delete dead keys when removing UI.
+- **15-locale parity:** Every UI key must exist in all 15 `messages/*.json` files (currently 740 keys each). Run `npm run i18n:check` after any UI/copy change — zero untranslated literals allowed outside `i18n-whitelist.json`. Delete dead keys when removing UI.
 - **2FA is strictly email-only:** `profiles.mfa_method` accepts only `'email' | 'none'` (enforced in `lib/profile.ts`, `security/page.tsx`, `login/page.tsx`, `verify-2fa/page.tsx`, `auth/callback/route.ts`, `DashboardMfaGate`). Codes are **8 digits**, never truncate to 6. No TOTP/Authenticator UI.
 - **Workspace & profile integrity:** Always pass cookie-backed `supabase` from `lib/supabase.ts`; never bypass `saveProfile()` validation/verification for profile writes; keep `lm_active_ws` / `lancermonts.defaultWorkspaceId` self-healing intact; keep `react-leaflet` on v4 for React 18 compatibility.
 - **Deploy/billing constraints:** Polar.sh only (never Stripe / Lemon Squeezy). Do not upgrade `react-leaflet` to v5 without React 19.
 
 ## 5. Current Milestone & Next Scope
 
-- **Done (live on `main`):** v1.0 web polish, collapsible/resizable desktop sidebar (`lm_sidebar_width` / `lm_sidebar_collapsed`), Email-only 8-digit 2FA (`profiles.mfa_method` + `/verify-2fa` + `DashboardMfaGate` + RLS/trigger migrations), auth-aware CTAs (`FounderCta.tsx`, `GlobalNav`), and 15-locale parity for core app UI + first 2 docs guides (`getting-started/quickstart`, `getting-started/profile-security`).
-- **Remaining pre-v1.0 milestone:** Complete the remaining **8 handwritten `/docs` pages** across all 15 locales (wire into `LOCALIZED_DOC_KEYS` in `app/docs/lib/loader.ts` and `LOCALIZED_BODIES` in `app/docs/localized-docs.tsx`, keeping `messages/*.json` parity and `npm run i18n:check` green):
+- **Done (live on `main`):** v1.0.0 web polish, collapsible/resizable desktop sidebar (`lm_sidebar_width` / `lm_sidebar_collapsed`), Email-only 8-digit 2FA (`profiles.mfa_method` + `/verify-2fa` + `DashboardMfaGate` + RLS/trigger migrations), auth-aware CTAs (`FounderCta.tsx`, `GlobalNav`), and 15-locale parity for core app UI + first 2 docs guides (`getting-started/quickstart`, `getting-started/profile-security`).
+- **Remaining pre-v1.0.0 milestone:** Complete the remaining **8 handwritten `/docs` pages** across all 15 locales (wire into `LOCALIZED_DOC_KEYS` in `app/docs/lib/loader.ts` and `LOCALIZED_BODIES` in `app/docs/localized-docs.tsx`, keeping `messages/*.json` parity and `npm run i18n:check` green):
   - `daily-work/tasks`, `daily-work/notes`, `daily-work/calendar`
   - `clients-pipeline/clients`
   - `money-data/invoices`, `money-data/organizer`, `money-data/analytics`
@@ -93,7 +91,7 @@
 - `spreadsheets(id, workspace_id, name, data, updated_at)` | `profiles(id, email, display_name, business_type, plan_type, locale, mfa_method)`
 - Other tables: `session_ledger`, `session_2fa`, `auth_otp_codes`, `docs_feedback`, `dismissed_notifications`. `note_tags` **does not exist** (`PGRST205`).
 - **Probe gotcha:** missing column returns HTTP 400 code **`42703`**, not `PGRST204` (checking the wrong code falsely reports "column exists"). Always run a bogus-column negative control.
-- **Canonical plans:** `engine | pipeline | studio | business` (via `lib/profile.ts` `canonicalPlan()`; `null`/`''`/`free_beta` → `null`). Basic cap = **5 tasks**.
+- **Canonical plans:** `starter | pro | expert | business` (Starter, Pro, Expert, Business; via `lib/profile.ts` `canonicalPlan()`; `null`/`''`/`free_beta` → `null`).
 
 ## 7. Operational Gotchas
 

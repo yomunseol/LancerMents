@@ -1,18 +1,7 @@
 import { supabase } from "@/lib/supabase";
 
-export const CANONICAL_PLANS = ["engine", "pipeline", "studio", "business"] as const;
+export const CANONICAL_PLANS = ["starter", "pro", "expert", "business"] as const;
 export type CanonicalPlan = (typeof CANONICAL_PLANS)[number];
-
-const LEGACY_PLAN_MAP: Record<string, CanonicalPlan> = {
-  "engine-room": "engine",
-  "engine room": "engine",
-  "the engine room": "engine",
-  "the pipeline": "pipeline",
-  "the studio": "studio",
-  "the business": "business",
-  "business plan": "business",
-  "business tier": "business",
-};
 
 export function canonicalPlan(
   value: string | null | undefined,
@@ -23,19 +12,19 @@ export function canonicalPlan(
   if ((CANONICAL_PLANS as readonly string[]).includes(key)) {
     return key as CanonicalPlan;
   }
-  return LEGACY_PLAN_MAP[key] ?? null;
+  return null;
 }
 
-export type RequiredPlan = "engine" | "pipeline" | "studio";
+export type RequiredPlan = "starter" | "pro" | "expert";
 
 export const PLAN_RANK: Record<CanonicalPlan, number> = {
-  engine: 0,
-  pipeline: 1,
-  studio: 2,
+  starter: 0,
+  pro: 1,
+  expert: 2,
   business: 3,
 };
 
-/** engine < pipeline < studio < business. null / incomplete is always locked. */
+/** starter < pro < expert < business. null / incomplete is always locked. */
 export function planLocked(
   plan: CanonicalPlan | null | undefined,
   required: RequiredPlan,

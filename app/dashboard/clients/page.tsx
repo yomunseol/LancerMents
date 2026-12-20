@@ -1370,7 +1370,7 @@ function ClientsInner() {
 
 export default function ClientsPage() {
   return (
-    <TierGate requiredTier="engine" featureKey="clients">
+    <TierGate requiredTier="starter" featureKey="clients">
       <Suspense fallback={null}>
         <ClientsInner />
       </Suspense>

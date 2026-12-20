@@ -222,7 +222,7 @@ export default function AnalyticsPage() {
   ];
 
   return (
-    <TierGate requiredTier="pipeline" featureKey="analytics">
+    <TierGate requiredTier="pro" featureKey="analytics">
       <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
         {t("analytics")}
       </h1>

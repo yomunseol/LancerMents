@@ -7,6 +7,7 @@ type Translator = (key: string) => string;
 type Block =
   | { kind: "h2"; key: string }
   | { kind: "p"; key: string }
+  | { kind: "pjoin"; keys: string[] }
   | { kind: "list"; keys: string[] }
   | { kind: "bullets"; items: { label: string; text: string }[] };
 
@@ -67,17 +68,16 @@ export const LOCALIZED_BODIES: Record<string, Block[]> = {
     { kind: "h2", key: "tkg_add_h" },
     { kind: "p", key: "tkg_add_p" },
     { kind: "h2", key: "tkg_work_h" },
-    {
-      kind: "list",
-      keys: ["tkg_work_1", "tkg_work_2", "tkg_work_3"],
-    },
-    { kind: "h2", key: "tkg_cap_h" },
-    { kind: "p", key: "tkg_cap_p" },
+    { kind: "p", key: "tkg_work_1" },
+    { kind: "p", key: "tkg_work_2" },
+    { kind: "p", key: "tkg_work_3" },
   ],
   "daily-work/notes": [
     { kind: "h2", key: "ntg_use_h" },
     { kind: "p", key: "ntg_use_p" },
-    { kind: "list", keys: ["ntg_use_1", "ntg_use_2"] },
+    { kind: "p", key: "ntg_use_1" },
+    { kind: "h2", key: "ntg_attach_h" },
+    { kind: "p", key: "ntg_use_2" },
     { kind: "h2", key: "ntg_dock_h" },
     { kind: "p", key: "ntg_dock_p" },
   ],
@@ -85,7 +85,8 @@ export const LOCALIZED_BODIES: Record<string, Block[]> = {
     { kind: "h2", key: "calg_views_h" },
     { kind: "p", key: "calg_views_p" },
     { kind: "h2", key: "calg_appear_h" },
-    { kind: "list", keys: ["calg_appear_1", "calg_appear_2"] },
+    { kind: "p", key: "calg_appear_1" },
+    { kind: "p", key: "calg_appear_2" },
     { kind: "h2", key: "calg_events_h" },
     { kind: "p", key: "calg_events_p" },
   ],
@@ -94,28 +95,31 @@ export const LOCALIZED_BODIES: Record<string, Block[]> = {
     { kind: "p", key: "clg_add_p" },
     { kind: "h2", key: "clg_status_h" },
     { kind: "p", key: "clg_status_p" },
-    { kind: "list", keys: ["clg_status_1", "clg_status_3"] },
+    { kind: "pjoin", keys: ["clg_status_1", "clg_status_3"] },
     { kind: "h2", key: "clg_chat_h" },
     { kind: "p", key: "clg_chat_p" },
     { kind: "h2", key: "clg_guest_h" },
     { kind: "p", key: "clg_guest_p" },
-    {
-      kind: "list",
-      keys: ["clg_guest_1", "clg_guest_2", "clg_guest_3", "clg_guest_4"],
-    },
+    { kind: "p", key: "clg_guest_1" },
+    { kind: "p", key: "clg_guest_2" },
+    { kind: "pjoin", keys: ["clg_guest_3", "clg_guest_4"] },
   ],
   "money-data/invoices": [
     { kind: "h2", key: "ivg_create_h" },
     { kind: "p", key: "ivg_create_p" },
-    { kind: "list", keys: ["ivg_create_1", "ivg_create_2"] },
+    { kind: "p", key: "ivg_create_1" },
+    { kind: "p", key: "ivg_create_2" },
     { kind: "h2", key: "ivg_pdf_h" },
     { kind: "p", key: "ivg_pdf_p" },
     { kind: "h2", key: "ivg_share_h" },
     { kind: "p", key: "ivg_share_p" },
-    { kind: "list", keys: ["ivg_share_1", "ivg_share_2", "ivg_share_3"] },
+    { kind: "pjoin", keys: ["ivg_share_1", "ivg_share_2"] },
+    { kind: "p", key: "ivg_share_3" },
     { kind: "h2", key: "ivg_appr_h" },
     { kind: "p", key: "ivg_appr_p" },
-    { kind: "list", keys: ["ivg_appr_1", "ivg_appr_2", "ivg_appr_3"] },
+    { kind: "p", key: "ivg_appr_1" },
+    { kind: "p", key: "ivg_appr_2" },
+    { kind: "p", key: "ivg_appr_3" },
   ],
   "money-data/organizer": [
     { kind: "h2", key: "orgg_grid_h" },
@@ -124,14 +128,17 @@ export const LOCALIZED_BODIES: Record<string, Block[]> = {
     { kind: "p", key: "orgg_add_p" },
     { kind: "p", key: "orgg_add_1" },
     { kind: "h2", key: "orgg_send_h" },
-    { kind: "list", keys: ["orgg_send_1", "orgg_send_2", "orgg_send_3"] },
+    { kind: "pjoin", keys: ["orgg_send_1", "orgg_send_2"] },
+    { kind: "p", key: "orgg_send_3" },
   ],
   "money-data/analytics": [
     { kind: "h2", key: "ang_cards_h" },
     { kind: "p", key: "ang_cards_p" },
-    { kind: "list", keys: ["ang_cards_1", "ang_cards_2"] },
+    { kind: "p", key: "ang_cards_1" },
+    { kind: "p", key: "ang_cards_2" },
     { kind: "h2", key: "ang_time_h" },
-    { kind: "list", keys: ["ang_time_1", "ang_time_2"] },
+    { kind: "p", key: "ang_time_1" },
+    { kind: "p", key: "ang_time_2" },
     { kind: "h2", key: "ang_reading_h" },
     { kind: "p", key: "ang_reading_p" },
   ],
@@ -141,10 +148,9 @@ export const LOCALIZED_BODIES: Record<string, Block[]> = {
     { kind: "h2", key: "bsg_billing_h" },
     { kind: "p", key: "bsg_billing_p" },
     { kind: "h2", key: "bsg_support_h" },
-    {
-      kind: "list",
-      keys: ["bsg_support_1", "bsg_support_2", "bsg_support_3"],
-    },
+    { kind: "p", key: "bsg_support_1" },
+    { kind: "p", key: "bsg_support_2" },
+    { kind: "p", key: "bsg_support_3" },
   ],
 };
 
@@ -188,6 +194,11 @@ export default function LocalizedDocBody({
       {blocks.map((block, index) => {
         if (block.kind === "h2") return <H2 key={index}>{t(block.key)}</H2>;
         if (block.kind === "p") return <P key={index}>{t(block.key)}</P>;
+        if (block.kind === "pjoin") {
+          return (
+            <P key={index}>{block.keys.map((key) => t(key)).join(" ")}</P>
+          );
+        }
         if (block.kind === "list") {
           return (
             <UL key={index}>

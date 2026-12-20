@@ -104,17 +104,25 @@ export default function PlanCard({
       </h3>
 
       <p className="mt-2 flex items-baseline gap-2">
-        {annual && plan.monthly * 12 > plan.annual && (
-          <span className="text-sm text-[#151115]/60 line-through dark:text-[#DFD8DD]">
-            ${plan.monthly * 12}
+        {plan.slug === "starter" ? (
+          <span className="text-4xl font-extrabold text-[#151115] dark:text-[#F8F4F7]">
+            {t("sidebar_plan_free")}
           </span>
+        ) : (
+          <>
+            {annual && plan.monthly * 12 > plan.annual && (
+              <span className="text-sm text-[#151115]/60 line-through dark:text-[#DFD8DD]">
+                ${plan.monthly * 12}
+              </span>
+            )}
+            <span className="text-4xl font-extrabold text-[#151115] dark:text-[#F8F4F7]">
+              ${price}
+            </span>
+            <span className="text-sm opacity-70">
+              {annual ? t("per_year") : t("per_month")}
+            </span>
+          </>
         )}
-        <span className="text-4xl font-extrabold text-[#151115] dark:text-[#F8F4F7]">
-          ${price}
-        </span>
-        <span className="text-sm opacity-70">
-          {annual ? t("per_year") : t("per_month")}
-        </span>
       </p>
 
       <p className="mt-3 text-sm opacity-70">{t(plan.positionKey)}</p>

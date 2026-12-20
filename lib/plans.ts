@@ -19,7 +19,7 @@ export type PlanDef = {
 
 export const PLAN_TIERS: PlanDef[] = [
   {
-    slug: "engine",
+    slug: "starter",
     name: "Starter",
     monthly: 0,
     annual: 0,
@@ -33,7 +33,7 @@ export const PLAN_TIERS: PlanDef[] = [
     ],
   },
   {
-    slug: "pipeline",
+    slug: "pro",
     name: "Pro",
     monthly: 12,
     annual: 120,
@@ -48,7 +48,7 @@ export const PLAN_TIERS: PlanDef[] = [
     popular: true,
   },
   {
-    slug: "studio",
+    slug: "expert",
     name: "Expert",
     monthly: 24,
     annual: 240,

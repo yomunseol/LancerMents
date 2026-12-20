@@ -1,4 +1,4 @@
--- LancerMents — Organizer: reusable packages / deliverables / milestones.
+-- LancerMents — Organizer: reusable packages / work items / milestones.
 -- Run once in the Supabase SQL editor. Safe to re-run.
 
 create table if not exists public.organizer_items (

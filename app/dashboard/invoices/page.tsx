@@ -347,7 +347,7 @@ function InvoicesContent() {
     : null;
 
   return (
-    <TierGate requiredTier="pipeline" featureKey="invoices">
+    <TierGate requiredTier="pro" featureKey="invoices">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-sans text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">

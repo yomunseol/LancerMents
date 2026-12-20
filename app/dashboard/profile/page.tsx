@@ -27,9 +27,9 @@ const BUSINESS_TYPES = [
 ];
 
 const PLAN_LABELS: Record<CanonicalPlan, { name: string; price: string }> = {
-  engine: { name: "Starter", price: "$0/mo" },
-  pipeline: { name: "Pro", price: "$12/mo" },
-  studio: { name: "Expert", price: "$24/mo" },
+  starter: { name: "Starter", price: "Free" },
+  pro: { name: "Pro", price: "$12/mo" },
+  expert: { name: "Expert", price: "$24/mo" },
   business: { name: "Business", price: "$48/mo" },
 };
 
@@ -210,7 +210,11 @@ export default function ProfilePage() {
                 {plan?.name ?? "No plan selected"}
               </p>
               <p className="text-sm text-[#151115]/70 dark:text-white/75">
-                {plan?.price ?? "Free during Beta"}
+                {plan
+                  ? canonical === "starter"
+                    ? t("sidebar_plan_free")
+                    : plan.price
+                  : "Free during Beta"}
               </p>
             </div>
             <Link
@@ -236,8 +240,9 @@ export default function ProfilePage() {
                     {tier.name}
                   </p>
                   <span className="font-mono text-xs tabular-nums text-[#7E4E68] dark:text-[#D8A8D3]">
-                    ${tier.monthly}
-                    {t("per_month")}
+                    {tier.slug === "starter"
+                      ? t("sidebar_plan_free")
+                      : `$${tier.monthly}${t("per_month")}`}
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-[#151115]/70 dark:text-white/75">
