@@ -6,10 +6,11 @@ export type TaskFolder = {
   position: number;
 };
 
-export async function loadTaskFolders(): Promise<TaskFolder[]> {
+export async function loadTaskFolders(workspaceId: string): Promise<TaskFolder[]> {
   const { data, error } = await supabase
     .from("task_groups")
     .select("id,name,position")
+    .eq("workspace_id", workspaceId)
     .order("position", { ascending: true })
     .order("created_at", { ascending: true });
   if (error) throw error;

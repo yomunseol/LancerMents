@@ -21,13 +21,21 @@ const TEXT = {
   invoiceStatus: "Sent",
   invoiceDue: "Due Nov 28",
   invoiceItems: [
-    { label: "Landing page design", amount: "$1,400" },
-    { label: "Frontend build", amount: "$1,000" },
+    { label: "Landing page design", qty: 2, unitPrice: "$700", amount: "$1,400" },
+    { label: "Frontend build", qty: 1, unitPrice: "$1,000", amount: "$1,000" },
   ],
+  invoiceItemLabel: "Item",
+  invoiceQtyLabel: "Qty",
+  invoiceUnitPriceLabel: "Unit price",
+  invoiceAmountLabel: "Amount",
   invoiceSubtotal: "Subtotal",
   invoiceTotal: "Total",
   invoiceTotalValue: "$2,400",
-  invoiceFoot: "Payment status stays visible in the invoice list.",
+  invoiceApprovalLabel: "Approval status",
+  invoiceApprovalStatus: "Approved",
+  invoiceAdditionalInfoLabel: "Additional Information",
+  invoiceAdditionalInfo:
+    "Payment due within 14 days. Includes one round of revisions.",
   clientAria:
     "Preview of a LancerMents client card with contact details, status, and today's work timeline",
 };
@@ -389,21 +397,45 @@ export function InvoiceMockup() {
         </div>
       </div>
 
-      <ul className="divide-y divide-[#E2D8E0] px-6 dark:divide-[#4A2E46]">
-        {TEXT.invoiceItems.map((item) => (
-          <li
-            key={item.label}
-            className="flex items-center justify-between gap-4 py-3 text-sm"
-          >
-            <span className="min-w-0 text-[#151115] dark:text-[#F8F4F7]">
-              {item.label}
-            </span>
-            <span className="shrink-0 tabular-nums text-[#151115]/80 dark:text-white/75">
-              {item.amount}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <div className="overflow-x-auto px-6">
+        <table className="w-full min-w-[420px] border-collapse text-sm">
+          <thead>
+            <tr className={`border-b text-left text-[11px] ${MUTED} ${BORDER}`}>
+              <th className="py-2 font-medium">{TEXT.invoiceItemLabel}</th>
+              <th className="w-16 py-2 text-right font-medium">
+                {TEXT.invoiceQtyLabel}
+              </th>
+              <th className="w-24 py-2 text-right font-medium">
+                {TEXT.invoiceUnitPriceLabel}
+              </th>
+              <th className="w-24 py-2 text-right font-medium">
+                {TEXT.invoiceAmountLabel}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {TEXT.invoiceItems.map((item) => (
+              <tr
+                key={item.label}
+                className="border-b border-[#E2D8E0] dark:border-[#4A2E46]"
+              >
+                <td className="py-3 text-[#151115] dark:text-[#F8F4F7]">
+                  {item.label}
+                </td>
+                <td className="py-3 text-right font-mono tabular-nums text-[#151115]/80 dark:text-white/75">
+                  {item.qty}
+                </td>
+                <td className="py-3 text-right font-mono tabular-nums text-[#151115]/80 dark:text-white/75">
+                  {item.unitPrice}
+                </td>
+                <td className="py-3 text-right font-mono tabular-nums text-[#151115]/80 dark:text-white/75">
+                  {item.amount}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className={`flex items-center justify-between border-t px-6 py-4 ${BORDER}`}>
         <span className={MONO_LABEL}>{TEXT.invoiceTotal}</span>
@@ -412,9 +444,19 @@ export function InvoiceMockup() {
         </span>
       </div>
 
-      <p className={`border-t px-6 py-3 text-xs leading-[1.6] ${MUTED} ${BORDER}`}>
-        {TEXT.invoiceFoot}
-      </p>
+      <div className={`flex items-center justify-between gap-3 border-t px-6 py-3 ${BORDER}`}>
+        <span className={`text-xs ${MUTED}`}>{TEXT.invoiceApprovalLabel}</span>
+        <span className="inline-flex items-center rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+          {TEXT.invoiceApprovalStatus}
+        </span>
+      </div>
+
+      <div className={`border-t px-6 py-3 ${BORDER}`}>
+        <p className={`text-xs ${MUTED}`}>{TEXT.invoiceAdditionalInfoLabel}</p>
+        <p className="mt-1 text-xs leading-[1.6] text-[#151115]/80 dark:text-white/75">
+          {TEXT.invoiceAdditionalInfo}
+        </p>
+      </div>
     </figure>
   );
 }

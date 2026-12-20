@@ -9,6 +9,10 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
+import {
+  markTwoFactorPending,
+  markTwoFactorVerified,
+} from "@/app/components/useAuthState";
 
 const fieldClass =
   "w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-4 py-3 text-sm text-[#1A1318] placeholder:text-[#7E4E68]/70 focus:outline-none focus:ring-2 focus:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:ring-[#E2B4CC]/40";
@@ -45,10 +49,7 @@ export default function LoginPage() {
     setLoading(true);
     setFb(null);
 
-    if (typeof window !== "undefined") {
-      window.sessionStorage.removeItem("lm_2fa_verified_for");
-      window.sessionStorage.setItem("lm_2fa_pending", "1");
-    }
+    markTwoFactorPending();
 
     const { data: signInData, error: signInError } =
       await supabase.auth.signInWithPassword({ email, password });
@@ -75,19 +76,13 @@ export default function LoginPage() {
       (profile as { mfa_method?: string | null } | null)?.mfa_method ?? null;
 
     if (mfaMethod === "email") {
-      if (typeof window !== "undefined") {
-        window.sessionStorage.removeItem("lm_2fa_verified_for");
-        window.sessionStorage.setItem("lm_2fa_pending", "1");
-      }
+      markTwoFactorPending(signInData.user.id);
       setLoading(false);
       router.replace("/verify-2fa");
       return;
     }
 
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem("lm_2fa_verified_for", signInData.user.id);
-      window.sessionStorage.removeItem("lm_2fa_pending");
-    }
+    markTwoFactorVerified(signInData.user.id);
     setLoading(false);
     router.replace("/dashboard");
   }

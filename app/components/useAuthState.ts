@@ -21,6 +21,7 @@ const TWO_FACTOR_PENDING_KEY = "lm_2fa_pending";
 const TWO_FACTOR_VERIFIED_FOR_KEY = "lm_2fa_verified_for";
 const TWO_FACTOR_COOKIE = "lm_2fa_verified";
 const TWO_FACTOR_EVENT = "lm-session-2fa-change";
+const TWO_FACTOR_MAX_AGE = 60 * 60 * 24 * 365;
 
 type ProfileRow = {
   display_name: string | null;
@@ -35,14 +36,55 @@ function dispatchTwoFactorChange() {
   }
 }
 
-function setTwoFactorCookie(value: "0" | "1") {
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  const prefix = `${name}=`;
+  const entry = document.cookie
+    .split("; ")
+    .find((part) => part.startsWith(prefix));
+  if (!entry) return null;
+  const raw = entry.slice(prefix.length);
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+function writeCookie(name: string, value: string, maxAge: number) {
   if (typeof document === "undefined") return;
-  document.cookie = `${TWO_FACTOR_COOKIE}=${value}; path=/; max-age=31536000; samesite=lax`;
+  const secure =
+    typeof window !== "undefined" && window.location.protocol === "https:"
+      ? "; secure"
+      : "";
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; samesite=lax${secure}`;
+}
+
+function clearCookie(name: string) {
+  if (typeof document === "undefined") return;
+  document.cookie = `${name}=; path=/; max-age=0; samesite=lax`;
+}
+
+function setTwoFactorCookie(value: "0" | "1") {
+  writeCookie(TWO_FACTOR_COOKIE, value, TWO_FACTOR_MAX_AGE);
 }
 
 function clearTwoFactorCookie() {
-  if (typeof document === "undefined") return;
-  document.cookie = `${TWO_FACTOR_COOKIE}=; path=/; max-age=0; samesite=lax`;
+  clearCookie(TWO_FACTOR_COOKIE);
+}
+
+function persistVerifiedFor(userId: string) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(TWO_FACTOR_VERIFIED_FOR_KEY, userId);
+  window.sessionStorage.setItem(TWO_FACTOR_VERIFIED_FOR_KEY, userId);
+  writeCookie(TWO_FACTOR_VERIFIED_FOR_KEY, userId, TWO_FACTOR_MAX_AGE);
+}
+
+function clearPersistedVerifiedFor() {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(TWO_FACTOR_VERIFIED_FOR_KEY);
+  window.sessionStorage.removeItem(TWO_FACTOR_VERIFIED_FOR_KEY);
+  clearCookie(TWO_FACTOR_VERIFIED_FOR_KEY);
 }
 
 export function markTwoFactorPending(userId?: string) {
@@ -50,7 +92,7 @@ export function markTwoFactorPending(userId?: string) {
   if (userId) {
     window.sessionStorage.setItem(TWO_FACTOR_PENDING_KEY, userId);
   }
-  window.sessionStorage.removeItem(TWO_FACTOR_VERIFIED_FOR_KEY);
+  clearPersistedVerifiedFor();
   window.sessionStorage.setItem(TWO_FACTOR_STORAGE_KEY, "false");
   setTwoFactorCookie("0");
   dispatchTwoFactorChange();
@@ -59,7 +101,7 @@ export function markTwoFactorPending(userId?: string) {
 export function markTwoFactorVerified(userId?: string) {
   if (typeof window === "undefined") return;
   if (userId) {
-    window.sessionStorage.setItem(TWO_FACTOR_VERIFIED_FOR_KEY, userId);
+    persistVerifiedFor(userId);
   }
   window.sessionStorage.removeItem(TWO_FACTOR_PENDING_KEY);
   window.sessionStorage.setItem(TWO_FACTOR_STORAGE_KEY, "true");
@@ -72,14 +114,30 @@ export function clearTwoFactorState() {
   window.sessionStorage.removeItem(TWO_FACTOR_STORAGE_KEY);
   window.sessionStorage.removeItem(TWO_FACTOR_PENDING_KEY);
   window.sessionStorage.removeItem("lm_pending_2fa");
-  window.sessionStorage.removeItem(TWO_FACTOR_VERIFIED_FOR_KEY);
+  clearPersistedVerifiedFor();
   clearTwoFactorCookie();
   dispatchTwoFactorChange();
 }
 
 export function readTwoFactorVerifiedFor(): string | null {
   if (typeof window === "undefined") return null;
-  return window.sessionStorage.getItem(TWO_FACTOR_VERIFIED_FOR_KEY);
+  const stored = window.localStorage.getItem(TWO_FACTOR_VERIFIED_FOR_KEY);
+  if (stored) return stored;
+  const fromCookie = readCookie(TWO_FACTOR_VERIFIED_FOR_KEY);
+  if (fromCookie) {
+    try {
+      window.localStorage.setItem(TWO_FACTOR_VERIFIED_FOR_KEY, fromCookie);
+    } catch {
+      /* localStorage unavailable */
+    }
+    return fromCookie;
+  }
+  const fromSession = window.sessionStorage.getItem(TWO_FACTOR_VERIFIED_FOR_KEY);
+  if (fromSession) {
+    persistVerifiedFor(fromSession);
+    return fromSession;
+  }
+  return null;
 }
 
 export function readSession2faVerified(): boolean | null {
@@ -87,7 +145,7 @@ export function readSession2faVerified(): boolean | null {
   const value = window.sessionStorage.getItem(TWO_FACTOR_STORAGE_KEY);
   if (value === "true") return true;
   if (value === "false") return false;
-  return null;
+  return readTwoFactorVerifiedFor() ? true : null;
 }
 
 export function isSession2faPending(

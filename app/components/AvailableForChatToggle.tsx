@@ -80,17 +80,17 @@ export default function AvailableForChatToggle() {
           aria-label={t("available_for_chat")}
           disabled={loading || busy || !meId}
           onClick={() => void toggle()}
-          className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`flex h-6 w-11 shrink-0 items-center rounded-full border p-[3px] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
             available
               ? "border-[#E2B4CC] bg-[#E2B4CC]"
               : "border-[#7E4E68]/40 bg-[#F8F4F7] dark:border-[#E2B4CC]/40 dark:bg-[#120D12]"
           }`}
         >
           <span
-            className={`absolute top-0.5 h-4 w-4 rounded-full transition-transform duration-200 ${
+            className={`block h-4 w-4 shrink-0 rounded-full transition-transform duration-200 ${
               available
-                ? "left-[22px] bg-[#120D12]"
-                : "left-0.5 bg-[#7E4E68] dark:bg-[#E2B4CC]"
+                ? "translate-x-5 bg-[#120D12]"
+                : "translate-x-0 bg-[#7E4E68] dark:bg-[#E2B4CC]"
             }`}
           />
         </button>

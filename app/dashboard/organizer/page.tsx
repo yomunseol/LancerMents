@@ -684,7 +684,7 @@ export default function OrganizerPage() {
             </div>
 
             {showMoreDetails && (
-              <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E2B4CC]/25 bg-[#F8F4F7] p-4 md:grid-cols-6 dark:bg-[#1E161E]">
+              <div className="grid grid-cols-1 gap-3 pt-1 md:grid-cols-6">
                 <label className="block md:col-span-3">
                   <span className={`mb-1.5 block text-xs ${MUTED_TEXT}`}>{t("organizer_category")}</span>
                   <input

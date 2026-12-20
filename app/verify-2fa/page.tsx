@@ -25,10 +25,6 @@ export default function Verify2faPage() {
   const autoSentOtpRef = useRef(false);
 
   function completeVerification(uid: string) {
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem("lm_2fa_verified_for", uid);
-      window.sessionStorage.removeItem("lm_2fa_pending");
-    }
     markTwoFactorVerified(uid);
     router.replace("/dashboard");
   }
@@ -83,10 +79,6 @@ export default function Verify2faPage() {
           (profile as { mfa_method?: string | null } | null)?.mfa_method ?? null;
 
         if (mfaMethod !== "email") {
-          if (typeof window !== "undefined") {
-            window.sessionStorage.setItem("lm_2fa_verified_for", user.id);
-            window.sessionStorage.removeItem("lm_2fa_pending");
-          }
           markTwoFactorVerified(user.id);
           router.replace("/dashboard");
           return;

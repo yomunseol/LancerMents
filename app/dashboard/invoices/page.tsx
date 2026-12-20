@@ -19,8 +19,13 @@ import { supabase } from "@/lib/supabase";
 import AttachedNotes from "@/app/components/AttachedNotes";
 import InvoiceModal, { type EditableInvoice } from "./InvoiceModal";
 import InvoicePrintSheet, { type PrintableInvoice } from "./InvoicePrintSheet";
+import InvoiceApprovals from "./InvoiceApprovals";
 import { parseInvoiceLines } from "@/lib/collab";
-import { ensureInvoiceShareToken, setInvoiceShareEnabled } from "@/lib/sharing";
+import {
+  ensureInvoiceShareToken,
+  setInvoiceShareEnabled,
+  type ApprovalState,
+} from "@/lib/sharing";
 import { useWorkspaceGate } from "../useWorkspaceData";
 
 type InvoiceRow = EditableInvoice & {
@@ -44,7 +49,7 @@ type Tab = "active" | "archived";
 // `number`, `line_items`, `issue_date`, and `notes` come from the SQL
 // migrations. Reads fall back to the legacy columns until they are applied.
 const INVOICE_COLUMNS =
-  "id,number,amount,status,due_date,client_id,line_items,issue_date,notes,created_at,share_token,share_enabled,approved_at,approved_by";
+  "id,number,amount,status,due_date,client_id,line_items,issue_date,notes,created_at,share_token,share_enabled,approved_at,approved_by,current_version,billing_contact_email,approval_state";
 const INVOICE_COLUMNS_LEGACY = "id,amount,status,due_date,client_id,created_at";
 const MISSING_COLUMN_CODES = ["PGRST204", "42703"];
 
@@ -68,6 +73,37 @@ function statusClass(status: string | null): string {
     default:
       return "bg-[#151115]/10 text-[#151115]/70 dark:bg-[#D8A8D3]/10 dark:text-white/75";
   }
+}
+
+function approvalStateOf(value: string | null | undefined): ApprovalState {
+  if (
+    value === "pending_verification" ||
+    value === "approved" ||
+    value === "needs_reapproval"
+  ) {
+    return value;
+  }
+  return "none";
+}
+
+function approvalStateKey(state: ApprovalState): string {
+  if (state === "pending_verification") return "approval_pending_verification";
+  if (state === "approved") return "approval_verified";
+  if (state === "needs_reapproval") return "approval_needs_reapproval";
+  return "approval_none";
+}
+
+function approvalStateClass(state: ApprovalState): string {
+  if (state === "approved") {
+    return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
+  }
+  if (state === "needs_reapproval") {
+    return "bg-red-500/15 text-red-600 dark:text-red-400";
+  }
+  if (state === "pending_verification") {
+    return "bg-[#85587D]/15 text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]";
+  }
+  return "bg-[#151115]/10 text-[#151115]/70 dark:bg-[#D8A8D3]/10 dark:text-white/75";
 }
 
 // Matches the database backfill, so pre-migration rows still read LM-XXXXXX.
@@ -124,6 +160,7 @@ function InvoicesContent() {
   const [openNotesId, setOpenNotesId] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("active");
   const [editing, setEditing] = useState<InvoiceRow | null>(null);
+  const [approvalsForId, setApprovalsForId] = useState<string | null>(null);
   const [printing, setPrinting] = useState<InvoiceRow | null>(null);
   const [shareBusyId, setShareBusyId] = useState<string | null>(null);
 
@@ -235,6 +272,9 @@ function InvoicesContent() {
   const visibleRows = rows.filter((row) =>
     tab === "archived" ? row.status === "archived" : row.status !== "archived",
   );
+  const approvalsInvoice = approvalsForId
+    ? rows.find((row) => row.id === approvalsForId) ?? null
+    : null;
 
   async function generateTempLink(row: InvoiceRow) {
     setFb(null);
@@ -302,6 +342,7 @@ function InvoicesContent() {
         items: parseInvoiceLines(printing.line_items),
         total: Number(printing.amount ?? 0),
         notes: printing.notes ?? null,
+        approvalState: printing.approval_state ?? "none",
       }
     : null;
 
@@ -394,19 +435,36 @@ function InvoicesContent() {
                   >
                     {t(statusKey(row.status))}
                   </span>
-                  {row.approved_at && (
+                  {approvalStateOf(row.approval_state) !== "none" ? (
+                    <span
+                      className={`rounded-md px-2.5 py-1 text-xs font-semibold ${approvalStateClass(approvalStateOf(row.approval_state))}`}
+                    >
+                      {t(approvalStateKey(approvalStateOf(row.approval_state)))}
+                    </span>
+                  ) : row.approved_at ? (
                     <span className="rounded-md bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                       {row.approved_by
                         ? t("approved_by", { name: row.approved_by })
                         : t("approved")}
                     </span>
-                  )}
+                  ) : null}
                 </div>
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <button type="button" onClick={() => setEditing(row)} className={ACTION}>
+                <button
+                  type="button"
+                  onClick={() => setEditing(row)}
+                  className={ACTION}
+                >
                   {t("edit_invoice")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setApprovalsForId(row.id)}
+                  className={ACTION}
+                >
+                  {t("approvals")}
                 </button>
                 <button
                   type="button"
@@ -483,10 +541,21 @@ function InvoicesContent() {
         />
       )}
 
+      {approvalsInvoice && (
+        <InvoiceApprovals
+          invoiceId={approvalsInvoice.id}
+          invoiceNumber={invoiceNumber(approvalsInvoice)}
+          currentVersion={approvalsInvoice.current_version ?? 1}
+          onClose={() => setApprovalsForId(null)}
+          onChanged={() => void load()}
+        />
+      )}
+
       {editing && (
         <InvoiceModal
           workspaceId={ws.id}
           invoice={editing}
+          amendmentMode
           onClose={() => setEditing(null)}
           onDelete={
             (editing.status ?? "draft") === "draft"

@@ -6,10 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { readTwoFactorVerifiedFor } from "@/app/components/useAuthState";
 import { getStoredTheme, resolveDark, setTheme } from "@/lib/theme";
 import { NAV_GROUPS, isNavLocked, type NavIcon } from "./nav-config";
 import { useProfile } from "./ProfileContext";
-import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
+import { WorkspaceProvider } from "./WorkspaceContext";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
 import { CollabDockProvider } from "./CollabDockContext";
 import CornerDock from "@/app/components/CornerDock";
@@ -110,7 +111,6 @@ function alertKey(item: AlertItem): string {
 
 function NotificationsBell() {
   const t = useTranslations();
-  const { activeWorkspace } = useWorkspace();
   const [open, setOpen] = useState(false);
   const [overdue, setOverdue] = useState<AlertItem[]>([]);
   const [approaching, setApproaching] = useState<AlertItem[]>([]);
@@ -192,13 +192,6 @@ function NotificationsBell() {
   }
 
   async function refresh() {
-    const workspaceId = activeWorkspace?.id;
-    if (!workspaceId) {
-      setOverdue([]);
-      setApproaching([]);
-      return;
-    }
-
     const today = isoDay(new Date());
     const horizon = shiftDays(today, 3);
 
@@ -206,16 +199,13 @@ function NotificationsBell() {
       const [taskResult, invoiceResult, eventResult] = await Promise.all([
         supabase
           .from("tasks")
-          .select("id,title,due_date,is_completed")
-          .eq("workspace_id", workspaceId),
+          .select("id,title,due_date,is_completed"),
         supabase
           .from("invoices")
-          .select("id,number,due_date,status,amount")
-          .eq("workspace_id", workspaceId),
+          .select("id,number,due_date,status,amount"),
         supabase
           .from("calendar_events")
-          .select("id,title,event_date,start_time")
-          .eq("workspace_id", workspaceId),
+          .select("id,title,event_date,start_time"),
       ]);
 
       const nextOverdue: AlertItem[] = [];
@@ -292,7 +282,7 @@ function NotificationsBell() {
 
   useEffect(() => {
     void refresh();
-  }, [activeWorkspace?.id]);
+  }, []);
 
   useEffect(() => {
     if (open) void refresh();
@@ -734,7 +724,7 @@ function DashboardMfaGate({ children }: { children: React.ReactNode }) {
         const mfaMethod = (profile as { mfa_method?: string | null } | null)
           ?.mfa_method;
         if (mfaMethod === "email") {
-          const verifiedFor = window.sessionStorage.getItem("lm_2fa_verified_for");
+          const verifiedFor = readTwoFactorVerifiedFor();
           if (verifiedFor !== user.id) {
             setAllowed(false);
             router.replace("/verify-2fa");

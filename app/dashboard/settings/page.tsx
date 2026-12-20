@@ -8,6 +8,8 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
+import SelectMenu from "@/app/components/SelectMenu";
+import WorkspaceCreateForm from "@/app/components/WorkspaceCreateForm";
 import {
   ACTIVE_WORKSPACE_KEY,
   DEFAULT_WORKSPACE_KEY,
@@ -50,7 +52,7 @@ export default function SettingsPage() {
 
   useEffect(() => {
     setDefaultWorkspace(window.localStorage.getItem(DEFAULT_WORKSPACE_KEY) ?? "");
-  }, []);
+  }, [workspaces]);
 
   useEffect(() => {
     setRenameValue(activeWorkspace?.name ?? "");
@@ -124,6 +126,14 @@ export default function SettingsPage() {
     }
   }
 
+  const defaultOptions = [
+    { value: "", label: t("first_available") },
+    ...workspaces.map((workspace) => ({
+      value: workspace.id,
+      label: workspace.name,
+    })),
+  ];
+
   return (
     <>
       <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
@@ -135,21 +145,21 @@ export default function SettingsPage() {
 
       <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 pb-12 dark:border-[#4A2E46] dark:bg-[#221C21]">
         <SectionCard title={t("workspace_defaults")}>
-          <label className="block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
-            {t("default_workspace")}
-            <select
+          <div className="block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+            <span className="mb-2 block">{t("default_workspace")}</span>
+            <SelectMenu
               value={defaultWorkspace}
-              onChange={(event) => chooseDefaultWorkspace(event.target.value)}
-              className={`mt-2 ${fieldClass}`}
-            >
-              <option value="">{t("first_available")}</option>
-              {workspaces.map((workspace) => (
-                <option key={workspace.id} value={workspace.id}>
-                  {workspace.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={defaultOptions}
+              onChange={chooseDefaultWorkspace}
+              label={t("default_workspace")}
+            />
+          </div>
+
+          <div className="mt-4">
+            <WorkspaceCreateForm
+              onCreated={(workspace) => setDefaultWorkspace(workspace.id)}
+            />
+          </div>
 
           <div className="mt-4">
             <label className="block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">

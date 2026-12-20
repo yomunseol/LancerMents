@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -27,10 +27,10 @@ const BUSINESS_TYPES = [
 ];
 
 const PLAN_LABELS: Record<CanonicalPlan, { name: string; price: string }> = {
-  engine: { name: "Starter", price: "$9/mo" },
-  pipeline: { name: "Pro", price: "$19/mo" },
-  studio: { name: "Expert", price: "$49/mo" },
-  business: { name: "Business", price: "$99/mo" },
+  engine: { name: "Starter", price: "$0/mo" },
+  pipeline: { name: "Pro", price: "$12/mo" },
+  studio: { name: "Expert", price: "$24/mo" },
+  business: { name: "Business", price: "$48/mo" },
 };
 
 const fieldClass =
@@ -58,6 +58,8 @@ export default function ProfilePage() {
   const [locale, setLocale] = useState("en");
   const [email, setEmail] = useState("");
   const [fb, setFb] = useState<FeedbackState>(null);
+  const [nameSaved, setNameSaved] = useState(false);
+  const nameSavedTimer = useRef<number | null>(null);
 
   useEffect(() => {
     setDisplayName(profile?.display_name ?? "");
@@ -65,8 +67,20 @@ export default function ProfilePage() {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
   }, [profile?.display_name, profile?.locale]);
 
+  useEffect(() => {
+    return () => {
+      if (nameSavedTimer.current !== null) {
+        window.clearTimeout(nameSavedTimer.current);
+        nameSavedTimer.current = null;
+      }
+    };
+  }, []);
+
   const save = useCallback(
-    async (patch: Record<string, string>) => {
+    async (
+      patch: Record<string, string>,
+      options?: { banner?: boolean },
+    ): Promise<boolean> => {
       setFb(null);
       try {
         const {
@@ -76,13 +90,33 @@ export default function ProfilePage() {
         const result = await saveProfile(user.id, patch);
         if (!result.ok) throw new Error(result.error);
         await refresh();
-        setFb({ kind: "success", label: t("saved") });
+        if (options?.banner !== false) {
+          setFb({ kind: "success", label: t("saved") });
+        }
+        return true;
       } catch (saveError) {
         setFb({ kind: "error", label: t("err_save"), raw: rawReason(saveError) });
+        return false;
       }
     },
     [refresh, t],
   );
+
+  async function handleSaveName() {
+    const ok = await save(
+      { display_name: displayName },
+      { banner: false },
+    );
+    if (!ok) return;
+    setNameSaved(true);
+    if (nameSavedTimer.current !== null) {
+      window.clearTimeout(nameSavedTimer.current);
+    }
+    nameSavedTimer.current = window.setTimeout(() => {
+      setNameSaved(false);
+      nameSavedTimer.current = null;
+    }, 2500);
+  }
 
   function chooseLocale(code: string) {
     setLocale(code);
@@ -125,13 +159,24 @@ export default function ProfilePage() {
               />
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => save({ display_name: displayName })}
-            className={`mt-3 ${PRIMARY_BUTTON}`}
-          >
-            {t("save_name")}
-          </button>
+          <div className="mt-3 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void handleSaveName()}
+              className={PRIMARY_BUTTON}
+            >
+              {t("save_name")}
+            </button>
+            {nameSaved && (
+              <span
+                role="status"
+                aria-live="polite"
+                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400"
+              >
+                {t("saved")}
+              </span>
+            )}
+          </div>
           <p className={`mt-4 text-xs tracking-normal ${MUTED_TEXT}`}>{t("email")}</p>
           <p className="mt-1 text-sm text-[#151115] dark:text-[#F8F4F7]">{email || "—"}</p>
         </SectionCard>

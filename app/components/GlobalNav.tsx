@@ -61,6 +61,7 @@ export default function GlobalNav() {
   if (
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/i/") ||
+    pathname.startsWith("/r/") ||
     pathname.startsWith("/c/")
   ) {
     return null;

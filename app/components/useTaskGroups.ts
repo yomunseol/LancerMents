@@ -7,6 +7,7 @@ export type TaskGroup = {
   id: string;
   name: string;
   position: number;
+  workspace_id?: string;
 };
 
 export function useTaskGroups(workspaceId: string) {
@@ -16,22 +17,22 @@ export function useTaskGroups(workspaceId: string) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setGroups([]);
+    setLoaded(false);
+    setSupported(false);
+    setError(null);
+
     if (!workspaceId) {
-      setGroups([]);
-      setLoaded(false);
-      setSupported(false);
-      setError(null);
       return;
     }
 
     let active = true;
     (async () => {
       try {
-        // The table is user-scoped (no workspace_id); RLS already limits rows to
-        // the signed-in user, so a bare select returns exactly their groups.
         const { data, error: loadError } = await supabase
           .from("task_groups")
-          .select("id,name,position")
+          .select("id,name,position,workspace_id")
+          .eq("workspace_id", workspaceId)
           .order("position", { ascending: true })
           .order("created_at", { ascending: true });
 
@@ -44,7 +45,6 @@ export function useTaskGroups(workspaceId: string) {
         if (active) {
           setGroups([]);
           setSupported(false);
-          // Keep the raw reason so the board can show why groups are unavailable.
           setError(loadError instanceof Error ? loadError.message : String(loadError));
         }
       } finally {
@@ -61,6 +61,7 @@ export function useTaskGroups(workspaceId: string) {
     async (name: string): Promise<TaskGroup> => {
       const trimmed = name.trim();
       if (!trimmed) throw new Error("Group name is required");
+      if (!workspaceId) throw new Error("Workspace not ready");
 
       const {
         data: { user },
@@ -69,8 +70,13 @@ export function useTaskGroups(workspaceId: string) {
 
       const { data, error } = await supabase
         .from("task_groups")
-        .insert({ user_id: user.id, name: trimmed, position: groups.length })
-        .select("id,name,position")
+        .insert({
+          user_id: user.id,
+          workspace_id: workspaceId,
+          name: trimmed,
+          position: groups.length,
+        })
+        .select("id,name,position,workspace_id")
         .single();
 
       if (error) throw error;
@@ -80,53 +86,66 @@ export function useTaskGroups(workspaceId: string) {
       setSupported(true);
       return group;
     },
-    [groups.length],
+    [groups.length, workspaceId],
   );
 
-  const renameGroup = useCallback(async (id: string, next: string) => {
-    const name = next.trim();
-    if (!name) throw new Error("Group name is required");
+  const renameGroup = useCallback(
+    async (id: string, next: string) => {
+      const name = next.trim();
+      if (!name) throw new Error("Group name is required");
+      if (!workspaceId) throw new Error("Workspace not ready");
 
-    const previous = groups.find((group) => group.id === id)?.name ?? "";
-    setGroups((current) =>
-      current.map((group) => (group.id === id ? { ...group, name } : group)),
-    );
-
-    try {
-      const { error } = await supabase
-        .from("task_groups")
-        .update({ name })
-        .eq("id", id);
-      if (error) throw error;
-    } catch (renameError) {
+      const previous = groups.find((group) => group.id === id)?.name ?? "";
       setGroups((current) =>
-        current.map((group) =>
-          group.id === id ? { ...group, name: previous } : group,
-        ),
+        current.map((group) => (group.id === id ? { ...group, name } : group)),
       );
-      throw renameError;
-    }
-  }, [groups]);
 
-  const deleteGroup = useCallback(async (id: string) => {
-    const snapshot = groups;
-    setGroups((current) => current.filter((group) => group.id !== id));
+      try {
+        const { error } = await supabase
+          .from("task_groups")
+          .update({ name })
+          .eq("id", id)
+          .eq("workspace_id", workspaceId);
+        if (error) throw error;
+      } catch (renameError) {
+        setGroups((current) =>
+          current.map((group) =>
+            group.id === id ? { ...group, name: previous } : group,
+          ),
+        );
+        throw renameError;
+      }
+    },
+    [groups, workspaceId],
+  );
 
-    try {
-      // Unassign first so no task keeps a dangling group reference.
-      const { error: unassignError } = await supabase
-        .from("tasks")
-        .update({ group_id: null })
-        .eq("group_id", id);
-      if (unassignError) throw unassignError;
+  const deleteGroup = useCallback(
+    async (id: string) => {
+      if (!workspaceId) throw new Error("Workspace not ready");
+      const snapshot = groups;
+      setGroups((current) => current.filter((group) => group.id !== id));
 
-      const { error } = await supabase.from("task_groups").delete().eq("id", id);
-      if (error) throw error;
-    } catch (deleteError) {
-      setGroups(snapshot);
-      throw deleteError;
-    }
-  }, [groups]);
+      try {
+        const { error: unassignError } = await supabase
+          .from("tasks")
+          .update({ group_id: null })
+          .eq("group_id", id)
+          .eq("workspace_id", workspaceId);
+        if (unassignError) throw unassignError;
+
+        const { error } = await supabase
+          .from("task_groups")
+          .delete()
+          .eq("id", id)
+          .eq("workspace_id", workspaceId);
+        if (error) throw error;
+      } catch (deleteError) {
+        setGroups(snapshot);
+        throw deleteError;
+      }
+    },
+    [groups, workspaceId],
+  );
 
   return { groups, loaded, supported, error, createGroup, renameGroup, deleteGroup };
 }

@@ -1,17 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/format";
 import { parseInvoiceLines } from "@/lib/collab";
 import {
-  approvePublicInvoice,
   fetchPublicInvoice,
+  submitInvoiceApproval,
   type PublicInvoice,
 } from "@/lib/sharing";
 import { LANCERMENTS_ICON_DATA_URI } from "@/lib/brand-icon";
 import { rawReason } from "@/app/components/FeedbackBanner";
+import SiteFooter from "@/app/components/SiteFooter";
 
 function formatMoney(amount: number | null, locale: string): string {
   return `$${Number(amount ?? 0).toLocaleString(locale || "en-US", {
@@ -35,6 +36,23 @@ function statusClass(status: string | null): string {
   return "bg-[#E2B4CC]/30 text-[#7E4E68]";
 }
 
+function approvalStateKey(state: string | null): string {
+  if (state === "pending_verification") return "approval_pending_verification";
+  if (state === "approved") return "approval_verified";
+  if (state === "needs_reapproval") return "approval_needs_reapproval";
+  return "approval_none";
+}
+
+function approvalStateClass(state: string | null): string {
+  if (state === "approved") {
+    return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
+  }
+  if (state === "needs_reapproval") {
+    return "bg-red-500/15 text-red-600 dark:text-red-400";
+  }
+  return "bg-[#E2B4CC]/30 text-[#151115] dark:bg-[#E2B4CC]/20 dark:text-[#F8F2F6]";
+}
+
 export default function SharedInvoicePage() {
   const params = useParams<{ token: string }>();
   const token = typeof params?.token === "string" ? params.token : "";
@@ -45,111 +63,249 @@ export default function SharedInvoicePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [approverName, setApproverName] = useState("");
-  const [approving, setApproving] = useState(false);
+  const [approverEmail, setApproverEmail] = useState("");
+  const [approverNote, setApproverNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [approvalError, setApprovalError] = useState<string | null>(null);
-  const [justApproved, setJustApproved] = useState(false);
 
-  const load = useCallback(async () => {
-    if (!token) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await fetchPublicInvoice(token);
-      if (!result) {
-        setInvoice(null);
-        setError(t("guest_not_found"));
-        return;
+  const requestIdRef = useRef(0);
+  const lastVersionRef = useRef<number | null>(null);
+
+  const load = useCallback(
+    async (silent = false) => {
+      if (!token) return;
+      const requestId = ++requestIdRef.current;
+      if (!silent) {
+        setLoading(true);
+        setError(null);
       }
-      setInvoice(result);
-    } catch (loadError) {
-      console.error("[shared-invoice] load failed", loadError);
-      setError(rawReason(loadError));
-    } finally {
-      setLoading(false);
-    }
-  }, [token, t]);
+      try {
+        const result = await fetchPublicInvoice(token);
+        if (requestId !== requestIdRef.current) return;
+        if (!result) {
+          setInvoice(null);
+          setError(t("guest_not_found"));
+          return;
+        }
+        if (
+          lastVersionRef.current !== null &&
+          lastVersionRef.current !== result.current_version
+        ) {
+          setApprovalError(null);
+          setApproverNote("");
+        }
+        lastVersionRef.current = result.current_version;
+        setError(null);
+        setInvoice(result);
+      } catch (loadError) {
+        if (requestId !== requestIdRef.current) return;
+        console.error("[shared-invoice] load failed", loadError);
+        if (silent) return;
+        setError(rawReason(loadError));
+      } finally {
+        if (!silent && requestId === requestIdRef.current) {
+          setLoading(false);
+        }
+      }
+    },
+    [token, t],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  async function approve(event: FormEvent) {
+  useEffect(() => {
+    function reload() {
+      if (document.visibilityState === "hidden") return;
+      void load(true);
+    }
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) void load(true);
+    }
+    window.addEventListener("focus", reload);
+    document.addEventListener("visibilitychange", reload);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("focus", reload);
+      document.removeEventListener("visibilitychange", reload);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, [load]);
+
+  async function submitApproval(event: FormEvent) {
     event.preventDefault();
-    if (!invoice || approving) return;
+    if (!invoice || submitting) return;
     const name = approverName.trim();
+    const email = approverEmail.trim();
     if (!name) {
-      setApprovalError(t("your_name"));
+      setApprovalError(t("err_name_required"));
       return;
     }
-    setApproving(true);
+    if (!email || !email.includes("@")) {
+      setApprovalError(t("err_email_invalid"));
+      return;
+    }
+    setSubmitting(true);
     setApprovalError(null);
     try {
-      const ok = await approvePublicInvoice(token, name);
-      if (!ok) throw new Error(t("err_save"));
+      const note = approverNote.trim();
+      const result = await submitInvoiceApproval(token, {
+        name,
+        email,
+        note: note || null,
+      });
       setInvoice({
         ...invoice,
-        approved_at: new Date().toISOString(),
-        approved_by: name,
+        current_version: result.version,
+        approval_state: "pending_verification",
+        receipt_token: result.receipt_token,
+        receipt_expires_at: result.receipt_expires_at,
+        latest_approver_name: name,
+        latest_approver_email: email,
+        latest_approval_status: "pending_verification",
+        latest_submitted_at: result.submitted_at,
+        latest_approval_note: note || null,
+        disapproval_note: null,
       });
-      setJustApproved(true);
-    } catch (approveError) {
-      console.error("[shared-invoice] approve failed", approveError);
-      setApprovalError(rawReason(approveError));
+      lastVersionRef.current = result.version;
+      setApproverNote("");
+    } catch (submitError) {
+      console.error("[shared-invoice] submit approval failed", submitError);
+      setApprovalError(rawReason(submitError));
     } finally {
-      setApproving(false);
+      setSubmitting(false);
     }
   }
 
   const items = invoice ? parseInvoiceLines(invoice.line_items) : [];
   const total = invoice?.amount ?? 0;
   const number = invoice?.number ?? "—";
-  const isApproved = Boolean(invoice?.approved_at || justApproved);
+  const approvalState = invoice?.approval_state ?? "none";
+  const showApprovalForm =
+    approvalState !== "approved" && approvalState !== "pending_verification";
+  const needsReapproval = approvalState === "needs_reapproval";
+  const inputClass =
+    "h-11 w-full rounded-lg border border-[#E2B4CC]/40 bg-[#FFFFFF] px-3 text-sm text-[#151115] placeholder:text-[#7E4E68]/70 focus:border-[#7E4E68] focus:outline-none dark:bg-[#1E161E] dark:text-[#F8F2F6] dark:placeholder:text-white/50";
 
   return (
     <div className="print-portal min-h-screen bg-[#F8F4F7] px-4 py-8 text-[#151115] dark:bg-[#120D12] dark:text-[#F8F2F6]">
-      <div className="print-toolbar mx-auto mb-4 flex max-w-[820px] flex-wrap items-center justify-between gap-3">
-        {invoice && isApproved ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-            <span>
-              {invoice.approved_by
-                ? t("approved_by", { name: invoice.approved_by })
-                : t("approved")}
-            </span>
-          </span>
-        ) : (
-          <form onSubmit={(event) => void approve(event)} className="flex flex-wrap items-center gap-2">
-            <input
-              value={approverName}
-              onChange={(event) => {
-                setApproverName(event.target.value);
-                if (approvalError) setApprovalError(null);
-              }}
-              placeholder={t("your_name")}
-              aria-label={t("your_name")}
-              className="h-11 w-full rounded-lg border border-[#E2B4CC]/40 sm:w-44 bg-[#FFFFFF] px-3 text-sm text-[#151115] placeholder:text-[#7E4E68]/70 focus:border-[#7E4E68] focus:outline-none dark:bg-[#1E161E] dark:text-[#F8F2F6] dark:placeholder:text-white/50"
-            />
+      {invoice && (
+        <div className="print-toolbar mx-auto mb-4 max-w-[820px] rounded-xl border border-[#E2B4CC]/30 bg-[#FFFFFF] p-4 dark:bg-[#1E161E]">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                {t("approval_status_label")}
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${approvalStateClass(approvalState)}`}
+                >
+                  {t(approvalStateKey(approvalState))}
+                </span>
+              </div>
+              {invoice.billing_contact_email && (
+                <p className="mt-1 text-xs text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                  {t("approval_requested_from", {
+                    email: invoice.billing_contact_email,
+                  })}
+                </p>
+              )}
+            </div>
             <button
-              type="submit"
-              disabled={approving || !invoice}
-              className="inline-flex h-11 items-center rounded-lg bg-[#7E4E68] px-4 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12]"
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex h-11 shrink-0 items-center rounded-lg bg-[#E2B4CC] px-4 text-sm font-semibold text-[#120D12] transition-colors duration-200 hover:opacity-90"
             >
-              {approving ? t("loading") : t("approve_invoice")}
+              {t("download_print_pdf")}
             </button>
-          </form>
-        )}
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex h-11 items-center rounded-lg bg-[#E2B4CC] px-4 text-sm font-semibold text-[#120D12] transition-colors duration-200 hover:opacity-90"
-        >
-          {t("download_print_pdf")}
-        </button>
-      </div>
+          </div>
 
-      {approvalError && (
-        <p className="mx-auto mb-3 max-w-[820px] break-all rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 font-mono text-[11px] text-red-600 dark:text-red-400">
-          {approvalError}
-        </p>
+          {needsReapproval &&
+            (invoice.disapproval_note || invoice.amendment_note) && (
+              <div className="mt-3 flex flex-col gap-1.5 rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs leading-5 text-[#151115] dark:text-[#F8F2F6]">
+                {invoice.disapproval_note && (
+                  <p>
+                    {t("changes_requested_note", {
+                      note: invoice.disapproval_note,
+                    })}
+                  </p>
+                )}
+                {invoice.amendment_note && (
+                  <p>
+                    {t("invoice_updated_note", {
+                      note: invoice.amendment_note,
+                    })}
+                  </p>
+                )}
+              </div>
+            )}
+
+          {approvalState === "approved" ? (
+            <p className="mt-3 text-sm text-[#151115] dark:text-[#F8F2F6]">
+              {invoice.latest_approver_name
+                ? t("approved_by", { name: invoice.latest_approver_name })
+                : t("approval_verified")}
+            </p>
+          ) : approvalState === "pending_verification" ? (
+            <p className="mt-3 text-sm text-[#151115] dark:text-[#F8F2F6]">
+              {t("approval_submitted_confirmation")}
+            </p>
+          ) : showApprovalForm ? (
+            <form
+              onSubmit={(event) => void submitApproval(event)}
+              noValidate
+              className="mt-3 flex flex-col gap-2"
+            >
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input
+                  value={approverName}
+                  onChange={(event) => {
+                    setApproverName(event.target.value);
+                    if (approvalError) setApprovalError(null);
+                  }}
+                  placeholder={t("your_name")}
+                  aria-label={t("approver_name")}
+                  className={inputClass}
+                />
+                <input
+                  type="email"
+                  value={approverEmail}
+                  onChange={(event) => {
+                    setApproverEmail(event.target.value);
+                    if (approvalError) setApprovalError(null);
+                  }}
+                  placeholder={t("email")}
+                  aria-label={t("email")}
+                  className={inputClass}
+                />
+              </div>
+              <input
+                value={approverNote}
+                onChange={(event) => setApproverNote(event.target.value)}
+                placeholder={t("approver_note_placeholder")}
+                aria-label={t("approver_note")}
+                className={inputClass}
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex h-11 items-center justify-center rounded-lg bg-[#7E4E68] px-4 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12]"
+              >
+                {submitting ? t("loading") : t("submit_approval")}
+              </button>
+            </form>
+          ) : null}
+
+          {approvalError && (
+            <p
+              role="alert"
+              className="mt-3 break-all rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 font-mono text-[11px] text-red-600 dark:text-red-400"
+            >
+              {approvalError}
+            </p>
+          )}
+        </div>
       )}
 
       {loading ? (
@@ -279,6 +435,15 @@ export default function SharedInvoicePage() {
             </span>
           </div>
 
+          <section className="mt-4 flex items-center justify-between gap-3 border-t border-[#7E4E68]/20 pt-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7E4E68]">
+              {t("approval_status")}
+            </span>
+            <span className="font-mono text-xs tabular-nums text-[#1A1318]">
+              {t(approvalStateKey(approvalState))}
+            </span>
+          </section>
+
           {invoice.notes && (
             <section className="mt-6">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#7E4E68]">
@@ -304,6 +469,9 @@ export default function SharedInvoicePage() {
           </footer>
         </div>
       )}
+      <div className="print-toolbar mx-auto mt-10 max-w-5xl">
+        <SiteFooter />
+      </div>
     </div>
   );
 }

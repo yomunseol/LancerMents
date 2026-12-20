@@ -12,7 +12,15 @@ export type PrintableInvoice = {
   items: { label: string; qty: number; unit_price: number; amount: number }[];
   total: number;
   notes: string | null;
+  approvalState?: string | null;
 };
+
+function approvalStateKey(state: string | null | undefined): string {
+  if (state === "pending_verification") return "approval_pending_verification";
+  if (state === "approved") return "approval_verified";
+  if (state === "needs_reapproval") return "approval_needs_reapproval";
+  return "approval_none";
+}
 
 function formatMoney(amount: number, locale: string): string {
   return `$${Number(amount ?? 0).toLocaleString(locale || "en-US", {
@@ -121,6 +129,15 @@ export default function InvoicePrintSheet({ invoice }: { invoice: PrintableInvoi
           {formatMoney(invoice.total, locale)}
         </span>
       </div>
+
+      <section className="mt-4 flex items-center justify-between gap-3 border-t border-[#7E4E68]/20 pt-3">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7E4E68]">
+          {t("approval_status")}
+        </span>
+        <span className="font-mono text-xs tabular-nums text-[#1A1318]">
+          {t(approvalStateKey(invoice.approvalState))}
+        </span>
+      </section>
 
       {invoice.notes && (
         <section className="mt-6">

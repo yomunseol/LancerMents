@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
+import { logInvoiceAmendment } from "@/lib/sharing";
 import DatePicker from "@/app/components/DatePicker";
 import FeedbackBanner, { rawReason } from "@/app/components/FeedbackBanner";
 import WindowFrame from "@/app/components/WindowFrame";
@@ -41,6 +42,9 @@ export type EditableInvoice = {
   issue_date?: string | null;
   notes?: string | null;
   line_items?: unknown;
+  billing_contact_email?: string | null;
+  current_version?: number | null;
+  approval_state?: string | null;
 };
 
 const NUMBER_RETRIES = 3;
@@ -289,6 +293,7 @@ export default function InvoiceModal({
   workspaceId,
   defaultClientId,
   invoice,
+  amendmentMode = false,
   onClose,
   onSaved,
   onDelete,
@@ -296,6 +301,7 @@ export default function InvoiceModal({
   workspaceId: string;
   defaultClientId?: string | null;
   invoice?: EditableInvoice | null;
+  amendmentMode?: boolean;
   onClose: () => void;
   onSaved: () => void;
   onDelete?: () => void;
@@ -308,6 +314,10 @@ export default function InvoiceModal({
   const [issueDate, setIssueDate] = useState<string | null>(invoice?.issue_date ?? null);
   const [due, setDue] = useState<string | null>(invoice?.due_date ?? null);
   const [additionalInfo, setAdditionalInfo] = useState(invoice?.notes ?? "");
+  const [billingContact, setBillingContact] = useState(
+    invoice?.billing_contact_email ?? "",
+  );
+  const [amendmentNote, setAmendmentNote] = useState("");
   const [items, setItems] = useState<Line[]>(() =>
     fromStored(invoice?.line_items, invoice?.amount ?? 0, t("services_rendered")),
   );
@@ -393,6 +403,21 @@ export default function InvoiceModal({
   async function save() {
     if (saving || lines.length === 0 || !workspaceId) return;
 
+    let materialChanged = false;
+    if (invoice && amendmentMode) {
+      const originalLines = toLines(
+        fromStored(
+          invoice.line_items,
+          invoice.amount ?? 0,
+          t("services_rendered"),
+        ),
+      );
+      materialChanged =
+        total !== Number(invoice.amount ?? 0) ||
+        (due ?? null) !== (invoice.due_date ?? null) ||
+        JSON.stringify(lines) !== JSON.stringify(originalLines);
+    }
+
     setSaving(true);
     setFailure(null);
     try {
@@ -403,18 +428,26 @@ export default function InvoiceModal({
         due_date: due,
         line_items: lines,
       };
-      const extended = { ...base, issue_date: issueDate || null, notes: additionalInfo.trim() || null };
+      const extended = {
+        ...base,
+        issue_date: issueDate || null,
+        notes: additionalInfo.trim() || null,
+        billing_contact_email: billingContact.trim() || null,
+      };
 
       const payload = invoice ? extended : { ...extended, workspace_id: workspaceId };
       let error = await persistPayload(payload);
 
-      // Tolerate a database without the optional issue_date/notes columns.
+      // Tolerate a database without the optional columns.
       if (error && MISSING_COLUMN_CODES.includes(error.code ?? "")) {
         const fallback = invoice ? base : { ...base, workspace_id: workspaceId };
         error = await persistPayload(fallback);
       }
 
       if (error) throw error;
+      if (invoice && amendmentMode && materialChanged) {
+        await logInvoiceAmendment(invoice.id, amendmentNote.trim() || null);
+      }
       onSaved();
     } catch (saveError) {
       setFailure({ label: t("err_save"), raw: rawReason(saveError) });
@@ -466,7 +499,10 @@ export default function InvoiceModal({
           <XIcon />
         </button>
 
-        <WindowFrame title={editing ? t("edit_invoice") : t("new_invoice")} showDots={false}>
+        <WindowFrame
+          title={editing ? t("edit_invoice") : t("new_invoice")}
+          showDots={false}
+        >
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 pt-2">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="block">
@@ -508,6 +544,19 @@ export default function InvoiceModal({
                 <DatePicker variant="field" value={due} onChange={setDue} />
               </div>
             </div>
+
+            <label className="block">
+              <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+                {t("billing_contact_email")}
+              </span>
+              <input
+                type="email"
+                value={billingContact}
+                onChange={(event) => setBillingContact(event.target.value)}
+                placeholder={t("billing_contact_email_ph")}
+                className={FIELD}
+              />
+            </label>
 
             <fieldset>
               <legend className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
@@ -596,6 +645,21 @@ export default function InvoiceModal({
                 <p className={`mt-2 text-xs leading-5 ${MUTED_TEXT}`}>{t("inv.need_items")}</p>
               )}
             </fieldset>
+
+            {amendmentMode && (
+              <label className="block">
+                <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+                  {t("amendment_reason")}
+                </span>
+                <textarea
+                  value={amendmentNote}
+                  onChange={(event) => setAmendmentNote(event.target.value)}
+                  rows={2}
+                  placeholder={t("amendment_reason_placeholder")}
+                  className={`${FIELD} h-auto resize-none py-2 leading-6`}
+                />
+              </label>
+            )}
 
             <label className="block">
               <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>

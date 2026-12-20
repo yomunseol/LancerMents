@@ -50,7 +50,10 @@ export default function TaskFolderPickerModal({
 
   useEffect(() => {
     let active = true;
-    loadTaskFolders()
+    setFolders([]);
+    setLoading(true);
+    setLoadError(null);
+    loadTaskFolders(workspaceId)
       .then((rows) => {
         if (active) setFolders(rows);
       })
@@ -63,7 +66,7 @@ export default function TaskFolderPickerModal({
     return () => {
       active = false;
     };
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {

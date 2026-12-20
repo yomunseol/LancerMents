@@ -113,6 +113,9 @@ export const LOCALIZED_BODIES: Record<string, Block[]> = {
     { kind: "h2", key: "ivg_share_h" },
     { kind: "p", key: "ivg_share_p" },
     { kind: "list", keys: ["ivg_share_1", "ivg_share_2", "ivg_share_3"] },
+    { kind: "h2", key: "ivg_appr_h" },
+    { kind: "p", key: "ivg_appr_p" },
+    { kind: "list", keys: ["ivg_appr_1", "ivg_appr_2", "ivg_appr_3"] },
   ],
   "money-data/organizer": [
     { kind: "h2", key: "orgg_grid_h" },
