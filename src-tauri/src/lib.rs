@@ -2,10 +2,11 @@ use tauri::webview::{NewWindowResponse, WebviewWindowBuilder};
 use tauri::{Manager, Url};
 
 // VERIFY: keep these in sync with the deployed URL in tauri.conf.json.
-const INTERNAL_HOSTS: [&str; 3] = [
+const INTERNAL_HOSTS: [&str; 4] = [
     "lancerments.online",
     "www.lancerments.online",
     "lancerments.vercel.app",
+    "lancerments-git-deployedapp-yomun-s-personal-team.vercel.app",
 ];
 
 fn is_internal_url(url: &Url) -> bool {
@@ -17,7 +18,8 @@ fn is_internal_url(url: &Url) -> bool {
         return false;
     };
 
-    INTERNAL_HOSTS.contains(&host) || host.ends_with(".lancerments.online")
+    INTERNAL_HOSTS.contains(&host)
+         || host.ends_with(".lancerments.online") || host.ends_with(".vercel.app")
 }
 
 fn open_external(url: &Url) {
