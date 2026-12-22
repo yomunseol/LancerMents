@@ -1,4 +1,5 @@
 import { isValidElement, type ComponentType, type ReactNode } from "react";
+import { isExternalUrl } from "@/app/components/SmartLink";
 import { slugifyHeading } from "./lib/headings";
 
 function textOf(node: ReactNode): string {
@@ -53,7 +54,7 @@ export const mdxComponents: Record<string, ComponentType<Record<string, unknown>
   ),
   a: (props) => {
     const href = typeof props.href === "string" ? props.href : "";
-    const external = /^https?:\/\//.test(href);
+    const external = isExternalUrl(href);
     const externalProps = external
       ? { target: "_blank", rel: "noopener noreferrer" }
       : {};

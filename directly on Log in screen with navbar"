@@ -1,0 +1,25 @@
+ .commandcode/taste/taste/taste.md |   3 [32m+[m[31m-[m
+ PROJECT_CONTEXT.md                |  11 [32m+++[m[31m---[m
+ app/components/GlobalNav.tsx      | 156 [32m+++++++++++++++++[m[31m----------------------------------------------------------[m
+ app/components/SiteFooter.tsx     |  26 [32m++++++[m[31m-------[m
+ app/dashboard/layout.tsx          |  57 [32m+++++++++++[m[31m-----------------[m
+ app/docs/localized-docs.tsx       |   7 [32m++[m[31m--[m
+ app/docs/mdx-components.tsx       |   3 [32m+[m[31m-[m
+ app/page.tsx                      |   8 [32m++++[m
+ messages/af.json                  |   1 [32m+[m
+ messages/ar.json                  |   1 [32m+[m
+ messages/de.json                  |   1 [32m+[m
+ messages/en.json                  |   1 [32m+[m
+ messages/es.json                  |   1 [32m+[m
+ messages/fr.json                  |   1 [32m+[m
+ messages/ga.json                  |   1 [32m+[m
+ messages/he.json                  |   1 [32m+[m
+ messages/it.json                  |   1 [32m+[m
+ messages/ja.json                  |   1 [32m+[m
+ messages/ko.json                  |   1 [32m+[m
+ messages/pt.json                  |   1 [32m+[m
+ messages/ru.json                  |   1 [32m+[m
+ messages/sw.json                  |   1 [32m+[m
+ messages/zh.json                  |   1 [32m+[m
+ package.json                      |   1 [32m+[m
+ 24 files changed, 106 insertions(+), 181 deletions(-)

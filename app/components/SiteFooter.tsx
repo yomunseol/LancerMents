@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { saveProfile } from "@/lib/profile";
 import { LOCALE_LABELS, LOCALE_ORDER } from "@/lib/i18n/vocab";
+import SmartLink from "./SmartLink";
 
 const NAV_LABEL = "Help, policies, and contact";
 const SUPPORT_EMAIL = "support@lancerments.online";
@@ -23,23 +24,19 @@ function renderBuilderNote(text: string) {
   return (
     <>
       {text.slice(0, yIndex)}
-      <a
+      <SmartLink
         href="https://www.github.com/yomunseol"
-        target="_blank"
-        rel="noopener noreferrer"
         className={BUILDER_LINK_CLASS}
       >
         {yomunseol}
-      </a>
+      </SmartLink>
       {text.slice(yIndex + yomunseol.length, cIndex)}
-      <a
+      <SmartLink
         href="https://www.caremunicate.online"
-        target="_blank"
-        rel="noopener noreferrer"
         className={BUILDER_LINK_CLASS}
       >
         {caremunicate}
-      </a>
+      </SmartLink>
       {text.slice(cIndex + caremunicate.length)}
     </>
   );
@@ -68,6 +65,9 @@ function ChevronDownIcon() {
 export default function SiteFooter() {
   const t = useTranslations();
   const router = useRouter();
+  const pathname = usePathname();
+  const isDocsRoute =
+    pathname === "/docs" || pathname.startsWith("/docs/");
   const activeLocale = useLocale();
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
@@ -91,6 +91,8 @@ export default function SiteFooter() {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [langOpen]);
+
+  if (!isDocsRoute) return null;
 
   function chooseLocale(code: string) {
     document.cookie = `lm_locale=${code}; path=/; max-age=31536000; samesite=lax`;
@@ -198,10 +200,8 @@ export default function SiteFooter() {
         </div>
 
         <div className="flex">
-          <a
+          <SmartLink
             href="https://www.zerogpt.com"
-            target="_blank"
-            rel="noreferrer noopener"
             className="lm-zerogpt-badge lm-zerogpt-badge--mauve lm-zerogpt-badge--light"
           >
             <span className="lm-zerogpt-icon-wrap" aria-hidden="true">
@@ -214,7 +214,7 @@ export default function SiteFooter() {
               />
             </span>
             <span>{t("zerogpt_badge")}</span>
-          </a>
+          </SmartLink>
         </div>
 
         <p className="text-xs leading-5 text-[#151115]/60 dark:text-[#DFD8DD]">

@@ -15,7 +15,6 @@ import WorkspaceSwitcher from "./WorkspaceSwitcher";
 import { CollabDockProvider } from "./CollabDockContext";
 import CornerDock from "@/app/components/CornerDock";
 import ClientsSubNav from "@/app/components/ClientsSubNav";
-import LancerMentsLogoMark from "@/app/components/LancerMentsLogoMark";
 import { PLAN_TIERS } from "@/lib/plans";
 
 const SIDEBAR_COLLAPSED_KEY = "lm_sidebar_collapsed";
@@ -492,6 +491,11 @@ function SidebarNavLinks({
     router.push("/login");
   }
 
+  function handleGoToDocs() {
+    onNavigate?.();
+    router.push("/docs");
+  }
+
   return (
     <>
       <nav className="mt-6 flex flex-1 flex-col gap-5">
@@ -551,6 +555,16 @@ function SidebarNavLinks({
           {t("logout")}
         </button>
       </div>
+
+      <div className="mt-2">
+        <button
+          type="button"
+          onClick={handleGoToDocs}
+          className="min-h-11 w-full whitespace-nowrap rounded-lg border border-[#E2D8E0] px-3 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+        >
+          {t("go_to_docs")}
+        </button>
+      </div>
     </>
   );
 }
@@ -587,25 +601,7 @@ function Sidebar({
           tight ? "p-3" : "p-6"
         }`}
       >
-        <div className="flex items-center justify-between gap-2 pt-5 pb-3">
-          <Link
-            href="/"
-            className={`flex shrink-0 items-center ${tight ? "gap-1.5" : "gap-2.5"}`}
-          >
-            <LancerMentsLogoMark
-              alt=""
-              className={`shrink-0 rounded-md object-contain ${
-                tight ? "h-5 w-5" : "h-6 w-6"
-              }`}
-            />
-            <span
-              className={`whitespace-nowrap font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7] ${
-                tight ? "text-base" : "text-xl"
-              }`}
-            >
-              LancerMents
-            </span>
-          </Link>
+        <div className="flex items-center justify-center gap-2 pt-5 pb-3">
           <div className="flex shrink-0 items-center gap-1">
             <NotificationsBell />
             <button
@@ -673,10 +669,7 @@ function MobileDrawer({
         }`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-sm font-semibold tracking-tight text-[#151115] dark:text-[#F8F2F6]">
-            LancerMents
-          </p>
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
@@ -954,8 +947,8 @@ export default function DashboardLayout({
     <WorkspaceProvider>
       <CollabDockProvider>
         <div className="min-h-screen bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#151115] dark:text-[#F8F4F7]">
-          <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#E2B4CC]/20 bg-[#120D12]/95 px-4 backdrop-blur-md lg:hidden">
-            <div className="flex min-w-0 items-center gap-2">
+          <header className="sticky top-0 z-40 flex h-14 items-center justify-center border-b border-[#E2B4CC]/20 bg-[#120D12]/95 px-4 backdrop-blur-md lg:hidden">
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
@@ -965,15 +958,9 @@ export default function DashboardLayout({
               >
                 <MenuIcon />
               </button>
-              <Link href="/" className="flex min-w-0 items-center gap-2">
-                <LancerMentsLogoMark alt="" className="h-6 w-6 shrink-0 rounded-md object-contain" />
-                <span className="truncate text-base font-semibold tracking-tight text-[#F8F2F6]">
-                  LancerMents
-                </span>
-              </Link>
-            </div>
-            <div className="flex shrink-0 items-center gap-1">
               <NotificationsBell />
+            </div>
+            <div className="absolute end-4 flex items-center">
               <MobileThemeToggle />
             </div>
           </header>
@@ -988,7 +975,7 @@ export default function DashboardLayout({
             />
             <div className="flex min-w-0 flex-1 flex-col">
               {isSidebarCollapsed && (
-                <div className="sticky top-0 z-30 hidden items-center border-b border-[#E2D8E0] bg-[#F8F4F7]/95 px-4 py-2 backdrop-blur dark:border-[#4A2E46] dark:bg-[#151115]/95 lg:flex">
+                <div className="sticky top-0 z-30 hidden items-center justify-center border-b border-[#E2D8E0] bg-[#F8F4F7]/95 px-4 py-2 backdrop-blur dark:border-[#4A2E46] dark:bg-[#151115]/95 lg:flex">
                   <button
                     type="button"
                     onClick={expandSidebar}

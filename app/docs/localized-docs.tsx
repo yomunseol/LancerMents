@@ -1,6 +1,7 @@
 import type { DocHeading } from "./lib/headings";
 import { slugifyHeading } from "./lib/headings";
 import { mdxComponents } from "./mdx-components";
+import SmartLink from "@/app/components/SmartLink";
 
 type Translator = (key: string) => string;
 
@@ -238,15 +239,13 @@ export default function LocalizedDocBody({
         }
         if (block.kind === "link") {
           return (
-            <a
+            <SmartLink
               key={index}
               href={block.href}
-              target="_blank"
-              rel="noopener noreferrer"
               className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#85587D] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#85587D] dark:bg-[#D8A8D3] dark:text-[#151115] dark:focus-visible:ring-[#D8A8D3]"
             >
               {t(block.key)}
-            </a>
+            </SmartLink>
           );
         }
         if (block.kind === "pjoin") {

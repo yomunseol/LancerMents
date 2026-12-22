@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 import Link from "next/link";
+import { createSupabaseServerClient } from "@/lib/supabase-server";
 import PricingGrid from "./components/PricingGrid";
 import TrustStrip from "./components/TrustStrip";
 import SiteFooter from "./components/SiteFooter";
@@ -37,6 +39,12 @@ const COLLAB_MOCKUP = {
 } as const;
 
 export default async function Home() {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  redirect(user ? "/dashboard" : "/login");
+
   const t = await getTranslations();
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#151115] dark:text-[#F8F4F7]">
