@@ -4,15 +4,15 @@
   "version": "1.0.0",
   "identifier": "online.lancerments.desktop",
   "build": {
-    "frontendDist": "https://lancerments-ibdbssaiz-yomun-s-personal-team.vercel.app/",
-    "devUrl": "https://lancerments-ibdbssaiz-yomun-s-personal-team.vercel.app/"
+    "frontendDist": "https://lancerments-git-deployedapp-yomun-s-personal-team.vercel.app/",
+    "devUrl": "https://lancerments-git-deployedapp-yomun-s-personal-team.vercel.app/"
   },
   "app": {
     "windows": [
       {
         "label": "main",
         "create": false,
-        "url": "https://lancerments-ibdbssaiz-yomun-s-personal-team.vercel.app/",
+        "url": "https://lancerments-git-deployedapp-yomun-s-personal-team.vercel.app/",
         "title": "LancerMents",
         "width": 1280,
         "height": 800,
