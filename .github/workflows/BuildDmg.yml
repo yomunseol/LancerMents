@@ -1,0 +1,39 @@
+name: Build macOS Universal DMG
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-dmg:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Tauri Universal DMG
+        run: npx tauri build --target universal-apple-darwin --bundles dmg
+
+      - name: Prepare DMG artifact
+        run: |
+          mkdir -p dist-dmg
+          DMG_FILE=$(find src-tauri/target/universal-apple-darwin/release/bundle/dmg -name "*.dmg" | head -n 1)
+          cp "$DMG_FILE" dist-dmg/LancerMents-v1.0.0-universal.dmg
+          (cd dist-dmg && shasum -a 256 *.dmg > SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LancerMents-macOS-universal-dmg
+          path: dist-dmg/
