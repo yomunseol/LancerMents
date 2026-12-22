@@ -29,7 +29,24 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["appimage"],
+    "targets": ["appimage", "dmg"],
+    "macOS": {
+      "dmg": {
+        "background": "icons/dmg-background.png",
+        "windowSize": {
+          "width": 660,
+          "height": 400
+        },
+        "appPosition": {
+          "x": 145,
+          "y": 185
+        },
+        "applicationFolderPosition": {
+          "x": 515,
+          "y": 185
+        }
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/64x64.png",
