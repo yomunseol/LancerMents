@@ -4,15 +4,15 @@
   "version": "1.0.0",
   "identifier": "online.lancerments.desktop",
   "build": {
-    "frontendDist": "https://lancerments-git-deployedapp-yomun-s-personal-team.vercel.app/",
-    "devUrl": "https://lancerments-git-deployedapp-yomun-s-personal-team.vercel.app/"
+    "frontendDist": "https://desktop-app.lancerments.online/",
+    "devUrl": "https://desktop-app.lancerments.online/"
   },
   "app": {
     "windows": [
       {
         "label": "main",
         "create": false,
-        "url": "https://lancerments-git-deployedapp-yomun-s-personal-team.vercel.app/",
+        "url": "https://desktop-app.lancerments.online/",
         "title": "LancerMents",
         "width": 1280,
         "height": 800,
@@ -38,6 +38,15 @@
       "icons/icon.png",
       "icons/icon.icns",
       "icons/icon.ico"
+      "Square30x30Logo.png"
+      "Square44x44Logo.png"
+      "Square71x71Logo.png"
+      "Square89x89Logo.png"
+      "Square107x107Logo.png"
+      "Square142x142Logo.png"
+      "Square150x150Logo.png"
+      "Square284x284Logo.png"
+      "Square310x310Logo.png"
     ]
   }
 }
