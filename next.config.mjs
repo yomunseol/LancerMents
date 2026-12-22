@@ -1,9 +1,11 @@
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin();
+const standalone = process.env.LANCERMENTS_STANDALONE === "1";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(standalone ? { output: "standalone" } : {}),
   async redirects() {
     return [
       { source: "/privacy", destination: "/trust", permanent: true },
