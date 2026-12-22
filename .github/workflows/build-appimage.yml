@@ -1,0 +1,204 @@
+name: Build Linux AppImage
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: Target Linux architecture
+        required: true
+        default: x86_64
+        type: choice
+        options:
+          - x86_64
+          - aarch64
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  NEXT_PUBLIC_BUILD_TARGET: app-docs
+  LANCERMENTS_STANDALONE: "1"
+  NODE_VERSION: "20.18.1"
+
+jobs:
+  build-appimage:
+    name: AppImage (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.arch)) || fromJSON('["x86_64", "aarch64"]') }}
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build app-docs web bundle
+        run: npm run build:app-docs
+
+      - name: Build AppImage
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+
+          case "$TARGET_ARCH" in
+            x86_64)
+              NODE_ARCH="x64"
+              APPIMAGE_ARCH="x86_64"
+              ;;
+            aarch64)
+              NODE_ARCH="arm64"
+              APPIMAGE_ARCH="aarch64"
+              ;;
+            *)
+              echo "::error::Unsupported architecture: $TARGET_ARCH"
+              exit 1
+              ;;
+          esac
+
+          if [ ! -f .next/standalone/server.js ]; then
+            echo "::error::Standalone server not found at .next/standalone/server.js"
+            exit 1
+          fi
+
+          APP_DIR="$PWD/AppDir"
+          rm -rf "$APP_DIR"
+          mkdir -p \
+            "$APP_DIR/usr/bin" \
+            "$APP_DIR/usr/app" \
+            "$APP_DIR/usr/share/applications" \
+            "$APP_DIR/usr/share/icons/hicolor/512x512/apps"
+
+          cp -a .next/standalone/. "$APP_DIR/usr/app/"
+          mkdir -p "$APP_DIR/usr/app/.next"
+          cp -a .next/static "$APP_DIR/usr/app/.next/static"
+          cp -a public "$APP_DIR/usr/app/public"
+
+          node_tar="node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz"
+          curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/${node_tar}" -o "/tmp/${node_tar}"
+          rm -rf "/tmp/node-v${NODE_VERSION}-linux-${NODE_ARCH}"
+          tar -xJf "/tmp/${node_tar}" -C /tmp
+          install -m 0755 \
+            "/tmp/node-v${NODE_VERSION}-linux-${NODE_ARCH}/bin/node" \
+            "$APP_DIR/usr/bin/node"
+
+          ICON_SRC=""
+          for candidate in "icons-pack/lancerments.png" icons-pack/*.png "icons-pack/~"; do
+            if [ -f "$candidate" ]; then
+              ICON_SRC="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$ICON_SRC" ]; then
+            echo "::error::Missing 512x512 PNG icon in icons-pack/"
+            exit 1
+          fi
+
+          python3 - "$ICON_SRC" <<'PY'
+          import struct
+          import sys
+
+          path = sys.argv[1]
+          with open(path, "rb") as handle:
+              header = handle.read(24)
+          if header[:8] != b"\x89PNG\r\n\x1a\n":
+              raise SystemExit(f"{path} is not a PNG file")
+          width, height = struct.unpack(">II", header[16:24])
+          if (width, height) != (512, 512):
+              raise SystemExit(f"{path} is {width}x{height}; expected 512x512")
+          print(f"Using icon: {path} ({width}x{height})")
+          PY
+
+          cp "$ICON_SRC" "$APP_DIR/lancerments.png"
+          cp "$ICON_SRC" "$APP_DIR/usr/share/icons/hicolor/512x512/apps/lancerments.png"
+          ln -sf lancerments.png "$APP_DIR/.DirIcon"
+
+          cat > "$APP_DIR/AppRun" <<'EOF'
+          #!/bin/sh
+          set -eu
+          HERE="$(dirname "$(readlink -f "$0")")"
+          export NODE_ENV=production
+          export NEXT_TELEMETRY_DISABLED=1
+          export HOSTNAME="${LANCERMENTS_HOST:-127.0.0.1}"
+          export PORT="${PORT:-3000}"
+
+          cd "$HERE/usr/app"
+          "$HERE/usr/bin/node" server.js &
+          SERVER_PID=$!
+
+          cleanup() {
+            kill "$SERVER_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT INT TERM
+
+          if command -v xdg-open >/dev/null 2>&1; then
+            (sleep 1; xdg-open "http://${HOSTNAME}:${PORT}" >/dev/null 2>&1 || true) &
+          fi
+
+          wait "$SERVER_PID"
+          EOF
+          chmod 0755 "$APP_DIR/AppRun"
+
+          cat > "$APP_DIR/lancerments.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=LancerMents
+          Comment=Calm workspace for solo freelancers
+          Exec=lancerments
+          Icon=lancerments
+          Terminal=false
+          Categories=Office;Finance;
+          StartupNotify=true
+          EOF
+          cp "$APP_DIR/lancerments.desktop" "$APP_DIR/usr/share/applications/lancerments.desktop"
+
+          if ! command -v mksquashfs >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends squashfs-tools desktop-file-utils
+          fi
+
+          TOOL="/tmp/appimagetool-${APPIMAGE_ARCH}.AppImage"
+          curl -fsSL \
+            "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${APPIMAGE_ARCH}.AppImage" \
+            -o "$TOOL"
+          chmod 0755 "$TOOL"
+
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME}"
+          else
+            VERSION="app-docs-${GITHUB_SHA::7}"
+          fi
+          APPIMAGE_NAME="LancerMents-${VERSION}-${TARGET_ARCH}.AppImage"
+
+          mkdir -p dist
+          ARCH="$APPIMAGE_ARCH" APPIMAGE_EXTRACT_AND_RUN=1 \
+            "$TOOL" "$APP_DIR" "$PWD/dist/${APPIMAGE_NAME}"
+
+          (
+            cd dist
+            sha256sum "${APPIMAGE_NAME}" > SHA256SUMS.txt
+            cat SHA256SUMS.txt
+          )
+
+      - name: Upload AppImage artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LancerMents-AppImage-${{ matrix.arch }}
+          path: |
+            dist/*.AppImage
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
