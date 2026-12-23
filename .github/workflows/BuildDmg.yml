@@ -31,10 +31,10 @@ jobs:
             -out src-tauri/icons/macos/dmg-bg.tiff
           tiffutil -info src-tauri/icons/macos/dmg-bg.tiff
 
-      - name: Build Tauri Universal DMG
-        run: npx tauri build --target universal-apple-darwin --bundles dmg
+      - name: Build Tauri Universal App
+        run: npx tauri build --target universal-apple-darwin --bundles app
 
-      - name: Prepare DMG artifact
+      - name: Build DMG with dmgbuild
         run: |
           set -euo pipefail
           if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
@@ -43,10 +43,11 @@ jobs:
             VERSION="v1.0.1"
           fi
 
+          pip3 install --user --break-system-packages dmgbuild
+          export PATH="$HOME/Library/Python/$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')/bin:$PATH"
+
           mkdir -p dist-dmg
-          DMG_FILE=$(find src-tauri/target/universal-apple-darwin/release/bundle/dmg -name "*.dmg" | head -n 1)
-          test -n "$DMG_FILE" || { echo "::error::No .dmg found"; exit 1; }
-          cp "$DMG_FILE" "dist-dmg/LancerMents-${VERSION}-universal.dmg"
+          dmgbuild -s src-tauri/dmg-settings.py "LancerMents" "dist-dmg/LancerMents-${VERSION}-universal.dmg"
           (cd dist-dmg && shasum -a 256 *.dmg > SHA256SUMS.txt)
 
       - uses: actions/upload-artifact@v4
