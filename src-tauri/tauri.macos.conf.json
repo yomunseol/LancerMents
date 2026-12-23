@@ -5,7 +5,7 @@
     ],
     "macOS": {
       "dmg": {
-        "background": "icons/macos/dmg-bg.png",
+        "background": "icons/macos/dmg-bg.tiff",
         "windowSize": {
           "width": 660,
           "height": 400

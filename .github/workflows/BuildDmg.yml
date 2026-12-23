@@ -23,14 +23,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build multi-DPI DMG background
+        run: |
+          tiffutil -cathidpicheck \
+            src-tauri/icons/macos/LancerMents-dmgbg-fallback.png \
+            src-tauri/icons/macos/LancerMents-dmgbg-normal.png \
+            -out src-tauri/icons/macos/dmg-bg.tiff
+          tiffutil -info src-tauri/icons/macos/dmg-bg.tiff
+
       - name: Build Tauri Universal DMG
         run: npx tauri build --target universal-apple-darwin --bundles dmg
 
       - name: Prepare DMG artifact
         run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME}"
+          else
+            VERSION="v1.0.1"
+          fi
+
           mkdir -p dist-dmg
           DMG_FILE=$(find src-tauri/target/universal-apple-darwin/release/bundle/dmg -name "*.dmg" | head -n 1)
-          cp "$DMG_FILE" dist-dmg/LancerMents-v1.0.0-universal.dmg
+          test -n "$DMG_FILE" || { echo "::error::No .dmg found"; exit 1; }
+          cp "$DMG_FILE" "dist-dmg/LancerMents-${VERSION}-universal.dmg"
           (cd dist-dmg && shasum -a 256 *.dmg > SHA256SUMS.txt)
 
       - uses: actions/upload-artifact@v4

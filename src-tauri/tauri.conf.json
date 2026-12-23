@@ -29,6 +29,6 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["appimage", "dmg", "deb", "rpm", "pacman"]
+    "targets": ["appimage", "dmg", "deb", "rpm"]
   }
 }
