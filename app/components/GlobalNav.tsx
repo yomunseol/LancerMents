@@ -43,6 +43,7 @@ const segmentIdleClass =
 export default function GlobalNav() {
   const t = useTranslations();
   const pathname = usePathname();
+  const isDesktop = process.env.NEXT_PUBLIC_APP_TARGET === "desktop";
 
   const { state, initials } = useAuthSession();
   const [dark, setDark] = useState(false);
@@ -65,6 +66,53 @@ export default function GlobalNav() {
     pathname.startsWith("/c/")
   ) {
     return null;
+  }
+
+  if (isDesktop) {
+    const docsActive = pathname.startsWith("/docs");
+
+    return (
+      <header className="sticky top-0 z-50 border-b border-transparent bg-white/80 backdrop-blur transition-colors duration-200 dark:bg-[#151115]/80">
+        <nav className="mx-auto flex h-16 w-full max-w-5xl items-center justify-center gap-1.5 px-4 sm:h-20 sm:gap-3 sm:px-6">
+          <Link
+            href="/docs"
+            aria-label={t("docs")}
+            className={`flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold transition-all duration-200 sm:gap-2 sm:px-3 ${
+              docsActive
+                ? "border border-[#85587D]/20 bg-[#85587D]/5 text-[#85587D] dark:border-[#D8A8D3]/20 dark:bg-[#D8A8D3]/5 dark:text-[#D8A8D3]"
+                : "text-[#151115] hover:bg-[#85587D]/10 dark:text-[#F8F4F7] dark:hover:bg-[#D8A8D3]/10"
+            }`}
+          >
+            <BookOpenIcon />
+            <span>{t("docs")}</span>
+          </Link>
+
+          {state === "authed" ? (
+            <Link
+              href="/dashboard"
+              className="flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg border border-[#E2D8E0] px-2.5 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg sm:px-4 dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+            >
+              {t("nav.dashboard")}
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold text-[#151115] transition-opacity duration-200 hover:opacity-70 sm:px-3 dark:text-[#F8F4F7]"
+              >
+                {t("login")}
+              </Link>
+              <Link
+                href="/signup"
+                className="flex h-10 shrink-0 items-center whitespace-nowrap rounded-full bg-[#85587D] px-3 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 sm:px-4 dark:bg-[#D8A8D3] dark:text-[#151115]"
+              >
+                {t("signup")}
+              </Link>
+            </>
+          )}
+        </nav>
+      </header>
+    );
   }
 
   return (
