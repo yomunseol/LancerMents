@@ -40,14 +40,14 @@ export default function Feedback({ page }: { page: string }) {
   }
 
   return (
-    <section className="mt-12 rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-5 dark:border-[#4A2E46] dark:bg-[#221C21]">
+    <section className="lm-card mt-12 border border-hairline bg-surface p-5">
       {done ? (
-        <p className="text-sm font-medium text-green-600 dark:text-green-400">
+        <p className="text-sm font-medium text-green-800 dark:text-green-400">
           {t("feedback_recorded")}
         </p>
       ) : (
         <>
-          <p className="text-sm font-medium text-[#1A1318] dark:text-[#F8F2F6]">
+          <p className="text-sm font-medium text-primary-text">
             {t("helpful_q")}
           </p>
           <div className="mt-3 flex gap-2">
@@ -55,7 +55,7 @@ export default function Feedback({ page }: { page: string }) {
               type="button"
               onClick={() => send(true)}
               disabled={busy}
-              className="rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11]"
+              className="rounded-control bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:opacity-50"
             >
               Yes
             </button>
@@ -63,7 +63,7 @@ export default function Feedback({ page }: { page: string }) {
               type="button"
               onClick={() => send(false)}
               disabled={busy}
-              className="rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold text-[#1A1318] transition-all duration-200 hover:shadow-lg disabled:opacity-50 dark:border-[#4A2E46] dark:text-[#F8F2F6]"
+              className="rounded-control px-4 py-2 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft disabled:opacity-50"
             >
               No
             </button>

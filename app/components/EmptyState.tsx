@@ -14,13 +14,13 @@ export default function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E2D8E0] px-6 py-14 text-center dark:border-[#4A2E46]">
+    <div className="lm-card flex flex-col items-center justify-center border border-dashed border-hairline px-6 py-14 text-center">
       {icon && <div className="opacity-70">{icon}</div>}
-      <p className="mt-4 text-base font-semibold text-[#151115] dark:text-[#F8F4F7]">
+      <p className="mt-4 text-base font-semibold text-primary-text">
         {title}
       </p>
       {subtitle && (
-        <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">
+        <p className="mt-1 text-sm text-muted-text">
           {subtitle}
         </p>
       )}
@@ -28,7 +28,7 @@ export default function EmptyState({
         <button
           type="button"
           onClick={onAction}
-          className="mt-6 rounded-lg bg-[#85587D] px-5 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11]"
+          className="mt-6 rounded-control bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover"
         >
           {actionLabel}
         </button>

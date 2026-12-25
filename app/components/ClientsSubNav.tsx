@@ -58,13 +58,13 @@ export default function ClientsSubNav() {
   const activeTab = TABS.find((item) => item.id === activeId) ?? TABS[0];
 
   return (
-    <div className="ms-3 flex flex-col gap-1 border-l border-[#E2D8E0] ps-2 dark:border-[#E2B4CC]/20">
+    <div className="ms-3 flex flex-col gap-1 border-l border-hairline ps-2">
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
         aria-label={t("clients")}
-        className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1 text-[11px] font-semibold tracking-normal text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100 dark:hover:bg-[#1E161E]"
+        className="flex w-full items-center justify-between gap-2 rounded-control px-2 py-1 text-[11px] font-semibold tracking-normal text-accent transition-colors duration-200 hover:bg-accent-soft"
       >
         <span className="truncate">{t(activeTab.key)}</span>
         <ChevronIcon open={open} />
@@ -79,10 +79,10 @@ export default function ClientsSubNav() {
                 key={item.id}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors duration-200 ${
+                className={`rounded-control px-2 py-1 text-[11px] font-semibold transition-colors duration-200 ${
                   active
-                    ? "bg-[#85587D] text-white dark:bg-[#E2B4CC] dark:text-[#120D12]"
-                    : "text-[#151115]/80 hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100 dark:hover:bg-[#1E161E]"
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
                 }`}
               >
                 {t(item.key)}

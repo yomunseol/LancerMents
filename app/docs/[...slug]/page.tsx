@@ -60,16 +60,16 @@ export default async function DocPage({ params }: Params) {
 
   return (
     <article className="max-w-5xl">
-      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_200px] xl:gap-10">
-        <div className="min-w-0 max-w-3xl">
-          <h1 className="text-3xl font-bold tracking-tight text-[#1A1318] dark:text-[#F8F2F6]">
+      <div className="xl:grid xl:grid-cols-[minmax(0,68ch)_200px] xl:gap-12">
+        <div className="min-w-0 max-w-[68ch]">
+          <h1 className="text-3xl font-semibold tracking-[-0.025em] text-primary-text sm:text-4xl">
             {title}
           </h1>
-          <p className="mt-3 text-base leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
+          <p className="mt-4 text-lg leading-8 text-muted-text">
             {description}
           </p>
 
-          <div className="mt-8">
+          <div className="mt-10">
             {localized ? (
               <LocalizedDocBody slug={slug} t={t} />
             ) : (
@@ -83,14 +83,14 @@ export default async function DocPage({ params }: Params) {
 
           <nav
             aria-label={t("docs_pages_nav")}
-            className="mt-10 flex flex-wrap justify-between gap-4 border-t border-[#E2D8E0] pt-6 dark:border-[#4A2E46]"
+            className="mt-10 flex flex-wrap justify-between gap-4 border-t border-hairline pt-6"
           >
             {prev ? (
               <Link href={`/docs/${prev.slug}`} className="group max-w-[45%]">
-                <span className="block text-[11px] font-semibold tracking-widest text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-text">
                   {t("docs_previous")}
                 </span>
-                <span className="mt-1 block text-sm font-medium text-[#1A1318] group-hover:underline dark:text-[#F8F2F6]">
+                <span className="mt-1 block text-sm font-medium text-primary-text transition-colors group-hover:text-accent">
                   ← {docTitle(prev, t)}
                 </span>
               </Link>
@@ -102,21 +102,21 @@ export default async function DocPage({ params }: Params) {
                 href={`/docs/${next.slug}`}
                 className="group ml-auto max-w-[45%] text-right"
               >
-                <span className="block text-[11px] font-semibold tracking-widest text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-text">
                   {t("docs_next")}
                 </span>
-                <span className="mt-1 block text-sm font-medium text-[#1A1318] group-hover:underline dark:text-[#F8F2F6]">
+                <span className="mt-1 block text-sm font-medium text-primary-text transition-colors group-hover:text-accent">
                   {docTitle(next, t)} →
                 </span>
               </Link>
             )}
           </nav>
 
-          <div className="mt-8 rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 text-sm text-[#5E4D57] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#C4B0BC] dark:opacity-100">
+          <div className="lm-card mt-8 border border-hairline bg-surface p-5 text-sm leading-7 text-muted-text">
             {t("docs_need_help")}{" "}
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
-              className="font-medium text-[#1A1318] hover:underline dark:text-[#F8F2F6]"
+              className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent-hover"
             >
               {SUPPORT_EMAIL}
             </a>
@@ -126,15 +126,15 @@ export default async function DocPage({ params }: Params) {
         {headings.length > 0 && (
           <aside className="hidden xl:block">
             <div className="sticky top-24">
-              <p className="text-[11px] font-semibold tracking-widest text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-text">
                 {t("docs_on_this_page")}
               </p>
-              <ul className="mt-3 flex flex-col gap-2 border-l border-[#E2D8E0] pl-3 dark:border-[#4A2E46]">
+              <ul className="mt-3 flex flex-col gap-2 border-l border-hairline pl-3">
                 {headings.map((heading) => (
                   <li key={heading.id} className={heading.depth === 3 ? "pl-3" : ""}>
                     <a
                       href={`#${heading.id}`}
-                      className="block text-xs leading-5 text-[#5E4D57] transition-colors duration-200 hover:text-[#1A1318] dark:text-[#C4B0BC] dark:opacity-100 dark:hover:text-[#F8F2F6]"
+                      className="block text-xs leading-5 text-muted-text transition-colors duration-200 hover:text-accent"
                     >
                       {heading.text}
                     </a>

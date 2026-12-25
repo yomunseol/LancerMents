@@ -24,33 +24,33 @@ const TESTERS = [
 export default async function CreditsPage() {
   const t = await getTranslations();
   return (
-    <div className="min-h-screen bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#120D12] dark:text-[#F8F2F6]">
+    <div className="min-h-screen bg-canvas text-primary-text transition-colors duration-300">
       <main className="mx-auto max-w-5xl px-6 py-16 md:py-24">
         <h1 className="max-w-2xl break-words text-3xl font-light leading-[1.2] tracking-[-0.025em] sm:text-4xl">
           {t("credits_title")}
         </h1>
-        <p className="mt-3 max-w-2xl text-pretty text-base leading-[1.6] text-[#151115]/80 dark:text-white/75 sm:text-lg">
+        <p className="mt-3 max-w-2xl text-pretty text-base leading-[1.6] text-muted-text sm:text-lg">
           {t("credits_subtitle")}
         </p>
 
-        <section className="mt-10 rounded-2xl border border-[#E2B4CC]/25 bg-[#FFFFFF] p-6 dark:bg-[#1E161E]">
-          <h2 className="text-lg font-semibold tracking-tight text-[#151115] dark:text-[#F8F2F6]">
+        <section className="mt-10 lm-card border border-hairline bg-surface p-6">
+          <h2 className="text-lg font-semibold tracking-tight text-primary-text">
             {t("credits_early_testers")}
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {TESTERS.map((tester) => (
               <article
                 key={tester.name}
-                className="flex items-center gap-4 rounded-xl border border-[#E2B4CC]/25 bg-[#F8F4F7] p-4 dark:bg-[#120D12]"
+                className="flex items-center gap-4 rounded-card border border-hairline bg-canvas p-4"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#85587D] text-base font-bold text-white dark:bg-[#E2B4CC] dark:text-[#120D12]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-base font-bold text-accent-foreground">
                   {tester.initials}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-base font-semibold text-[#151115] dark:text-[#F8F2F6]">
+                  <p className="truncate text-base font-semibold text-primary-text">
                     {tester.name}
                   </p>
-                  <span className="mt-1 inline-flex rounded-full border border-[#E2B4CC]/40 px-2.5 py-0.5 text-xs font-medium text-[#7E4E68] dark:text-[#E2B4CC]">
+                  <span className="mt-1 inline-flex rounded-full border border-hairline px-2.5 py-0.5 text-xs font-medium text-accent">
                     {t("credits_early_tester_role")}
                   </span>
                 </div>
@@ -59,8 +59,8 @@ export default async function CreditsPage() {
           </div>
         </section>
 
-        <section className="mt-6 rounded-2xl border border-[#E2B4CC]/25 bg-[#FFFFFF] p-6 dark:bg-[#1E161E]">
-          <p className="text-sm leading-6 text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+        <section className="mt-6 lm-card border border-hairline bg-surface p-6">
+          <p className="text-sm leading-6 text-muted-text">
             {t("credits_callout")}
           </p>
         </section>

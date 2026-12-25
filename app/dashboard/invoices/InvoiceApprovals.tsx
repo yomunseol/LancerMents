@@ -42,12 +42,12 @@ function statusBadgeClass(status: ApprovalStatus): string {
     return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
   }
   if (status === "revoked") {
-    return "bg-red-500/15 text-red-600 dark:text-red-400";
+    return "bg-red-500/15 text-red-700 dark:text-red-400";
   }
   if (status === "superseded") {
-    return "bg-[#151115]/10 text-[#151115]/60 dark:bg-[#D8A8D3]/10 dark:text-white/60";
+    return "bg-accent-soft text-muted-text";
   }
-  return "bg-[#85587D]/15 text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]";
+  return "bg-accent-soft text-accent";
 }
 
 function formatTimestamp(value: string | null, locale: string): string {
@@ -301,7 +301,7 @@ export default function InvoiceApprovals({
 
   if (!mounted) return null;
 
-  const actionButton = `rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#E2B4CC] ${FOCUS_ROW}`;
+  const actionButton = `rounded-control px-2.5 py-1 text-[11px] font-semibold text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`;
 
   return createPortal(
     <div
@@ -314,15 +314,15 @@ export default function InvoiceApprovals({
         role="dialog"
         aria-modal="true"
         aria-label={t("approvals")}
-        className="my-auto w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-5 shadow-2xl dark:border-[#4A2E46] dark:bg-[#221C21] sm:p-6"
+        className="lm-card my-auto w-full max-w-2xl overflow-y-auto border border-hairline bg-surface p-5 sm:p-6"
         style={{ maxHeight: "90vh" }}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-[#151115] dark:text-[#F8F4F7]">
+            <h2 className="text-lg font-semibold text-primary-text">
               {t("approvals")}
             </h2>
-            <p className="mt-0.5 font-mono text-xs tabular-nums text-[#151115]/70 dark:text-white/75">
+            <p className="lm-numeric mt-0.5 font-mono text-xs text-muted-text">
               {invoiceNumber}
             </p>
           </div>
@@ -330,7 +330,7 @@ export default function InvoiceApprovals({
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-white/10 ${FOCUS_ROW}`}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text ${FOCUS_ROW}`}
           >
             <CloseIcon />
           </button>
@@ -339,9 +339,9 @@ export default function InvoiceApprovals({
         {feedback && (
           <p
             role={feedback.kind === "error" ? "alert" : "status"}
-            className={`mt-3 rounded-md border px-3 py-2 text-xs ${
+            className={`mt-3 rounded-control border px-3 py-2 text-xs ${
               feedback.kind === "error"
-                ? "border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400"
+                ? "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-400"
                 : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
             }`}
           >
@@ -357,15 +357,15 @@ export default function InvoiceApprovals({
         <div className="mt-5">
           {loading ? (
             <div className="space-y-2">
-              <div className="h-20 animate-pulse rounded-xl bg-[#E2D8E0]/60 dark:bg-[#4A2E46]/40" />
-              <div className="h-24 animate-pulse rounded-xl bg-[#E2D8E0]/60 dark:bg-[#4A2E46]/40" />
+              <div className="h-20 animate-pulse rounded-card bg-accent-soft" />
+              <div className="h-24 animate-pulse rounded-card bg-accent-soft" />
             </div>
           ) : error ? (
-            <div className="rounded-xl border border-red-500/40 p-4">
-              <p className="text-xs text-red-600 dark:text-red-400">
+            <div className="rounded-card border border-red-500/40 p-4">
+              <p className="text-xs text-red-700 dark:text-red-400">
                 {t("err_load")}
               </p>
-              <p className="mt-1 break-all font-mono text-[10px] text-red-600 dark:text-red-400">
+              <p className="mt-1 break-all font-mono text-[10px] text-red-700 dark:text-red-400">
                 {error}
               </p>
               <button
@@ -378,11 +378,11 @@ export default function InvoiceApprovals({
             </div>
           ) : (
             <>
-              <p className="text-xs font-medium tracking-normal text-[#151115]/80 dark:text-[#DFD8DD]">
+              <p className="text-xs font-medium tracking-normal text-muted-text">
                 {t("version_history")}
               </p>
               {versionHistory.length === 0 ? (
-                <p className="mt-3 rounded-xl border border-dashed border-[#E2D8E0] p-6 text-center text-xs text-[#151115]/70 dark:border-[#4A2E46] dark:text-white/75">
+                <p className="mt-3 rounded-card border border-dashed border-hairline p-6 text-center text-xs text-muted-text">
                   {t("approval_no_history")}
                 </p>
               ) : (
@@ -390,12 +390,12 @@ export default function InvoiceApprovals({
                   {versionHistory.map((version) => (
                     <li
                       key={version.id}
-                      className="rounded-xl border border-[#E2D8E0] p-4 dark:border-[#4A2E46]"
+                      className="rounded-card border border-hairline p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
+                            <span className="lm-amount font-mono text-xs font-semibold text-primary-text">
                               {version.rollback_of_version
                                 ? t("rollback_version_label", {
                                     version: version.version,
@@ -404,11 +404,11 @@ export default function InvoiceApprovals({
                                 : `v${version.version}`}
                             </span>
                             {version.version === activeVersion && (
-                              <span className="inline-flex rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                              <span className="inline-flex rounded-control bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                                 {t("version_current")}
                               </span>
                             )}
-                            <span className="font-mono text-xs font-semibold tabular-nums text-[#151115]/80 dark:text-white/75">
+                            <span className="lm-amount font-mono text-xs font-semibold text-primary-text">
                               {formatSnapshot(
                                 version.amount_snapshot,
                                 version.currency_snapshot,
@@ -416,11 +416,11 @@ export default function InvoiceApprovals({
                               )}
                             </span>
                           </div>
-                          <p className="mt-1 font-mono text-[10px] tabular-nums text-[#151115]/70 dark:text-white/75">
+                          <p className="lm-numeric mt-1 font-mono text-[10px] text-muted-text">
                             {formatTimestamp(version.created_at, locale)}
                           </p>
                           {version.change_note && (
-                            <p className="mt-1.5 whitespace-pre-wrap text-xs leading-5 text-[#151115]/80 dark:text-white/75">
+                            <p className="mt-1.5 whitespace-pre-wrap text-xs leading-5 text-muted-text">
                               {version.change_note}
                             </p>
                           )}
@@ -451,7 +451,7 @@ export default function InvoiceApprovals({
                         )}
                       </div>
                       {version.version === activeVersion && manualOpen && (
-                        <div className="mt-3 rounded-xl border border-[#E2D8E0] p-4 dark:border-[#4A2E46]">
+                        <div className="mt-3 rounded-card border border-hairline p-4">
                           <div className="grid gap-3 sm:grid-cols-2">
                             <input
                               value={manualName}
@@ -488,7 +488,7 @@ export default function InvoiceApprovals({
                               type="button"
                               disabled={busyKey === "manual"}
                               onClick={() => void recordManual()}
-                              className={`rounded-md bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11] ${FOCUS_ROW}`}
+                              className={`rounded-control bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
                             >
                               {busyKey === "manual"
                                 ? t("loading")
@@ -498,7 +498,7 @@ export default function InvoiceApprovals({
                         </div>
                       )}
                       {rollbackTarget === version.version && (
-                        <div className="mt-3 rounded-lg border border-[#E2D8E0] p-3 dark:border-[#4A2E46]">
+                        <div className="mt-3 rounded-control border border-hairline p-3">
                           <input
                             value={rollbackNote}
                             onChange={(event) => setRollbackNote(event.target.value)}
@@ -521,7 +521,7 @@ export default function InvoiceApprovals({
                               type="button"
                               disabled={busyKey === `rollback-${version.version}`}
                               onClick={() => void rollbackToVersion(version.version)}
-                              className={`rounded-md bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11] ${FOCUS_ROW}`}
+                              className={`rounded-control bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
                             >
                               {busyKey === `rollback-${version.version}`
                                 ? t("loading")
@@ -537,11 +537,11 @@ export default function InvoiceApprovals({
                 </ul>
               )}
 
-              <p className="mt-6 text-xs font-medium tracking-normal text-[#151115]/80 dark:text-[#DFD8DD]">
+              <p className="mt-6 text-xs font-medium tracking-normal text-muted-text">
                 {t("approval_history")}
               </p>
               {approvalHistory.length === 0 ? (
-                <p className="mt-3 rounded-xl border border-dashed border-[#E2D8E0] p-6 text-center text-xs text-[#151115]/70 dark:border-[#4A2E46] dark:text-white/75">
+                <p className="mt-3 rounded-card border border-dashed border-hairline p-6 text-center text-xs text-muted-text">
                   {t("approval_no_history")}
                 </p>
               ) : (
@@ -555,22 +555,22 @@ export default function InvoiceApprovals({
                 return (
                   <li
                     key={approval.id}
-                    className={`rounded-xl border border-[#E2D8E0] p-4 dark:border-[#4A2E46] ${
-                      faded ? "opacity-60" : ""
+                    className={`rounded-card border border-hairline p-4 ${
+                      faded ? "border-dashed" : ""
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs tabular-nums text-[#151115]/80 dark:text-white/75">
+                          <span className="lm-numeric font-mono text-xs text-muted-text">
                             {`v${approval.version}`}
                           </span>
                           <span
-                            className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold ${statusBadgeClass(approval.status)}`}
+                            className={`inline-flex rounded-control px-2 py-0.5 text-[11px] font-semibold ${statusBadgeClass(approval.status)}`}
                           >
                             {t(statusKey(approval.status))}
                           </span>
-                          <span className="font-mono text-xs font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
+                          <span className="lm-amount font-mono text-xs font-semibold text-primary-text">
                             {formatSnapshot(
                               approval.amount_snapshot,
                               approval.currency_snapshot,
@@ -578,10 +578,10 @@ export default function InvoiceApprovals({
                             )}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                        <p className="mt-1.5 text-sm font-semibold text-primary-text">
                           {approval.approver_name}
                         </p>
-                        <p className="text-xs text-[#151115]/70 dark:text-white/75">
+                        <p className="text-xs text-muted-text">
                           {approval.approver_email}
                         </p>
                       </div>
@@ -591,7 +591,7 @@ export default function InvoiceApprovals({
                             type="button"
                             disabled={busyKey === `verify-${approval.id}`}
                             onClick={() => void verify(approval.id)}
-                            className={`rounded-md bg-[#85587D] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11] ${FOCUS_ROW}`}
+                            className={`rounded-control bg-accent px-2.5 py-1 text-[11px] font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
                           >
                             {busyKey === `verify-${approval.id}`
                               ? t("loading")
@@ -608,7 +608,7 @@ export default function InvoiceApprovals({
                               );
                               setDecisionNote("");
                             }}
-                            className="rounded-md border border-red-500/40 px-2.5 py-1 text-[11px] font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
+                            className="rounded-control px-2.5 py-1 text-[11px] font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
                           >
                             {t("approval_disapprove")}
                           </button>
@@ -616,17 +616,17 @@ export default function InvoiceApprovals({
                       </div>
                     </div>
 
-                    <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-[#151115]/70 dark:text-white/75">
+                    <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-muted-text">
                       <div>
                         <dt className="inline">{t("approval_submitted_at")}: </dt>
-                        <dd className="inline font-mono tabular-nums">
+                        <dd className="lm-numeric inline font-mono">
                           {formatTimestamp(approval.submitted_at, locale)}
                         </dd>
                       </div>
                       {approval.verified_at && (
                         <div>
                           <dt className="inline">{t("approval_verified_at")}: </dt>
-                          <dd className="inline font-mono tabular-nums">
+                          <dd className="lm-numeric inline font-mono">
                             {formatTimestamp(approval.verified_at, locale)}
                           </dd>
                         </div>
@@ -634,24 +634,24 @@ export default function InvoiceApprovals({
                     </dl>
 
                     {approval.approver_note && (
-                      <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-[#151115]/80 dark:text-white/75">
+                      <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-muted-text">
                         {approval.approver_note}
                       </p>
                     )}
 
                     {approval.decision_note && (
-                      <div className="mt-2 rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2">
-                        <p className="text-[11px] font-semibold text-red-600 dark:text-red-400">
+                      <div className="mt-2 rounded-control border border-red-500/30 bg-red-500/5 px-3 py-2">
+                        <p className="text-[11px] font-semibold text-red-700 dark:text-red-400">
                           {t("approval_changes_requested")}
                         </p>
-                        <p className="mt-0.5 whitespace-pre-wrap text-xs leading-5 text-[#151115] dark:text-[#F8F4F7]">
+                        <p className="mt-0.5 whitespace-pre-wrap text-xs leading-5 text-primary-text">
                           {approval.decision_note}
                         </p>
                       </div>
                     )}
 
                     {decisionId === approval.id && (
-                      <div className="mt-3 rounded-lg border border-[#E2D8E0] p-3 dark:border-[#4A2E46]">
+                      <div className="mt-3 rounded-control border border-hairline p-3">
                         <textarea
                           value={decisionNote}
                           onChange={(event) => setDecisionNote(event.target.value)}
@@ -675,7 +675,7 @@ export default function InvoiceApprovals({
                             type="button"
                             disabled={busyKey === `disapprove-${approval.id}`}
                             onClick={() => void disapprove(approval.id)}
-                            className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-200 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-500 dark:hover:bg-red-600"
+                            className="rounded-control bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-200 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-500 dark:hover:bg-red-600"
                           >
                             {busyKey === `disapprove-${approval.id}`
                               ? t("loading")

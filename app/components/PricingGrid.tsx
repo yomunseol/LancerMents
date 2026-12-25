@@ -14,26 +14,26 @@ export default function PricingGrid() {
   const [annual, setAnnual] = useState(false);
 
   const option = (active: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ${FOCUS_RING} ${
+    `min-w-0 max-w-full whitespace-normal break-words rounded-full px-3 py-1.5 text-center text-sm font-semibold leading-5 transition-all duration-200 sm:px-4 ${FOCUS_RING} ${
       active
-        ? "bg-[#85587D] text-white dark:bg-[#D8A8D3] dark:text-[#151115]"
-        : "text-[#151115]/70 hover:text-[#85587D] dark:text-white/75 dark:hover:text-[#D8A8D3]"
+        ? "bg-accent text-accent-foreground"
+        : "text-primary-text hover:bg-surface"
     }`;
 
   return (
     <section
       id="pricing"
-      className="mx-auto w-full max-w-5xl scroll-mt-24 border-t border-[#E2D8E0] px-6 py-16 md:py-24 dark:border-[#4A2E46]"
+      className="w-full scroll-mt-24 border-t border-hairline py-20 md:py-28"
     >
-      <h2 className="max-w-2xl text-3xl font-light leading-[1.2] tracking-[-0.025em] text-[#151115] md:text-4xl dark:text-[#F8F4F7]">
+      <h2 className="max-w-2xl text-3xl font-light leading-[1.2] tracking-[var(--tracking-display)] text-primary-text md:text-4xl">
         {t("pricing")}
       </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-[1.6] text-[#151115]/60 dark:text-[#DFD8DD]">
+      <p className="mt-3 max-w-2xl text-sm leading-[1.6] text-muted-text">
         {t("pricing_beta_note")}
       </p>
 
       <div className="mt-6 flex justify-start">
-        <div className="inline-flex items-center rounded-full border border-[#E2D8E0] p-1 dark:border-[#4A2E46]">
+        <div className="flex max-w-full flex-wrap items-center gap-1 rounded-2xl bg-accent-soft p-1 sm:rounded-full">
           <button
             type="button"
             onClick={() => setAnnual(false)}

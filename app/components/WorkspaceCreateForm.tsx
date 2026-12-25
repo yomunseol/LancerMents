@@ -9,9 +9,9 @@ import { useWorkspace, type Workspace } from "@/app/dashboard/WorkspaceContext";
 import { useProfile } from "@/app/dashboard/ProfileContext";
 
 const inputClass =
-  "w-full min-w-0 rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/60 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/60 dark:focus:ring-[#120D11]";
+  "w-full min-w-0 rounded-control border border-hairline bg-surface px-4 py-3 text-sm text-primary-text placeholder:text-muted-text transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent";
 
-const buttonClass = `inline-flex h-11 w-full shrink-0 items-center justify-center rounded-md bg-[#85587D] px-5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11] sm:h-10 ${FOCUS_ROW}`;
+const buttonClass = `inline-flex h-11 w-full shrink-0 items-center justify-center rounded-control bg-accent px-5 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 ${FOCUS_ROW}`;
 
 export default function WorkspaceCreateForm({
   compact = false,
@@ -32,7 +32,7 @@ export default function WorkspaceCreateForm({
     return (
       <div
         aria-hidden="true"
-        className={`animate-pulse rounded-lg bg-[#E2D8E0] dark:bg-[#4A2E46] ${
+        className={`animate-pulse rounded-control bg-hairline ${
           compact ? "h-10 w-full" : "h-11 w-full"
         }`}
       />
@@ -85,7 +85,7 @@ export default function WorkspaceCreateForm({
       className={`flex flex-col gap-1.5 ${compact ? "" : "mt-1"}`}
     >
       {!compact && (
-        <label className="block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+        <label className="block text-sm font-medium text-primary-text">
           {t("new_workspace")}
         </label>
       )}
@@ -113,9 +113,7 @@ export default function WorkspaceCreateForm({
       {!profileLoading && atLimit && !error && (
         <p
           className={`text-xs leading-5 ${
-            compact
-              ? "text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100"
-              : "text-[#151115]/70 dark:text-white/75"
+            compact ? "text-accent" : "text-muted-text"
           }`}
         >
           {limitMessage}
@@ -124,7 +122,7 @@ export default function WorkspaceCreateForm({
       {error && (
         <p
           role="alert"
-          className="break-words text-xs leading-5 text-red-600 dark:text-red-400"
+          className="break-words text-xs leading-5 text-red-700 dark:text-red-400"
         >
           {error}
         </p>

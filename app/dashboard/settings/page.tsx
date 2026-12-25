@@ -17,7 +17,7 @@ import {
 } from "../WorkspaceContext";
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/80 dark:focus:ring-[#120D11]";
+  "w-full rounded-control border border-hairline bg-surface px-4 py-3 text-sm text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-accent/25";
 
 function SectionCard({
   title,
@@ -27,8 +27,8 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-b border-[#E2D8E0] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-[#4A2E46]">
-      <h2 className="text-sm font-medium tracking-normal text-[#151115]/80 dark:text-white/75">
+    <section className="border-b border-hairline py-6 first:pt-0 last:border-b-0 last:pb-0">
+      <h2 className="text-sm font-medium tracking-normal text-muted-text">
         {title}
       </h2>
       <div className="mt-4">{children}</div>
@@ -136,16 +136,16 @@ export default function SettingsPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-primary-text sm:text-3xl">
         {t("settings")}
       </h1>
-      <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">
+      <p className="mt-1 text-sm text-muted-text">
         {t("settings_sub")}
       </p>
 
-      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 pb-12 dark:border-[#4A2E46] dark:bg-[#221C21]">
+      <div className="lm-card mt-8 max-w-2xl border border-hairline bg-surface p-8 pb-12">
         <SectionCard title={t("workspace_defaults")}>
-          <div className="block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+          <div className="block text-sm font-medium text-primary-text">
             <span className="mb-2 block">{t("default_workspace")}</span>
             <SelectMenu
               value={defaultWorkspace}
@@ -162,7 +162,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="mt-4">
-            <label className="block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+            <label className="block text-sm font-medium text-primary-text">
               {t("rename_workspace")}
               <input
                 value={renameValue}
@@ -175,7 +175,7 @@ export default function SettingsPage() {
               type="button"
               onClick={handleRename}
               disabled={!activeWorkspace}
-              className="mt-3 rounded-md bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11]"
+              className="mt-3 rounded-control bg-accent px-6 py-2.5 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("save_name")}
             </button>
@@ -193,26 +193,26 @@ export default function SettingsPage() {
         </SectionCard>
 
         <section className="mt-6 rounded-xl border border-red-500/40 bg-red-500/5 p-5 pb-10">
-          <h2 className="text-sm font-medium tracking-normal text-red-600 dark:text-red-400">
+          <h2 className="text-sm font-medium tracking-normal text-red-700 dark:text-red-400">
             {t("danger_zone")}
           </h2>
-          <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
+          <p className="mt-2 text-sm text-muted-text">
             {t("danger_sub")}
           </p>
           <button
             type="button"
             onClick={handleSignOutAll}
             disabled={dangerBusy}
-            className="mt-3 rounded-lg border border-red-500/40 px-4 py-2 text-sm font-semibold text-red-600 transition-all duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
+            className="mt-3 rounded-lg px-4 py-2 text-sm font-semibold text-red-700 transition-all duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
           >
             {dangerBusy ? t("loading") : t("sign_out_all")}
           </button>
 
           <div className="mt-6 border-t border-red-500/20 pt-5">
-            <h3 className="text-sm font-semibold text-red-600 dark:text-red-400">
+            <h3 className="text-sm font-semibold text-red-700 dark:text-red-400">
               {t("delete_account")}
             </h3>
-            <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">
+            <p className="mt-1 text-sm text-muted-text">
               {t("delete_account_sub")}
             </p>
             <button
@@ -222,7 +222,7 @@ export default function SettingsPage() {
                 setDeleteError(null);
                 setDeleteOpen(true);
               }}
-              className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600"
+              className="mt-3 rounded-control bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-red-800 dark:bg-red-700 dark:hover:bg-red-600"
             >
               {t("delete_account")}
             </button>
@@ -243,17 +243,17 @@ export default function SettingsPage() {
             role="dialog"
             aria-modal="true"
             aria-label={t("delete_account")}
-            className="w-full max-w-md rounded-xl border border-red-500/40 bg-[#FFFFFF] p-6 shadow-2xl dark:bg-[#221C21]"
+            className="lm-card w-full max-w-md rounded-card border border-red-500/40 bg-surface p-6"
           >
-            <h2 className="text-lg font-bold text-[#151115] dark:text-[#F8F4F7]">
+            <h2 className="text-lg font-semibold text-primary-text">
               {t("delete_account")}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#151115]/70 dark:text-white/75">
+            <p className="mt-2 text-sm leading-6 text-muted-text">
               {t("delete_account_sub")}
             </p>
 
             <label className="mt-4 block">
-              <span className="mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+              <span className="mb-2 block text-sm font-medium text-primary-text">
                 {t("delete_confirm_prompt")}
               </span>
               <input
@@ -266,7 +266,7 @@ export default function SettingsPage() {
             </label>
 
             {deleteError && (
-              <p role="alert" className="mt-3 break-all text-xs text-red-600 dark:text-red-400">
+              <p role="alert" className="mt-3 break-all text-xs text-red-700 dark:text-red-400">
                 {deleteError}
               </p>
             )}
@@ -276,7 +276,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={() => setDeleteOpen(false)}
                 disabled={deletingAccount}
-                className="rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#151115]/5 disabled:opacity-50 dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+                className="rounded-control px-4 py-2 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft disabled:opacity-50"
               >
                 {t("cancel")}
               </button>
@@ -284,7 +284,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={() => void handleDeleteAccount()}
                 disabled={deleteInput !== "DELETE" || deletingAccount}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-500 dark:hover:bg-red-600"
+                className="rounded-control bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-red-700 dark:hover:bg-red-600"
               >
                 {deletingAccount ? t("loading") : t("delete_permanently")}
               </button>

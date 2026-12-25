@@ -12,7 +12,7 @@ import SmartLink from "./SmartLink";
 const NAV_LABEL = "Help, policies, and contact";
 const SUPPORT_EMAIL = "support@lancerments.online";
 const BUILDER_LINK_CLASS =
-  "font-medium text-[#85587D] hover:underline dark:text-[#D8A8D3]";
+  "rounded-control font-medium text-accent underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
 function renderBuilderNote(text: string) {
   const yomunseol = "Yomunseol";
@@ -43,7 +43,7 @@ function renderBuilderNote(text: string) {
 }
 
 const pillClass =
-  "flex h-9 items-center gap-2 rounded-full border border-[#85587D]/50 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#85587D] transition-all duration-150 hover:bg-[#85587D]/10 focus:outline-none focus:ring-2 focus:ring-[#85587D] dark:border-[#D8A8D3]/50 dark:text-[#D8A8D3] dark:hover:bg-[#D8A8D3]/10 dark:focus:ring-[#D8A8D3]";
+  "flex h-9 items-center gap-2 rounded-full bg-surface-raised px-3 text-xs font-medium text-primary-text transition-colors duration-150 hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
 function GlobeIcon() {
   return (
@@ -73,7 +73,7 @@ export default function SiteFooter() {
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
   const linkClass =
-    "text-[#151115]/70 transition-colors duration-200 hover:text-[#85587D] dark:text-white/75 dark:hover:text-[#D8A8D3]";
+    "rounded-control text-primary-text underline-offset-4 transition-colors duration-200 hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
   useEffect(() => {
     if (!langOpen) return;
@@ -116,14 +116,14 @@ export default function SiteFooter() {
   }
 
   return (
-    <footer className="border-t border-[#E2D8E0] py-10 dark:border-[#4A2E46]">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6">
+    <footer className="border-t border-hairline bg-canvas py-12">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 md:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
-            <p className="text-sm font-semibold tracking-tight text-[#151115] dark:text-[#F8F4F7]">
+            <p className="text-sm font-semibold tracking-tight text-primary-text">
               LancerMents
             </p>
-            <p className="mt-2 text-xs leading-5 text-[#151115]/70 dark:text-white/75">
+            <p className="mt-2 text-xs leading-5 text-muted-text">
               {t("billing_after_beta")}
             </p>
           </div>
@@ -147,7 +147,7 @@ export default function SiteFooter() {
                 <div
                   role="listbox"
                   aria-label={t("language")}
-                  className="absolute bottom-full left-0 z-50 mb-2 max-h-80 w-44 origin-bottom overflow-auto rounded-xl border border-[#E2D8E0] bg-white p-1 shadow-xl transition-all duration-200 md:left-auto md:right-0 dark:border-[#4A2E46] dark:bg-[#221C21]"
+                  className="lm-card absolute bottom-full left-0 z-50 mb-2 max-h-80 w-44 origin-bottom overflow-auto border border-hairline bg-surface p-1 transition-all duration-200 md:left-auto md:right-0"
                 >
                   {LOCALE_ORDER.map((code) => {
                     const active = code === activeLocale;
@@ -158,10 +158,10 @@ export default function SiteFooter() {
                         role="option"
                         aria-selected={active}
                         onClick={() => chooseLocale(code)}
-                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors duration-200 ${
+                        className={`flex w-full items-center justify-between rounded-control px-3 py-2 text-left text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                           active
-                            ? "text-[#85587D] dark:text-[#D8A8D3]"
-                            : "text-[#151115] hover:bg-[#85587D]/10 dark:text-[#F8F4F7] dark:hover:bg-[#D8A8D3]/10"
+                            ? "bg-accent-soft text-accent"
+                            : "text-primary-text hover:bg-accent-soft"
                         }`}
                       >
                         <span className="truncate">{LOCALE_LABELS[code]}</span>
@@ -218,11 +218,11 @@ export default function SiteFooter() {
           </SmartLink>
         </div>
 
-        <p className="text-xs leading-5 text-[#151115]/60 dark:text-[#DFD8DD]">
+        <p className="text-xs leading-5 text-muted-text">
           {t("footer_payment_note")}
         </p>
 
-        <p className="text-xs text-[#151115]/60 dark:text-[#DFD8DD]">
+        <p className="text-xs leading-5 text-muted-text">
           {renderBuilderNote(t("footer_builder_note"))}
         </p>
       </div>

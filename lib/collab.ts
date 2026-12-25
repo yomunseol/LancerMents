@@ -61,16 +61,6 @@ export type TaskAttachment = {
   completed: boolean;
 };
 
-export type OfferAttachment = {
-  type: "offer";
-  id: string;
-  title: string;
-  category: string | null;
-  rate: number | null;
-  status: string | null;
-  context: string | null;
-};
-
 export type NoteAttachment = {
   type: "note";
   id: string;
@@ -94,7 +84,6 @@ export type InvoiceLinkAttachment = {
 export type CollabAttachment =
   | InvoiceAttachment
   | TaskAttachment
-  | OfferAttachment
   | NoteAttachment
   | InvoiceLinkAttachment;
 
@@ -150,17 +139,6 @@ export function normalizeCollabAttachment(value: unknown): CollabAttachment | nu
       title: typeof row.title === "string" ? row.title : "",
       due_date: asTextOrNull(row.due_date),
       completed: Boolean(row.completed),
-    };
-  }
-  if (row.type === "offer") {
-    return {
-      type: "offer",
-      id,
-      title: typeof row.title === "string" ? row.title : "",
-      category: asTextOrNull(row.category),
-      rate: toNumberOrNull(row.rate),
-      status: asTextOrNull(row.status),
-      context: asTextOrNull(row.context),
     };
   }
   if (row.type === "note") {
@@ -945,27 +923,6 @@ export async function listAttachableTasks(
   }));
 }
 
-export async function listAttachableOffers(
-  workspaceId: string,
-): Promise<OfferAttachment[]> {
-  const { data, error } = await supabase
-    .from("organizer_items")
-    .select("id,title,category,rate,status,notes")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false })
-    .limit(40);
-  if (error) throw error;
-  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
-    type: "offer",
-    id: String(row.id),
-    title: String(row.title ?? ""),
-    category: typeof row.category === "string" ? row.category : null,
-    rate: toNumberOrNull(row.rate),
-    status: typeof row.status === "string" ? row.status : null,
-    context: typeof row.notes === "string" ? row.notes : null,
-  }));
-}
-
 export async function listAttachableNotes(
   workspaceId: string,
 ): Promise<NoteAttachment[]> {
@@ -984,44 +941,6 @@ export async function listAttachableNotes(
   }));
 }
 
-
-const NUMBER_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
-function generateInvoiceNumber(): string {
-  let suffix = "";
-  for (let index = 0; index < 6; index += 1) {
-    suffix += NUMBER_ALPHABET[Math.floor(Math.random() * NUMBER_ALPHABET.length)];
-  }
-  return `LM-${suffix}`;
-}
-
-export async function createDraftInvoiceFromOffer(
-  workspaceId: string,
-  title: string,
-  rate: number | null,
-): Promise<void> {
-  const amount =
-    rate !== null && Number.isFinite(Number(rate))
-      ? Math.round(Number(rate) * 100) / 100
-      : 0;
-  const base = {
-    workspace_id: workspaceId,
-    client_id: null,
-    status: "draft",
-    amount,
-    line_items: [{ label: title, qty: 1, unit_price: amount, amount }],
-  };
-  let lastError: unknown = new Error("Could not create draft invoice");
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const { error } = await supabase
-      .from("invoices")
-      .insert({ ...base, number: generateInvoiceNumber() });
-    if (!error) return;
-    lastError = error;
-    if ((error as { code?: string }).code !== "23505") break;
-  }
-  throw lastError;
-}
 
 export async function saveNoteFromAttachment(
   workspaceId: string,

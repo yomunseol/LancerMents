@@ -16,7 +16,7 @@ import FeedbackBanner, {
 type Method = "none" | "email";
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/80 dark:focus:ring-[#120D11]";
+  "w-full rounded-control border border-hairline bg-surface px-4 py-3 text-sm text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-accent/25";
 
 async function saveTwoFactorPreference(input: {
   userId: string;
@@ -69,8 +69,8 @@ async function saveTwoFactorPreference(input: {
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-b border-[#E2D8E0] py-6 first:pt-0 last:border-b-0 last:pb-0 dark:border-[#4A2E46]">
-      <h2 className="text-sm font-medium tracking-normal text-[#151115]/80 dark:text-white/75">
+    <section className="border-b border-hairline py-6 first:pt-0 last:border-b-0 last:pb-0">
+      <h2 className="text-sm font-medium tracking-normal text-muted-text">
         {title}
       </h2>
       <div className="mt-4">{children}</div>
@@ -319,14 +319,14 @@ export default function SecurityPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-primary-text sm:text-3xl">
         {t("security")}
       </h1>
-      <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">
+      <p className="mt-1 text-sm text-muted-text">
         {t("two_factor")}, {t("change_password")}.
       </p>
 
-      <div className="mt-8 max-w-2xl rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
+      <div className="lm-card mt-8 max-w-2xl border border-hairline bg-surface p-8">
         <SectionCard title={t("change_password")}>
           <form onSubmit={handleChangePassword} className="flex flex-col gap-4">
             <input type="password" required autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder={t("password")} className={fieldClass} />
@@ -336,7 +336,7 @@ export default function SecurityPage() {
             {pwFb && (
               <FeedbackBanner kind={pwFb.kind} label={pwFb.label} raw={pwFb.raw} onRetry={pwFb.onRetry} />
             )}
-            <button type="submit" className="w-fit rounded-md bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11]">
+            <button type="submit" className="w-fit rounded-control bg-accent px-6 py-2.5 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover">
               {t("save")}
             </button>
           </form>
@@ -345,7 +345,7 @@ export default function SecurityPage() {
         <SectionCard title={t("two_factor")}>
           {mode === "email" && (
             <div className="mb-4">
-              <span className="inline-flex w-fit items-center rounded-full bg-green-500/15 px-3 py-1 text-xs font-semibold text-green-600 dark:text-green-400">
+              <span className="inline-flex w-fit items-center rounded-full bg-green-500/15 px-3 py-1 text-xs font-semibold text-green-800 dark:text-green-400">
                 {t("active_email_2fa")}
               </span>
             </div>
@@ -353,7 +353,7 @@ export default function SecurityPage() {
           {dbError && (
             <p
               role="alert"
-              className="mb-4 break-all text-xs font-medium text-red-600 dark:text-red-400"
+              className="mb-4 break-all text-xs font-medium text-red-700 dark:text-red-400"
             >
               {dbError}
             </p>
@@ -362,13 +362,13 @@ export default function SecurityPage() {
             <FeedbackBanner kind={fb.kind} label={fb.label} raw={fb.raw} onRetry={fb.onRetry} />
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E2D8E0] p-4 dark:border-[#4A2E46]">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-hairline p-4">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
+              <p className="text-sm font-semibold text-primary-text">
                 {t("method_email")}
               </p>
-              <p className="mt-1 text-xs opacity-70">{t("auth.emailCodeHint")}</p>
-              <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#151115]/60 dark:text-white/60">
+              <p className="mt-1 text-xs text-muted-text">{t("auth.emailCodeHint")}</p>
+              <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-text">
                 {mode === "email" ? t("enabled") : t("disabled")}
               </p>
             </div>
@@ -376,7 +376,7 @@ export default function SecurityPage() {
               type="button"
               onClick={() => chooseMethod(mode === "email" ? "none" : "email")}
               aria-pressed={mode === "email"}
-              className="shrink-0 rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:border-[#4A2E46] dark:text-[#F8F4F7]"
+              className="shrink-0 rounded-control px-4 py-2 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft"
             >
               {mode === "email" ? t("disable_email_2fa") : t("enable_email_2fa")}
             </button>
@@ -384,15 +384,15 @@ export default function SecurityPage() {
 
           {selected && (
             <form onSubmit={handleConfirmPassword} className="mt-4 flex flex-col gap-3">
-              <p className="text-sm opacity-70">
+              <p className="text-sm text-muted-text">
                 {t("confirm_password")}
               </p>
               <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("password")} className={fieldClass} />
               <div className="flex gap-2">
-                <button type="submit" className="rounded-lg bg-[#85587D] px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11]">
+                <button type="submit" className="rounded-control bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover">
                   {selected === "email" ? t("enable_email_2fa") : t("disable_email_2fa")}
                 </button>
-                <button type="button" onClick={() => { setSelected(null); setPassword(""); }} className="rounded-lg border border-[#E2D8E0] px-4 py-2 text-sm font-semibold transition-all duration-200 dark:border-[#4A2E46]">
+                <button type="button" onClick={() => { setSelected(null); setPassword(""); }} className="rounded-control px-4 py-2 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft">
                   {t("cancel")}
                 </button>
               </div>

@@ -82,7 +82,7 @@ export default function WorkspaceSwitcher() {
 
   if (!ready) {
     return (
-      <div className="h-12 w-full animate-pulse rounded-lg bg-[#E2D8E0] dark:bg-[#4A2E46]" />
+      <div className="h-12 w-full animate-pulse rounded-control bg-hairline" />
     );
   }
 
@@ -93,7 +93,7 @@ export default function WorkspaceSwitcher() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="flex w-full items-center justify-between rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm font-semibold text-[#151115] transition-all duration-200 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7]"
+        className="flex w-full items-center justify-between rounded-control border border-hairline bg-surface px-4 py-3 text-sm font-semibold text-primary-text transition-colors duration-200"
       >
         <span className="truncate">{activeWorkspace?.name ?? "No workspace"}</span>
         <Chevron open={open} />
@@ -101,13 +101,13 @@ export default function WorkspaceSwitcher() {
 
       {open && (
         <div
-          className={`absolute left-0 right-0 z-40 mt-2 max-h-80 overflow-auto rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-1 shadow-xl transition-all duration-200 origin-top dark:border-[#4A2E46] dark:bg-[#221C21] ${
+          className={`lm-card absolute left-0 right-0 z-40 mt-2 max-h-80 origin-top overflow-auto border border-hairline bg-surface p-1 transition-all duration-200 ${
             shown ? "scale-100 opacity-100" : "scale-95 opacity-0"
           }`}
         >
           <ul role="listbox" className="flex flex-col">
             {workspaces.length === 0 && (
-              <li className="px-4 py-2.5 text-sm opacity-60">{t("no_workspaces")}</li>
+              <li className="px-4 py-2.5 text-sm text-muted-text">{t("no_workspaces")}</li>
             )}
             {workspaces.map((workspace) => {
               const active = workspace.id === activeWorkspace?.id;
@@ -121,10 +121,10 @@ export default function WorkspaceSwitcher() {
                       switchWorkspace(workspace.id);
                       setOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-4 py-2.5 text-left text-sm transition-colors duration-200 hover:bg-[#151115]/10 dark:hover:bg-[#151115]/10 ${
+                    className={`flex w-full items-center justify-between gap-2 rounded-control px-4 py-2.5 text-left text-sm transition-colors duration-200 hover:bg-accent-soft ${
                       active
-                        ? "font-semibold text-[#151115] dark:text-[#F8F4F7]"
-                        : "text-[#151115] opacity-80 dark:text-[#F8F4F7]"
+                        ? "font-semibold text-accent"
+                        : "text-primary-text"
                     }`}
                   >
                     <span className="truncate">{workspace.name}</span>
@@ -134,12 +134,12 @@ export default function WorkspaceSwitcher() {
               );
             })}
           </ul>
-          <div className="mt-1 border-t border-[#E2D8E0] pt-1 dark:border-[#4A2E46]">
+          <div className="mt-1 border-t border-hairline pt-1">
             <button
               type="button"
               onClick={() => setCreating((current) => !current)}
               aria-expanded={creating}
-              className="flex w-full items-center justify-between gap-2 rounded-lg px-4 py-2.5 text-left text-sm font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+              className="flex w-full items-center justify-between gap-2 rounded-control px-4 py-2.5 text-left text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft"
             >
               <span>{t("new_workspace")}</span>
               <svg

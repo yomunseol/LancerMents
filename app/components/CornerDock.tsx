@@ -236,20 +236,20 @@ export default function CornerDock() {
   );
 
   const triggerClass =
-    "relative flex h-12 w-12 items-center justify-center rounded-full border border-[#E2B4CC]/30 bg-[#1E161E] text-[#E2B4CC] shadow-xl transition-transform duration-200 hover:scale-105 active:translate-y-px";
+    "relative flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:translate-y-px";
 
   const badgeClass =
-    "absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E2B4CC] px-1 font-mono text-[10px] font-bold tabular-nums text-[#120D12]";
+    "absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold tabular-nums text-accent-foreground";
 
   return (
     <div className="fixed bottom-5 end-4 z-40 flex flex-col items-end gap-2 sm:end-5">
       {notesOpen && (
         <section
           aria-label={t("notes")}
-          className="flex max-h-[70vh] w-[calc(100vw-2rem)] max-w-sm flex-col rounded-2xl border border-[#E2B4CC]/25 bg-[#FFFFFF] shadow-2xl sm:w-80 dark:bg-[#1E161E]"
+          className="flex max-h-[70vh] w-[calc(100vw-2rem)] max-w-sm flex-col lm-card border border-hairline bg-surface sm:w-80"
         >
-          <header className="flex items-center justify-between gap-2 border-b border-[#E2B4CC]/25 px-3 py-2">
-            <p className="text-xs font-semibold tracking-normal text-[#151115] dark:text-white/75">
+          <header className="flex items-center justify-between gap-2 border-b border-hairline px-3 py-2">
+            <p className="text-xs font-semibold tracking-normal text-primary-text">
               {t("dock.title")}
             </p>
             <div className="flex items-center gap-1">
@@ -257,7 +257,7 @@ export default function CornerDock() {
                 type="button"
                 onClick={() => void quickPin()}
                 disabled={busy}
-                className="inline-flex items-center gap-1 rounded-md border border-[#E2B4CC]/40 px-2 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:opacity-50 dark:text-[#E2B4CC]"
+                className="inline-flex items-center gap-1 rounded-control px-2 py-1 text-[11px] font-semibold text-accent transition-colors duration-200 hover:bg-accent-soft disabled:opacity-50"
               >
                 <PlusIcon />
                 {t("dock.quick_pin")}
@@ -266,7 +266,7 @@ export default function CornerDock() {
                 type="button"
                 onClick={() => setNotesOpen(false)}
                 aria-label={t("dock.tuck")}
-                className="flex h-6 w-6 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#D8A8D3]/10"
+                className="flex h-6 w-6 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text"
               >
                 <ChevronDownIcon />
               </button>
@@ -275,7 +275,7 @@ export default function CornerDock() {
 
           <div className="space-y-2.5 overflow-y-auto p-3">
             {rows.length === 0 ? (
-              <p className="text-xs leading-relaxed text-[#151115]/80 dark:text-white/75">
+              <p className="text-xs leading-relaxed text-muted-text">
                 {t("dock.empty")}
               </p>
             ) : (
@@ -284,7 +284,7 @@ export default function CornerDock() {
                 return (
                   <article
                     key={row.id}
-                    className="rounded-lg border border-[#E2B4CC]/25 bg-[#F8F4F7] p-2.5 dark:bg-[#120D12]"
+                    className="rounded-control border border-hairline bg-canvas p-2.5"
                   >
                     <div className="flex items-start gap-2">
                       <input
@@ -292,13 +292,13 @@ export default function CornerDock() {
                         onChange={(event) => scheduleSave(row.id, { title: event.target.value })}
                         placeholder={t("dock.note_title")}
                         aria-label={t("dock.note_title")}
-                        className="min-w-0 flex-1 truncate bg-transparent text-xs font-semibold text-[#151115] outline-none placeholder:text-[#151115]/50 dark:text-[#F8F2F6] dark:placeholder:text-white/60"
+                        className="min-w-0 flex-1 truncate bg-transparent text-xs font-semibold text-primary-text outline-none placeholder:text-muted-text"
                       />
                       <button
                         type="button"
                         onClick={() => void unpin(row.id)}
                         aria-label={t("dock.unpin")}
-                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#151115]/70 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] dark:text-white/75 dark:hover:bg-[#D8A8D3]/10 dark:hover:text-[#F8F4F7]"
+                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text"
                       >
                         <UnpinIcon />
                       </button>
@@ -309,10 +309,10 @@ export default function CornerDock() {
                       placeholder={t("dock.note_body")}
                       aria-label={t("dock.note_body")}
                       rows={3}
-                      className="mt-1.5 w-full resize-none bg-transparent text-xs leading-5 text-[#151115]/85 outline-none placeholder:text-[#151115]/50 dark:text-[#F8F2F6] dark:placeholder:text-white/60"
+                      className="mt-1.5 w-full resize-none bg-transparent text-xs leading-5 text-primary-text outline-none placeholder:text-muted-text"
                     />
                     {badgeLabel && (
-                      <p className="mt-1 font-mono text-[10px] tabular-nums text-[#7E4E68] dark:text-[#B8A3B0]">
+                      <p className="mt-1 font-mono text-[10px] tabular-nums text-muted-text">
                         {badgeLabel.kind === "invoice"
                           ? t("badge_invoice", { number: badgeLabel.value })
                           : t("badge_client", { name: badgeLabel.value })}
@@ -329,7 +329,7 @@ export default function CornerDock() {
       {chatOpen && (
         <section
           aria-label={t("dock_chat")}
-          className="flex max-h-[75vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-[#E2B4CC]/25 bg-[#FFFFFF] shadow-2xl sm:w-[400px] sm:max-w-none dark:bg-[#1E161E]"
+          className="flex max-h-[75vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden lm-card border border-hairline bg-surface sm:w-[400px] sm:max-w-none"
         >
           {meId ? (
             <CollabChatPanel
@@ -342,8 +342,8 @@ export default function CornerDock() {
             />
           ) : (
             <div className="space-y-2 p-3">
-              <div className="h-10 animate-pulse rounded-lg bg-[#E2B4CC]/15" />
-              <div className="h-10 animate-pulse rounded-lg bg-[#E2B4CC]/15" />
+              <div className="h-10 animate-pulse rounded-control bg-accent-soft" />
+              <div className="h-10 animate-pulse rounded-control bg-accent-soft" />
             </div>
           )}
         </section>

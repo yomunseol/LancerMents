@@ -33,24 +33,24 @@ const SECTIONS: { heading: string; paragraphs: string[] }[] = [
 export default async function TrustPage() {
   const t = await getTranslations();
   return (
-    <div className="min-h-screen bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#151115] dark:text-[#F8F4F7]">
+    <div className="min-h-screen bg-canvas text-primary-text transition-colors duration-300">
       <main className="mx-auto max-w-3xl px-6 py-16 md:py-24">
-        <h1 className="text-4xl font-bold tracking-tight text-[#1A1318] dark:text-[#F8F2F6]">
+        <h1 className="text-4xl font-bold tracking-tight text-primary-text">
           {t("trust_title")}
         </h1>
-        <p className="mt-2 text-xs font-semibold tracking-widest text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
+        <p className="mt-2 text-xs font-semibold tracking-widest text-muted-text">
           {t("trust_updated")}
         </p>
 
         {SECTIONS.map((section) => (
           <section key={section.heading} className="mt-10">
-            <h2 className="text-2xl font-bold tracking-tight text-[#1A1318] dark:text-[#F8F2F6]">
+            <h2 className="text-2xl font-bold tracking-tight text-primary-text">
               {t(section.heading)}
             </h2>
             {section.paragraphs.map((paragraph) => (
               <p
                 key={paragraph}
-                className="mt-4 leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100"
+                className="mt-4 leading-7 text-muted-text"
               >
                 {t(paragraph)}
               </p>
@@ -59,15 +59,15 @@ export default async function TrustPage() {
         ))}
 
         <section className="mt-10">
-          <h2 className="text-2xl font-bold tracking-tight text-[#1A1318] dark:text-[#F8F2F6]">
+          <h2 className="text-2xl font-bold tracking-tight text-primary-text">
             {t("trust_links_h")}
           </h2>
           {TRUST_LINKS.map((point) => (
             <div key={point.title} className="mt-4">
-              <h3 className="text-lg font-semibold text-[#1A1318] dark:text-[#F8F2F6]">
+              <h3 className="text-lg font-semibold text-primary-text">
                 {t(point.title)}
               </h3>
-              <p className="mt-2 leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
+              <p className="mt-2 leading-7 text-muted-text">
                 {t(point.body)}
               </p>
             </div>

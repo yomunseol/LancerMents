@@ -6,12 +6,10 @@ import { formatCurrency, formatRelative } from "@/lib/format";
 import {
   listAttachableInvoices,
   listAttachableNotes,
-  listAttachableOffers,
   listAttachableTasks,
   type AttachableInvoice,
   type CollabAttachment,
   type NoteAttachment,
-  type OfferAttachment,
   type TaskAttachment,
 } from "@/lib/collab";
 import {
@@ -23,20 +21,19 @@ import {
   type GuestRoom,
 } from "@/lib/guest-chat";
 import { ensureInvoiceShareToken } from "@/lib/sharing";
+import { copyText } from "@/lib/clipboard";
 import { rawReason } from "@/app/components/FeedbackBanner";
 import CollabAttachmentCard from "@/app/components/CollabAttachmentCard";
 
-type AttachTab = "invoice" | "task" | "offer" | "note";
+type AttachTab = "invoice" | "task" | "note";
 type PickerItem =
   | AttachableInvoice
   | TaskAttachment
-  | OfferAttachment
   | NoteAttachment;
 
 const ATTACH_TABS: { id: AttachTab; key: string }[] = [
   { id: "invoice", key: "invoice" },
   { id: "task", key: "att_task" },
-  { id: "offer", key: "att_offer" },
   { id: "note", key: "att_note" },
 ];
 
@@ -134,7 +131,6 @@ export default function GuestChatPanel({
         let items: PickerItem[];
         if (tab === "invoice") items = await listAttachableInvoices(workspaceId);
         else if (tab === "task") items = await listAttachableTasks(workspaceId);
-        else if (tab === "offer") items = await listAttachableOffers(workspaceId);
         else items = await listAttachableNotes(workspaceId);
         setPickerItems((current) => ({ ...current, [tab]: items }));
       } catch (loadError) {
@@ -185,16 +181,6 @@ export default function GuestChatPanel({
         due_date: item.due_date,
         completed: item.completed,
       });
-    } else if (item.type === "offer") {
-      setSelectedAttachment({
-        type: "offer",
-        id: item.id,
-        title: item.title,
-        category: item.category,
-        rate: item.rate,
-        status: item.status,
-        context: item.context,
-      });
     } else {
       setSelectedAttachment({
         type: "note",
@@ -215,9 +201,6 @@ export default function GuestChatPanel({
     }
     if (attachment.type === "task") {
       return t("att_shared_task", { title: attachment.title || "—" });
-    }
-    if (attachment.type === "offer") {
-      return t("att_shared_offer", { title: attachment.title || "—" });
     }
     return t("att_shared_note", { title: attachment.title || "—" });
   }
@@ -256,14 +239,10 @@ export default function GuestChatPanel({
   }
 
   async function copyRoomLink() {
-    try {
-      await navigator.clipboard.writeText(
-        `${window.location.origin}/c/${room.room_code}`,
-      );
-      onToast(t("dock_copied"));
-    } catch (copyError) {
-      onToast(rawReason(copyError));
-    }
+    const copied = await copyText(
+      `${window.location.origin}/c/${room.room_code}`,
+    );
+    onToast(copied ? t("dock_copied") : t("err_save"));
   }
 
   async function toggleRoomActive() {
@@ -296,23 +275,23 @@ export default function GuestChatPanel({
   }
 
   const subTabClass = (active: boolean) =>
-    `rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors duration-200 ${
+    `rounded-control px-2.5 py-1 text-[11px] font-semibold transition-colors duration-200 ${
       active
-        ? "bg-[#E2B4CC] text-[#120D12]"
-        : "text-[#151115]/80 hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100"
+        ? "bg-accent text-accent-foreground"
+        : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
     }`;
 
   const inputClass =
-    "h-9 min-w-0 flex-1 rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3 text-xs text-[#151115] placeholder:text-[#7E4E68]/70 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#120D12] dark:text-[#F8F2F6] dark:placeholder:text-white/60";
+    "h-9 min-w-0 flex-1 rounded-control border border-hairline bg-surface px-3 text-xs text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:border-accent focus:outline-none";
 
   function renderPickerRow(item: PickerItem) {
     if (item.type === "invoice") {
       return (
         <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-          <span className="truncate font-mono text-[11px] font-semibold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+          <span className="truncate font-mono text-[11px] font-semibold tabular-nums text-primary-text">
             {item.number ?? "—"}
           </span>
-          <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+          <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-text">
             {formatCurrency(item.amount, locale)}
           </span>
         </span>
@@ -321,27 +300,15 @@ export default function GuestChatPanel({
     if (item.type === "task") {
       return (
         <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-          <span className="truncate text-[11px] text-[#151115] dark:text-[#F8F2F6]">
+          <span className="truncate text-[11px] text-primary-text">
             {item.title || "—"}
           </span>
           {item.completed && <span className="shrink-0 text-[10px]">✓</span>}
         </span>
       );
     }
-    if (item.type === "offer") {
-      return (
-        <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-          <span className="truncate text-[11px] font-semibold text-[#151115] dark:text-[#F8F2F6]">
-            {item.title || "—"}
-          </span>
-          <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
-            {formatCurrency(item.rate, locale)}
-          </span>
-        </span>
-      );
-    }
     return (
-      <span className="truncate text-[11px] font-semibold text-[#151115] dark:text-[#F8F2F6]">
+      <span className="truncate text-[11px] font-semibold text-primary-text">
         {item.title || "—"}
       </span>
     );
@@ -349,20 +316,20 @@ export default function GuestChatPanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-2 border-b border-[#E2B4CC]/25 px-3 py-2">
+      <div className="flex items-center gap-2 border-b border-hairline px-3 py-2">
         <button
           type="button"
           onClick={onBack}
           aria-label={t("back")}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-accent transition-colors duration-200 hover:bg-accent-soft"
         >
           ←
         </button>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+          <p className="truncate text-xs font-semibold text-primary-text">
             {room.title || room.room_code}
           </p>
-          <span className="mt-0.5 inline-flex rounded-full border border-[#E2B4CC]/40 px-1.5 py-0.5 text-[10px] text-[#7E4E68] dark:text-[#E2B4CC]">
+          <span className="mt-0.5 inline-flex rounded-full border border-hairline bg-accent-soft px-1.5 py-0.5 text-[10px] text-accent">
             {t("temp_chat_pill", { code: room.room_code })}
           </span>
         </div>
@@ -370,7 +337,7 @@ export default function GuestChatPanel({
           type="button"
           onClick={() => void toggleRoomActive()}
           disabled={toggleBusy}
-          className="shrink-0 rounded-md border border-[#E2B4CC]/40 px-2 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:opacity-50 dark:text-[#E2B4CC]"
+          className="shrink-0 rounded-control px-2 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft disabled:opacity-50"
         >
           {room.is_active ? t("close_room") : t("reopen_room")}
         </button>
@@ -379,22 +346,22 @@ export default function GuestChatPanel({
           onClick={() => setConfirmDelete((current) => !current)}
           aria-label={t("delete")}
           aria-expanded={confirmDelete}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[#7E4E68] transition-colors duration-200 hover:bg-red-500/10 sm:h-8 sm:w-8 dark:text-[#C4B0BC] dark:opacity-100"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-red-500/10 hover:text-red-700 sm:h-8 sm:w-8 dark:hover:text-red-400"
         >
           <TrashIcon />
         </button>
       </div>
 
       {confirmDelete && (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-b border-[#E2B4CC]/25 px-3 py-2">
-          <span className="me-auto text-[11px] font-semibold text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-b border-hairline px-3 py-2">
+          <span className="me-auto text-[11px] font-semibold text-muted-text">
             {t("delete_forever_q")}
           </span>
           <button
             type="button"
             onClick={() => void deleteRoom()}
             disabled={deleting}
-            className="inline-flex min-h-11 items-center rounded-md bg-red-500/15 px-3 py-1 text-[11px] font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/20 disabled:opacity-50 sm:min-h-0 dark:text-red-400"
+            className="inline-flex min-h-11 items-center rounded-control bg-red-500/15 px-3 py-1 text-[11px] font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/20 disabled:opacity-50 sm:min-h-0 dark:text-red-400"
           >
             {t("confirm")}
           </button>
@@ -402,18 +369,18 @@ export default function GuestChatPanel({
             type="button"
             onClick={() => setConfirmDelete(false)}
             disabled={deleting}
-            className="inline-flex min-h-11 items-center rounded-md border border-[#E2B4CC]/40 px-3 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:opacity-50 sm:min-h-0 dark:text-[#E2B4CC]"
+            className="inline-flex min-h-11 items-center rounded-control px-3 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft disabled:opacity-50 sm:min-h-0"
           >
             {t("cancel")}
           </button>
         </div>
       )}
 
-      <div className="flex items-center gap-2 border-b border-[#E2B4CC]/25 px-3 py-1.5">
+      <div className="flex items-center gap-2 border-b border-hairline px-3 py-1.5">
         <button
           type="button"
           onClick={() => void copyRoomLink()}
-          className="rounded-md border border-[#E2B4CC]/40 px-2 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]"
+          className="rounded-control px-2 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft"
         >
           {t("dock_copy_link")}
         </button>
@@ -423,7 +390,7 @@ export default function GuestChatPanel({
             setPickerOpen(true);
             selectPickerTab("invoice");
           }}
-          className="rounded-md border border-[#E2B4CC]/40 px-2 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]"
+          className="rounded-control px-2 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft"
         >
           {t("share_invoice_link")}
         </button>
@@ -432,20 +399,20 @@ export default function GuestChatPanel({
       <div className="max-h-[44vh] min-h-28 flex-1 space-y-2 overflow-y-auto p-3">
         {loading ? (
           <div className="space-y-2">
-            <div className="h-9 w-2/3 animate-pulse rounded-xl bg-[#E2B4CC]/15" />
-            <div className="ms-auto h-9 w-1/2 animate-pulse rounded-xl bg-[#E2B4CC]/15" />
+            <div className="h-9 w-2/3 animate-pulse rounded-control bg-accent-soft" />
+            <div className="ms-auto h-9 w-1/2 animate-pulse rounded-control bg-accent-soft" />
           </div>
         ) : messages.length === 0 ? (
-          <p className="px-1 py-6 text-center text-xs text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+          <p className="px-1 py-6 text-center text-xs text-muted-text">
             {t("dock_no_messages")}
           </p>
         ) : (
           messages.map((message) => {
             const mine = message.sender_role === "owner";
-            const bubble = `max-w-[84%] rounded-xl px-3 py-2 text-xs leading-5 ${
+            const bubble = `max-w-[84%] rounded-card px-3 py-2 text-xs leading-5 ${
               mine
-                ? "ms-auto bg-[#E2B4CC] text-[#120D12]"
-                : "bg-[#F8F4F7] text-[#151115] dark:bg-[#271D27] dark:text-[#F8F2F6]"
+                ? "ms-auto bg-accent text-accent-foreground"
+                : "bg-accent-soft text-primary-text"
             }`;
             if (message.attachment) {
               return (
@@ -466,7 +433,7 @@ export default function GuestChatPanel({
                       onToast={onToast}
                     />
                   </div>
-                  <p className="font-mono text-[10px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                  <p className="font-mono text-[10px] tabular-nums text-muted-text">
                     {formatRelative(message.created_at, locale)}
                   </p>
                 </div>
@@ -475,16 +442,14 @@ export default function GuestChatPanel({
             return (
               <div key={message.id} className={bubble}>
                 {!mine && (
-                  <p className="mb-0.5 text-[10px] font-semibold text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                  <p className="mb-0.5 text-[10px] font-semibold text-muted-text">
                     {message.sender_name}
                   </p>
                 )}
                 <p className="whitespace-pre-wrap break-words">{message.body}</p>
                 <p
                   className={`mt-1 font-mono text-[10px] tabular-nums ${
-                    mine
-                      ? "text-[#120D12]/70"
-                      : "text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100"
+                    mine ? "text-accent-foreground" : "text-muted-text"
                   }`}
                 >
                   {formatRelative(message.created_at, locale)}
@@ -497,15 +462,15 @@ export default function GuestChatPanel({
       </div>
 
       {error && (
-        <p className="mx-3 mb-1 break-all font-mono text-[10px] text-red-600 dark:text-red-400">
+        <p className="mx-3 mb-1 break-all font-mono text-[10px] text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
 
       {room.is_active ? (
-        <div className="relative border-t border-[#E2B4CC]/25">
+        <div className="relative border-t border-hairline">
           {pickerOpen && (
-            <div className="absolute bottom-full start-2 end-2 z-10 mb-1 rounded-xl border border-[#E2B4CC]/30 bg-[#FFFFFF] p-2 shadow-2xl dark:bg-[#1E161E]">
+            <div className="absolute bottom-full start-2 end-2 z-10 mb-1 rounded-card border border-hairline bg-surface p-2">
               <div className="flex items-center gap-1">
                 {ATTACH_TABS.map((tab) => (
                   <button
@@ -521,15 +486,15 @@ export default function GuestChatPanel({
               <div className="mt-2 max-h-56 overflow-y-auto">
                 {pickerLoading ? (
                   <div className="space-y-1.5 p-1">
-                    <div className="h-8 animate-pulse rounded-md bg-[#E2B4CC]/15" />
-                    <div className="h-8 animate-pulse rounded-md bg-[#E2B4CC]/15" />
+                    <div className="h-8 animate-pulse rounded-control bg-accent-soft" />
+                    <div className="h-8 animate-pulse rounded-control bg-accent-soft" />
                   </div>
                 ) : pickerError ? (
-                  <p className="break-all p-1 font-mono text-[10px] text-red-600 dark:text-red-400">
+                  <p className="break-all p-1 font-mono text-[10px] text-red-700 dark:text-red-400">
                     {pickerError}
                   </p>
                 ) : (pickerItems[pickerTab] ?? []).length === 0 ? (
-                  <p className="px-2 py-3 text-center text-[11px] text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                  <p className="px-2 py-3 text-center text-[11px] text-muted-text">
                     {t("att_empty")}
                   </p>
                 ) : (
@@ -539,7 +504,7 @@ export default function GuestChatPanel({
                         <button
                           type="button"
                           onClick={() => void pickItem(item)}
-                          className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors duration-200 hover:bg-[#E2B4CC]/10"
+                          className="flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left transition-colors duration-200 hover:bg-accent-soft"
                         >
                           {renderPickerRow(item)}
                         </button>
@@ -553,14 +518,14 @@ export default function GuestChatPanel({
 
           {selectedAttachment && (
             <div className="flex items-center justify-between gap-2 px-2.5 pt-2">
-              <span className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-[#E2B4CC]/30 bg-[#F8F4F7] px-2 py-1 text-[11px] text-[#151115] dark:bg-[#261C26] dark:text-[#F8F2F6]">
+              <span className="inline-flex min-w-0 items-center gap-1.5 rounded-control border border-hairline bg-canvas px-2 py-1 text-[11px] text-primary-text">
                 <span className="truncate">{summaryOf(selectedAttachment)}</span>
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedAttachment(null)}
                 aria-label={t("att_remove")}
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text"
               >
                 ×
               </button>
@@ -580,7 +545,7 @@ export default function GuestChatPanel({
               }}
               aria-label={t("att_attach")}
               aria-expanded={pickerOpen}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] text-[#7E4E68] transition-colors duration-200 hover:border-[#E2B4CC]/60 dark:bg-[#261C26] dark:text-[#E2B4CC]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-surface text-accent transition-colors duration-200 hover:bg-accent-soft"
             >
               <PlusIcon />
             </button>
@@ -594,7 +559,7 @@ export default function GuestChatPanel({
             <button
               type="submit"
               disabled={sending || (!text.trim() && !selectedAttachment)}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-[#E2B4CC] px-3 text-xs font-semibold text-[#120D12] transition-colors duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control bg-accent px-3 text-xs font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               <SendIcon />
               {t("dock_send")}
@@ -602,7 +567,7 @@ export default function GuestChatPanel({
           </form>
         </div>
       ) : (
-        <p className="border-t border-[#E2B4CC]/25 px-3 py-3 text-center text-[11px] text-[#7E4E68] dark:text-[#C0B0BC] dark:opacity-100">
+        <p className="border-t border-hairline px-3 py-3 text-center text-[11px] text-muted-text">
           {t("room_closed")}
         </p>
       )}

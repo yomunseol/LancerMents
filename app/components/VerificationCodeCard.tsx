@@ -23,11 +23,11 @@ type VerificationCodeCardProps = {
 };
 
 const CARD =
-  "mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]";
+  "mx-auto mt-20 max-w-md lm-card border border-hairline bg-surface p-8";
 const CODE_INPUT =
-  "mx-auto w-full max-w-[280px] rounded-xl border border-[#E2D8E0] bg-[#F8F4F7] px-4 py-4 tracking-[0.35em] text-center font-mono text-xl text-[#151115] outline-none transition-all duration-200 focus:ring-2 focus:ring-[#85587D] dark:border-[#4A2E46] dark:bg-[#1E161E] dark:text-[#F8F4F7] dark:focus:ring-[#D8A8D3]";
+  "mx-auto w-full max-w-[280px] rounded-control border border-hairline bg-canvas px-4 py-4 tracking-[0.35em] text-center font-mono text-xl text-primary-text outline-none transition-all duration-200 focus:ring-2 focus:ring-accent";
 const PRIMARY_BUTTON =
-  "w-full max-w-[280px] rounded-lg bg-[#85587D] px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11]";
+  "w-full max-w-[280px] rounded-control bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function VerificationCodeCard({
   title,
@@ -53,22 +53,22 @@ export default function VerificationCodeCard({
   return (
     <div className={CARD}>
       <div className="text-center">
-        <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+        <h1 className="text-2xl font-bold text-primary-text">
           {title}
         </h1>
         {description && (
-          <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
+          <p className="mt-2 text-sm text-muted-text">
             {description}
           </p>
         )}
       </div>
 
       {checking ? (
-        <p className="py-8 text-center text-sm opacity-50">{t("loading")}</p>
+        <p className="py-8 text-center text-sm text-muted-text">{t("loading")}</p>
       ) : (
         <>
           <form onSubmit={onSubmit} className="mt-6 flex flex-col items-center gap-4">
-            <label className="flex w-full max-w-[280px] flex-col gap-1.5 text-center text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+            <label className="flex w-full max-w-[280px] flex-col gap-1.5 text-center text-sm font-medium text-primary-text">
               {t("auth.verificationCodePlaceholder")}
               <input
                 type="text"
@@ -113,7 +113,7 @@ export default function VerificationCodeCard({
                   type="button"
                   onClick={onResend}
                   disabled={resendSeconds > 0}
-                  className="text-sm font-medium text-[#151115] transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#F8F4F7]"
+                  className="text-sm font-medium text-primary-text transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {resendSeconds > 0
                     ? t("auth.resendIn", { seconds: resendSeconds })
@@ -124,7 +124,7 @@ export default function VerificationCodeCard({
                 <button
                   type="button"
                   onClick={onBack}
-                  className="text-sm font-medium text-[#151115]/70 transition-opacity hover:opacity-70 dark:text-white/75"
+                  className="text-sm font-medium text-muted-text transition-colors hover:text-primary-text"
                 >
                   {backLabel ?? t("auth.backToLogin")}
                 </button>

@@ -46,44 +46,44 @@ export default function InvoicePrintSheet({ invoice }: { invoice: PrintableInvoi
 
   return (
     <div
-      className="print-sheet relative mx-auto w-full max-w-[820px] overflow-x-auto bg-[#FFFFFF] p-5 text-[#1A1318] shadow-2xl sm:p-10"
+      className="print-sheet lm-card relative mx-auto w-full max-w-[820px] overflow-x-auto border border-[#E6DFE2] bg-[#FFFFFF] p-5 text-[#1C1719] sm:p-10"
       style={{ colorScheme: "light" }}
     >
-      <header className="flex items-start justify-between gap-6 border-b border-[#7E4E68]/30 pb-5">
+      <header className="flex items-start justify-between gap-6 border-b border-[#E6DFE2] pb-5">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7E4E68]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A4858]">
             {t("invoice")}
           </p>
         </div>
         <dl className="shrink-0 text-right text-xs">
           <div>
-            <dt className="font-semibold uppercase tracking-[0.14em] text-[#7E4E68]">
+            <dt className="font-semibold uppercase tracking-[0.14em] text-[#7A4858]">
               {t("issue_date")}
             </dt>
-            <dd className="mt-0.5 font-mono tabular-nums">{formatDate(invoice.issueDate, locale)}</dd>
+            <dd className="mt-0.5 lm-numeric font-mono">{formatDate(invoice.issueDate, locale)}</dd>
           </div>
           <div className="mt-2">
-            <dt className="font-semibold uppercase tracking-[0.14em] text-[#7E4E68]">
+            <dt className="font-semibold uppercase tracking-[0.14em] text-[#7A4858]">
               {t("due_date")}
             </dt>
-            <dd className="mt-0.5 font-mono tabular-nums">{formatDate(invoice.dueDate, locale)}</dd>
+            <dd className="mt-0.5 lm-numeric font-mono">{formatDate(invoice.dueDate, locale)}</dd>
           </div>
         </dl>
       </header>
 
       <section className="mt-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7E4E68]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A4858]">
           {t("bill_to")}
         </p>
         <p className="mt-1 text-base font-semibold">{invoice.clientName}</p>
         {invoice.clientEmail && (
-          <p className="mt-0.5 text-xs text-[#7E4E68]">{invoice.clientEmail}</p>
+          <p className="mt-0.5 text-xs text-[#7A4858]">{invoice.clientEmail}</p>
         )}
       </section>
 
       <table className="mt-6 w-full border-collapse text-sm">
         <thead>
-          <tr className="border-b border-[#7E4E68]/30 text-left text-[11px] uppercase tracking-[0.14em] text-[#7E4E68]">
+          <tr className="border-b border-[#E6DFE2] text-left text-[11px] uppercase tracking-[0.14em] text-[#7A4858]">
             <th className="py-2 font-semibold">{t("item")}</th>
             <th className="w-16 py-2 text-right font-semibold">{t("inv_qty")}</th>
             <th className="w-28 py-2 text-right font-semibold">{t("inv_unit_price")}</th>
@@ -93,27 +93,27 @@ export default function InvoicePrintSheet({ invoice }: { invoice: PrintableInvoi
         <tbody>
           {invoice.items.length === 0
             ? invoice.total > 0 && (
-                <tr className="border-b border-[#7E4E68]/15">
+                <tr className="border-b border-[#E6DFE2]">
                   <td className="py-2.5">{t("services_rendered")}</td>
-                  <td className="w-16 py-2.5 text-right font-mono tabular-nums">1</td>
-                  <td className="w-28 py-2.5 text-right font-mono tabular-nums">
+                  <td className="w-16 py-2.5 text-right lm-numeric font-mono">1</td>
+                  <td className="w-28 py-2.5 text-right lm-numeric font-mono">
                     {formatMoney(invoice.total, locale)}
                   </td>
-                  <td className="w-28 py-2.5 text-right font-mono tabular-nums">
+                  <td className="w-28 py-2.5 text-right lm-numeric font-mono">
                     {formatMoney(invoice.total, locale)}
                   </td>
                 </tr>
               )
             : invoice.items.map((line, index) => (
-                <tr key={`${line.label}-${index}`} className="border-b border-[#7E4E68]/15">
+                <tr key={`${line.label}-${index}`} className="border-b border-[#E6DFE2]">
                   <td className="py-2.5">{line.label}</td>
-                  <td className="w-16 py-2.5 text-right font-mono tabular-nums">
+                  <td className="w-16 py-2.5 text-right lm-numeric font-mono">
                     {line.qty}
                   </td>
-                  <td className="w-28 py-2.5 text-right font-mono tabular-nums">
+                  <td className="w-28 py-2.5 text-right lm-numeric font-mono">
                     {formatMoney(line.unit_price, locale)}
                   </td>
-                  <td className="w-28 py-2.5 text-right font-mono tabular-nums">
+                  <td className="w-28 py-2.5 text-right lm-numeric font-mono">
                     {formatMoney(line.amount, locale)}
                   </td>
                 </tr>
@@ -121,45 +121,45 @@ export default function InvoicePrintSheet({ invoice }: { invoice: PrintableInvoi
         </tbody>
       </table>
 
-      <div className="mt-4 flex items-center justify-between border-t-2 border-[#1A1318] pt-3">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7E4E68]">
+      <div className="mt-4 flex items-center justify-between border-t-2 border-[#1C1719] pt-3">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7A4858]">
           {t("inv.total")}
         </span>
-        <span className="font-mono text-2xl font-bold tabular-nums">
+        <span className="lm-amount font-mono text-2xl font-bold">
           {formatMoney(invoice.total, locale)}
         </span>
       </div>
 
-      <section className="mt-4 flex items-center justify-between gap-3 border-t border-[#7E4E68]/20 pt-3">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7E4E68]">
+      <section className="mt-4 flex items-center justify-between gap-3 border-t border-[#E6DFE2] pt-3">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A4858]">
           {t("approval_status")}
         </span>
-        <span className="font-mono text-xs tabular-nums text-[#1A1318]">
+        <span className="lm-numeric font-mono text-xs text-[#1C1719]">
           {t(approvalStateKey(invoice.approvalState))}
         </span>
       </section>
 
       {invoice.notes && (
         <section className="mt-6">
-          <p className="text-xs uppercase tracking-wider text-[#7E4E68]">
+          <p className="text-xs uppercase tracking-wider text-[#7A4858]">
             {t("additional_information")}
           </p>
-          <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-[#1A1318]">
+          <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-[#1C1719]">
             {invoice.notes}
           </p>
         </section>
       )}
 
-      <footer className="mt-10 border-t border-[#7E4E68]/25 pt-4">
+      <footer className="mt-10 border-t border-[#E6DFE2] pt-4">
         <div className="inline-flex items-center gap-1.5 text-xs">
-          <span className="text-[#7E4E68]">{t("made_with")}</span>
+          <span className="text-[#7A4858]">{t("made_with")}</span>
           <img
             src={LANCERMENTS_ICON_DATA_URI}
             alt="LancerMents"
             className="w-4 h-4 rounded-sm object-contain"
           />
-          <span className="font-semibold text-[#1A1318]">LancerMents</span>
-          <span className="text-[#7E4E68] font-mono">· {invoice.number}</span>
+          <span className="font-semibold text-[#1C1719]">LancerMents</span>
+          <span className="text-[#7A4858] font-mono">· {invoice.number}</span>
         </div>
       </footer>
     </div>

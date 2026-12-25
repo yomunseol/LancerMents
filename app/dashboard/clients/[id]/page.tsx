@@ -28,9 +28,9 @@ type Note = { id: string; title: string | null };
 type Deal = { id: string; title: string; value: number | null; stage: string | null };
 type Invoice = { id: string; amount: number | null; status: string | null };
 
-const BORDER = "border-[#E2D8E0] dark:border-[#4A2E46]";
-const CARD = `rounded-2xl border bg-[#FFFFFF] p-6 dark:bg-[#221C21] ${BORDER}`;
-const sectionLabelClass = "text-[11px] tracking-normal text-[#151115]/80 dark:text-white/75";
+const BORDER = "border-hairline";
+const CARD = `lm-card border bg-surface p-6 ${BORDER}`;
+const sectionLabelClass = "text-[11px] tracking-normal text-muted-text";
 
 function invoiceStatusKey(
   status: string | null,
@@ -46,10 +46,10 @@ function StatusPill({ status }: { status: string | null }) {
   const value = status === "blocked" ? "blocked" : "active";
   return (
     <span
-      className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold tracking-normal ${
+      className={`rounded-control border px-2.5 py-1 text-[11px] font-semibold tracking-normal ${
         value === "blocked"
-          ? "border-red-500/40 text-red-600 dark:text-red-400"
-          : "border-[#151115]/40 text-[#151115] dark:border-[#D8A8D3]/40 dark:text-[#F8F4F7]"
+          ? "border-red-500/40 text-red-700 dark:text-red-400"
+          : "border-accent/40 text-accent"
       }`}
     >
       {t(`status_${value}`)}
@@ -136,7 +136,7 @@ export default function ClientDetailPage() {
 
   if (loading || !ws) {
     return (
-      <div className="h-40 animate-pulse rounded-2xl border border-[#E2D8E0] bg-[#E2D8E0]/40 dark:border-[#4A2E46] dark:bg-[#4A2E46]/30" />
+      <div className="lm-card h-40 animate-pulse border border-hairline bg-accent-soft" />
     );
   }
 
@@ -153,10 +153,10 @@ export default function ClientDetailPage() {
     }
     return (
       <div className="mt-8">
-        <p className="text-sm opacity-60">{t("empty_clients")}</p>
+        <p className="text-sm text-muted-text">{t("empty_clients")}</p>
         <Link
           href="/dashboard/clients"
-          className="mt-4 inline-block text-sm font-semibold text-[#151115] hover:underline dark:text-[#F8F4F7]"
+          className="mt-4 inline-block text-sm font-semibold text-accent hover:text-accent-hover hover:underline"
         >
           {t("back")}
         </Link>
@@ -168,7 +168,7 @@ export default function ClientDetailPage() {
     <>
       <Link
         href="/dashboard/clients"
-        className="text-sm font-semibold text-[#151115] transition-colors duration-200 hover:underline dark:text-[#F8F4F7]"
+        className="text-sm font-semibold text-accent transition-colors duration-200 hover:text-accent-hover hover:underline"
       >
         {t("back")}
       </Link>
@@ -176,7 +176,7 @@ export default function ClientDetailPage() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className={sectionLabelClass}>{t("client_detail_title")}</p>
-          <h1 className="mt-1 text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+          <h1 className="mt-1 text-2xl font-light tracking-[-0.025em] text-primary-text sm:text-3xl">
             {client.name}
           </h1>
         </div>
@@ -199,19 +199,19 @@ export default function ClientDetailPage() {
         <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <dt className={sectionLabelClass}>{t("email")}</dt>
-            <dd className="mt-1 text-sm text-[#151115] dark:text-[#F8F4F7]">
+            <dd className="mt-1 text-sm text-primary-text">
               {client.email ?? "—"}
             </dd>
           </div>
           <div>
             <dt className={sectionLabelClass}>{t("status")}</dt>
-            <dd className="mt-1 text-sm text-[#151115] dark:text-[#F8F4F7]">
+            <dd className="mt-1 text-sm text-primary-text">
               {t(client.status === "blocked" ? "status_blocked" : "status_active")}
             </dd>
           </div>
           <div>
             <dt className={sectionLabelClass}>{t("client_name")}</dt>
-            <dd className="mt-1 text-sm text-[#151115] dark:text-[#F8F4F7]">
+            <dd className="mt-1 text-sm text-primary-text">
               {client.name}
             </dd>
           </div>
@@ -220,7 +220,7 @@ export default function ClientDetailPage() {
 
       <section className={`mt-6 ${CARD}`}>
         <h2 className={sectionLabelClass}>{t("location")}</h2>
-        <p className="mt-3 text-sm text-[#151115] dark:text-[#F8F4F7]">
+        <p className="mt-3 text-sm text-primary-text">
           {client.address ?? "—"}
         </p>
       </section>
@@ -229,13 +229,13 @@ export default function ClientDetailPage() {
         <h2 className={sectionLabelClass}>{t("notes")}</h2>
         <div className="mt-2 flex flex-wrap gap-2">
           {notes.length === 0 && (
-            <p className="text-sm opacity-60">{t("no_linked_notes")}</p>
+            <p className="text-sm text-muted-text">{t("no_linked_notes")}</p>
           )}
           {notes.map((note) => (
             <Link
               key={note.id}
               href={`/dashboard/notes?note=${note.id}`}
-              className={`rounded-md border px-3 py-1 text-xs font-medium text-[#151115] transition-all duration-200 hover:border-[#151115] dark:text-[#F8F4F7] dark:hover:border-[#120D11] ${BORDER}`}
+              className={`rounded-control px-3 py-1 text-xs font-medium text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text`}
             >
               {note.title?.trim() || "—"}
             </Link>
@@ -247,15 +247,15 @@ export default function ClientDetailPage() {
         <h2 className={sectionLabelClass}>{t("deals")}</h2>
         <ul className="mt-2 flex flex-col gap-2">
           {deals.length === 0 && (
-            <li className="text-sm opacity-60">{t("no_deals_yet")}</li>
+            <li className="text-sm text-muted-text">{t("no_deals_yet")}</li>
           )}
           {deals.map((deal) => (
             <li
               key={deal.id}
-              className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${BORDER}`}
+              className={`flex items-center justify-between rounded-control border px-3 py-2 text-sm ${BORDER}`}
             >
-              <span className="text-[#151115] dark:text-[#F8F4F7]">{deal.title}</span>
-              <span className="font-semibold text-[#151115] dark:text-[#F8F4F7]">
+              <span className="text-primary-text">{deal.title}</span>
+              <span className="font-semibold text-primary-text">
                 {formatCurrency(deal.value, locale)}
               </span>
             </li>
@@ -267,17 +267,17 @@ export default function ClientDetailPage() {
         <h2 className={sectionLabelClass}>{t("invoices")}</h2>
         <ul className="mt-2 flex flex-col gap-2">
           {invoices.length === 0 && (
-            <li className="text-sm opacity-60">{t("no_invoices_yet")}</li>
+            <li className="text-sm text-muted-text">{t("no_invoices_yet")}</li>
           )}
           {invoices.map((invoice) => (
             <li
               key={invoice.id}
-              className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${BORDER}`}
+              className={`flex items-center justify-between rounded-control border px-3 py-2 text-sm ${BORDER}`}
             >
-              <span className="text-[#151115]/70 dark:text-white/75">
+              <span className="text-muted-text">
                 {t(invoiceStatusKey(invoice.status))}
               </span>
-              <span className="font-semibold text-[#151115] dark:text-[#F8F4F7]">
+              <span className="font-semibold text-primary-text">
                 {formatCurrency(invoice.amount, locale)}
               </span>
             </li>

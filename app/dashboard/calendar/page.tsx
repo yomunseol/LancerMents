@@ -140,9 +140,9 @@ function TimePicker({
         onClick={() => setOpen((current) => !current)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-[#E2B4CC]/30 bg-[#FFFFFF] px-2.5 font-mono text-sm tabular-nums text-[#151115] transition-colors duration-200 dark:bg-[#1E161E] dark:text-[#F8F2F6] ${FOCUS_ROW}`}
+        className={`lm-numeric flex h-9 w-full items-center justify-between gap-2 rounded-control bg-surface px-2.5 font-mono text-sm text-primary-text transition-colors duration-200 ${FOCUS_ROW}`}
       >
-        <span className={value ? "" : `font-sans text-[#151115]/60 dark:text-white/75`}>
+        <span className={value ? "" : "font-sans text-muted-text"}>
           {value || placeholder}
         </span>
         <ClockIcon />
@@ -151,7 +151,7 @@ function TimePicker({
       {open && (
         <ul
           role="listbox"
-          className="absolute start-0 top-full z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-[#E2B4CC]/30 bg-[#FFFFFF] p-1 shadow-xl dark:bg-[#1E161E]"
+          className="lm-card absolute start-0 top-full z-30 mt-1 max-h-56 w-full overflow-y-auto border border-hairline bg-surface p-1"
         >
           <li>
             <button
@@ -162,7 +162,7 @@ function TimePicker({
                 setOpen(false);
                 onChange("");
               }}
-              className="block w-full rounded-md px-2.5 py-1.5 text-left text-xs font-semibold text-[#7E4E68] hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]"
+              className="block w-full rounded-control px-2.5 py-1.5 text-left text-xs font-semibold text-accent hover:bg-accent-soft"
             >
               {clearLabel}
             </button>
@@ -177,10 +177,10 @@ function TimePicker({
                   setOpen(false);
                   onChange(slot);
                 }}
-                className={`block w-full rounded-md px-2.5 py-1.5 text-left font-mono text-xs tabular-nums transition-colors duration-200 ${
+                className={`lm-numeric block w-full rounded-control px-2.5 py-1.5 text-left font-mono text-xs transition-colors duration-200 ${
                   slot === value
-                    ? "bg-[#E2B4CC]/20 font-semibold text-[#7E4E68] dark:text-[#E2B4CC]"
-                    : "text-[#151115] hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6]"
+                    ? "bg-accent-soft font-semibold text-accent"
+                    : "text-primary-text hover:bg-accent-soft"
                 }`}
               >
                 {slot}
@@ -270,7 +270,7 @@ function ClientPicker({
         onClick={() => setOpen((current) => !current)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3 py-2 text-sm text-[#151115] dark:bg-[#261C26] dark:text-[#F8F2F6]"
+        className="flex w-full items-center justify-between gap-2 rounded-control bg-surface px-3 py-2 text-sm text-primary-text"
       >
         <span className="min-w-0 truncate">{selected?.name ?? placeholder}</span>
         <Chevron dir="down" />
@@ -278,7 +278,7 @@ function ClientPicker({
       {open && (
         <ul
           role="listbox"
-          className="absolute start-0 top-full z-30 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] p-1 shadow-xl dark:bg-[#261C26]"
+          className="lm-card absolute start-0 top-full z-30 mt-1 max-h-52 w-full overflow-y-auto border border-hairline bg-surface p-1"
         >
           <li>
             <button
@@ -289,7 +289,7 @@ function ClientPicker({
                 setOpen(false);
                 onChange("");
               }}
-              className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-sm text-[#151115] hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6]"
+              className="block w-full truncate rounded-control px-2.5 py-1.5 text-left text-sm text-primary-text hover:bg-accent-soft"
             >
               {placeholder}
             </button>
@@ -304,10 +304,10 @@ function ClientPicker({
                   setOpen(false);
                   onChange(client.id);
                 }}
-                className={`block w-full truncate rounded-md px-2.5 py-1.5 text-left text-sm ${
+                className={`block w-full truncate rounded-control px-2.5 py-1.5 text-left text-sm ${
                   client.id === value
-                    ? "bg-[#E2B4CC]/20 font-semibold text-[#7E4E68] dark:text-[#E2B4CC]"
-                    : "text-[#151115] hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6]"
+                    ? "bg-accent-soft font-semibold text-accent"
+                    : "text-primary-text hover:bg-accent-soft"
                 }`}
               >
                 {client.name}
@@ -519,14 +519,14 @@ export default function CalendarPage() {
       return {
         text: t("task_badge", { title: item.task.title }),
         className:
-          "bg-[#E2B4CC]/25 text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]",
+          "bg-accent-soft text-accent",
       };
     }
     if (item.kind === "issued") {
       return {
         text: t("issued_badge", { number: invoiceNumber(item.invoice) }),
         className:
-          "bg-[#7E4E68]/10 text-[#7E4E68] dark:bg-[#B8A3B0]/15 dark:text-[#B8A3B0]",
+          "bg-accent-soft text-muted-text",
       };
     }
     if (item.kind === "due") {
@@ -539,12 +539,12 @@ export default function CalendarPage() {
           })}`,
         }),
         className:
-          "bg-[#E8B48E]/25 text-[#8A4B2A] dark:bg-[#E8B48E]/15 dark:text-[#F0C4AE]",
+          "bg-accent/15 text-accent",
       };
     }
     return {
       text: `${item.event.start_time ? `${item.event.start_time} ` : ""}${item.event.title}`,
-      className: "bg-[#7E4E68] text-[#FFFFFF] dark:bg-[#E2B4CC] dark:text-[#120D12]",
+      className: "bg-accent text-accent-foreground",
     };
   }
 
@@ -640,14 +640,14 @@ export default function CalendarPage() {
 
   if (!ws?.id || loading) {
     return (
-      <div className={`mt-8 h-72 animate-pulse rounded-2xl border ${HAIRLINE} bg-[#E2D8E0]/40 dark:bg-[#D8A8D3]/5`} />
+      <div className={`lm-card mt-8 h-72 animate-pulse border ${HAIRLINE} bg-accent-soft`} />
     );
   }
 
   if (fb?.kind === "error" && fb.onRetry && agenda.length === 0 && tasks.length === 0) {
     return (
       <>
-        <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+        <h1 className="text-2xl font-light tracking-[-0.025em] text-primary-text sm:text-3xl">
           {t("calendar")}
         </h1>
         <div className="mt-8">
@@ -659,10 +659,10 @@ export default function CalendarPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-primary-text sm:text-3xl">
         {t("calendar")}
       </h1>
-      <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">{t("cal_sub")}</p>
+      <p className="mt-1 text-sm text-muted-text">{t("cal_sub")}</p>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1.5">
@@ -676,11 +676,11 @@ export default function CalendarPage() {
                   : { ...current, month: current.month - 1 },
               )
             }
-            className={`flex h-11 w-11 items-center justify-center rounded-lg border border-[#E2B4CC]/25 sm:h-8 sm:w-8 text-[#151115] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6] ${FOCUS_ROW}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text sm:h-8 sm:w-8 ${FOCUS_ROW}`}
           >
             <Chevron dir="left" />
           </button>
-          <span className="min-w-[9.5rem] text-center font-mono text-sm font-semibold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+          <span className="lm-numeric min-w-[9.5rem] text-center font-mono text-sm font-semibold text-primary-text">
             {monthLabel}
           </span>
           <button
@@ -693,29 +693,29 @@ export default function CalendarPage() {
                   : { ...current, month: current.month + 1 },
               )
             }
-            className={`flex h-11 w-11 items-center justify-center rounded-lg border border-[#E2B4CC]/25 sm:h-8 sm:w-8 text-[#151115] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6] ${FOCUS_ROW}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text sm:h-8 sm:w-8 ${FOCUS_ROW}`}
           >
             <Chevron dir="right" />
           </button>
           <button
             type="button"
             onClick={jumpToToday}
-            className={`ms-1 inline-flex min-h-11 items-center rounded-lg border border-[#E2B4CC]/40 px-3 py-1.5 text-xs font-semibold text-[#7E4E68] sm:min-h-0 transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC] ${FOCUS_ROW}`}
+            className={`ms-1 inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent sm:min-h-0 ${FOCUS_ROW}`}
           >
             {t("today")}
           </button>
 
-          <div className="ms-2 inline-flex overflow-hidden rounded-lg border border-[#E2B4CC]/40">
+          <div className="ms-2 inline-flex items-center gap-0.5 rounded-full bg-accent-soft p-1">
             {(["day", "week", "month"] as ViewMode[]).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setView(mode)}
                 aria-pressed={view === mode}
-                className={`inline-flex min-h-11 items-center px-2.5 py-1.5 text-xs font-semibold transition-colors duration-200 sm:min-h-0 ${
+                className={`inline-flex min-h-11 items-center rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors duration-200 sm:min-h-0 ${
                   view === mode
-                    ? "bg-[#7E4E68] text-[#FFFFFF] dark:bg-[#E2B4CC] dark:text-[#120D12]"
-                    : "text-[#151115]/80 hover:bg-[#E2B4CC]/10 dark:text-white/75"
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
                 }`}
               >
                 {t(`view_${mode}`)}
@@ -731,11 +731,11 @@ export default function CalendarPage() {
               type="button"
               onClick={() => setFilter(key)}
               aria-pressed={filter === key}
-              className={`inline-flex min-h-11 items-center rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-200 sm:min-h-0 ${
-                filter === key
-                  ? "border-[#7E4E68] bg-[#7E4E68] text-[#FFFFFF] dark:border-[#E2B4CC] dark:bg-[#E2B4CC] dark:text-[#120D12]"
-                  : "border-[#E2B4CC]/40 text-[#151115]/80 hover:bg-[#E2B4CC]/10 dark:text-white/75"
-              }`}
+              className={`inline-flex min-h-11 items-center rounded-control px-2.5 py-1 text-xs font-semibold transition-colors duration-200 sm:min-h-0 ${
+ filter === key
+ ? "bg-accent text-accent-foreground"
+ : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
+ }`}
             >
               {key === "all" ? t("all") : key === "tasks" ? t("nav.tasks") : key === "invoices" ? t("invoices") : t("events")}
             </button>
@@ -743,7 +743,7 @@ export default function CalendarPage() {
           <button
             type="button"
             onClick={focusNewEvent}
-            className={`inline-flex min-h-11 items-center rounded-lg bg-[#7E4E68] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] sm:min-h-0 transition-colors duration-200 hover:brightness-110 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
+            className={`inline-flex min-h-11 items-center rounded-control bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover sm:min-h-0 ${FOCUS_ROW}`}
           >
             {t("new_event")}
           </button>
@@ -751,7 +751,7 @@ export default function CalendarPage() {
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_1fr]">
-        <section className={`rounded-2xl border p-4 sm:p-5 ${HAIRLINE} bg-[#FFFFFF] dark:bg-[#1E161E]`}>
+        <section className={`lm-card border p-4 sm:p-5 ${HAIRLINE} bg-surface`}>
           {view === "month" && (
             <div className="grid grid-cols-7 gap-1.5">
               {weekdays.map((day) => (
@@ -772,17 +772,17 @@ export default function CalendarPage() {
                     key={cell}
                     type="button"
                     onClick={() => setSelected(cell)}
-                    className={`flex min-h-[92px] flex-col gap-1 rounded-lg border p-1.5 text-left transition-colors duration-200 ${FOCUS_ROW} ${
-                      isSelected
-                        ? "border-[#E2B4CC] bg-[#E2B4CC]/10"
-                        : "border-[#E2B4CC]/20 hover:bg-[#E2B4CC]/5"
-                    }`}
+                    className={`flex min-h-[92px] flex-col gap-1 rounded-lg p-1.5 text-left transition-colors duration-200 ${FOCUS_ROW} ${
+ isSelected
+ ? "bg-accent-soft"
+ : "hover:bg-accent-soft"
+ }`}
                   >
                     <span
-                      className={`font-mono text-xs tabular-nums ${
+                      className={`lm-numeric font-mono text-xs ${
                         isToday
-                          ? "font-bold text-[#7E4E68] dark:text-[#E2B4CC]"
-                          : "text-[#151115] dark:text-[#F8F2F6]"
+                          ? "font-bold text-accent"
+                          : "text-primary-text"
                       }`}
                     >
                       {Number(cell.slice(8, 10))}
@@ -825,21 +825,21 @@ export default function CalendarPage() {
                         setSelected(day);
                         setView("day");
                       }}
-                      className={`flex min-h-[240px] flex-col gap-1.5 rounded-lg border p-2 text-left transition-colors duration-200 ${FOCUS_ROW} ${
-                        isSelected
-                          ? "border-[#E2B4CC] bg-[#E2B4CC]/10"
-                          : "border-[#E2B4CC]/20 hover:bg-[#E2B4CC]/5"
-                      }`}
+                      className={`flex min-h-[240px] flex-col gap-1.5 rounded-lg p-2 text-left transition-colors duration-200 ${FOCUS_ROW} ${
+ isSelected
+ ? "bg-accent-soft"
+ : "hover:bg-accent-soft"
+ }`}
                     >
                       <span className="flex items-baseline justify-between gap-2">
                         <span className={`text-[10px] uppercase tracking-wider ${MUTED_TEXT}`}>
                           {dayDate.toLocaleDateString(locale, { weekday: "short" })}
                         </span>
                         <span
-                          className={`font-mono text-xs tabular-nums ${
+                          className={`lm-numeric font-mono text-xs ${
                             isToday
-                              ? "font-bold text-[#7E4E68] dark:text-[#E2B4CC]"
-                              : "text-[#151115] dark:text-[#F8F2F6]"
+                              ? "font-bold text-accent"
+                              : "text-primary-text"
                           }`}
                         >
                           {dayDate.getDate()}
@@ -873,7 +873,7 @@ export default function CalendarPage() {
 
           {view === "day" && (
             <div>
-              <div className="flex flex-wrap items-center gap-2 border-b border-[#E2B4CC]/25 pb-3">
+              <div className="flex flex-wrap items-center gap-2 border-b border-hairline pb-3">
                 <span className={`${PANE_LABEL} shrink-0`}>{t("allday_due")}</span>
                 {agenda.filter((item) => item.kind !== "event" || !item.event.start_time).length === 0 ? (
                   <span className={`text-xs ${MUTED_TEXT}`}>{t("no_items_day")}</span>
@@ -902,14 +902,14 @@ export default function CalendarPage() {
                       (item.event.start_time ?? "").slice(0, 2) === hour,
                   );
                   return (
-                    <div key={hour} className="flex gap-3 border-b border-[#E2B4CC]/15 py-1.5">
+                    <div key={hour} className="flex gap-3 border-b border-hairline py-1.5">
                       <button
                         type="button"
                         onClick={() => {
                           setEventTime(`${hour}:00`);
                           requestAnimationFrame(() => eventTitleRef.current?.focus());
                         }}
-                        className={`w-14 shrink-0 self-start rounded px-1 text-left font-mono text-[11px] tabular-nums text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC] ${FOCUS_ROW}`}
+                        className={`lm-numeric w-14 shrink-0 self-start rounded-control px-1 text-left font-mono text-[11px] text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent ${FOCUS_ROW}`}
                       >
                         {hour}:00
                       </button>
@@ -939,7 +939,7 @@ export default function CalendarPage() {
           )}
         </section>
 
-        <aside className={`rounded-2xl border p-5 ${HAIRLINE} bg-[#FFFFFF] dark:bg-[#1E161E]`}>
+        <aside className={`lm-card border p-5 ${HAIRLINE} bg-surface`}>
           <p className={`${PANE_LABEL} font-mono`}>{selectedLabel}</p>
 
           {fb && (
@@ -959,17 +959,17 @@ export default function CalendarPage() {
                 return (
                   <li
                     key={`t-${item.task.id}`}
-                    className="flex items-center gap-3 rounded-lg border border-[#E2B4CC]/20 px-3 py-2.5"
+                    className="flex items-center gap-3 rounded-control border border-hairline px-3 py-2.5"
                   >
                     <button
                       type="button"
                       onClick={() => void toggleTask(item.task)}
                       aria-pressed={checked}
                       aria-label={item.task.title}
-                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-2 transition-colors duration-200 ${
+                      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-control border-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
                         checked
-                          ? "border-[#7E4E68] bg-[#7E4E68] text-white dark:border-[#E2B4CC] dark:bg-[#E2B4CC] dark:text-[#120D12]"
-                          : "border-[#151115]/35 dark:border-white/35"
+                          ? "border-accent bg-accent text-accent-foreground"
+                          : "border-control-border bg-surface"
                       }`}
                     >
                       {checked && <CheckIcon />}
@@ -979,13 +979,13 @@ export default function CalendarPage() {
                         className={`truncate text-sm font-semibold ${
                           checked
                             ? `line-through ${MUTED_TEXT}`
-                            : "text-[#151115] dark:text-[#F8F2F6]"
+                            : "text-primary-text"
                         }`}
                       >
                         {item.task.title}
                       </p>
                       {clientName(item.task.client_id) && (
-                        <p className={`mt-0.5 truncate font-mono text-[10px] tabular-nums ${MUTED_TEXT}`}>
+                        <p className={`lm-numeric mt-0.5 truncate font-mono text-[10px] ${MUTED_TEXT}`}>
                           {clientName(item.task.client_id)}
                         </p>
                       )}
@@ -1000,18 +1000,18 @@ export default function CalendarPage() {
                   <li key={`${item.kind}-${invoice.id}-${index}`}>
                     <Link
                       href="/dashboard/invoices"
-                      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-[#E2B4CC]/20 px-3 py-2.5 transition-colors duration-200 hover:bg-[#E2B4CC]/5"
+                      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-control border border-hairline px-3 py-2.5 transition-colors duration-200 hover:bg-accent-soft"
                     >
-                      <span className="font-mono text-xs font-semibold tabular-nums text-[#7E4E68] dark:text-[#E2B4CC]">
+                      <span className="lm-numeric font-mono text-xs font-semibold text-accent">
                         {invoiceNumber(invoice)}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-sm text-[#151115] dark:text-[#F8F2F6]">
+                      <span className="min-w-0 flex-1 truncate text-sm text-primary-text">
                         {clientName(invoice.client_id)}
                       </span>
-                      <span className="font-mono text-xs font-semibold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+                      <span className="lm-amount font-mono text-xs font-semibold text-primary-text">
                         ${Number(invoice.amount ?? 0).toLocaleString(locale || "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
-                      <span className={`w-full font-mono text-[10px] tabular-nums ${MUTED_TEXT}`}>
+                      <span className={`lm-numeric w-full font-mono text-[10px] ${MUTED_TEXT}`}>
                         {item.kind === "issued" ? t("issue_date") : t("due_date")}
                       </span>
                     </Link>
@@ -1023,13 +1023,13 @@ export default function CalendarPage() {
               return (
                 <li
                   key={`e-${event.id}`}
-                  className="flex items-start gap-3 rounded-lg border border-[#E2B4CC]/30 bg-[#E2B4CC]/5 px-3 py-2.5"
+                  className="flex items-start gap-3 rounded-control border border-hairline bg-accent-soft px-3 py-2.5"
                 >
-                  <span className="font-mono text-xs tabular-nums text-[#7E4E68] dark:text-[#E2B4CC]">
+                  <span className="lm-numeric font-mono text-xs text-accent">
                     {event.start_time || "—"}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F2F6]">
+                    <p className="truncate text-sm font-semibold text-primary-text">
                       {event.title}
                     </p>
                     {clientName(event.client_id) && (
@@ -1042,7 +1042,7 @@ export default function CalendarPage() {
                     type="button"
                     onClick={() => void removeEvent(event)}
                     aria-label={t("delete")}
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[#151115]/70 sm:h-6 sm:w-6 transition-colors duration-200 hover:bg-red-500/10 hover:text-red-600 dark:text-white/75 dark:hover:text-red-400 ${FOCUS_ROW}`}
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400 sm:h-6 sm:w-6 ${FOCUS_ROW}`}
                   >
                     <TrashIcon />
                   </button>
@@ -1064,7 +1064,7 @@ export default function CalendarPage() {
                   onChange={(event) => setEventTitle(event.target.value)}
                   placeholder={t("event_title")}
                   aria-label={t("event_title")}
-                  className="h-9 w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3 text-sm text-[#151115] placeholder:text-[#151115]/50 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:border-[#E2B4CC]"
+                  className="h-9 w-full rounded-control border border-hairline bg-surface px-3 text-sm text-primary-text placeholder:text-muted-text focus:border-accent focus:outline-none"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <label className="block">
@@ -1089,7 +1089,7 @@ export default function CalendarPage() {
                 <button
                   type="submit"
                   disabled={savingEvent || !eventTitle.trim()}
-                  className={`mt-1 rounded-lg bg-[#7E4E68] px-4 py-2 text-sm font-semibold text-[#FFFFFF] transition-colors duration-200 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] ${FOCUS_ROW}`}
+                  className={`mt-1 rounded-control bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
                 >
                   {t("save_event")}
                 </button>

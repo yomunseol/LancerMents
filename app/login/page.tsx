@@ -15,9 +15,9 @@ import {
 } from "@/app/components/useAuthState";
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-4 py-3 text-sm text-[#1A1318] placeholder:text-[#7E4E68]/70 focus:outline-none focus:ring-2 focus:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-[#B8A3B0] dark:focus:ring-[#E2B4CC]/40";
+  "w-full rounded-control border border-hairline bg-surface px-4 py-3 text-sm text-primary-text placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-accent";
 const primaryButtonClass =
-  "w-full rounded-lg bg-[#7E4E68] px-4 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12] dark:opacity-100";
+  "w-full rounded-control bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -88,16 +88,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto mt-20 max-w-md rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-8 dark:border-[#4A2E46] dark:bg-[#221C21]">
-      <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+    <div className="mx-auto mt-20 max-w-md lm-card border border-hairline bg-surface p-8">
+      <h1 className="text-2xl font-bold text-primary-text">
         {t("welcome")}
       </h1>
-      <p className="mt-2 text-sm text-[#151115]/70 dark:text-white/75">
+      <p className="mt-2 text-sm text-muted-text">
         {t("login_sub")}
       </p>
 
       <form onSubmit={handleLogin} className="mt-6 flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+        <label className="flex flex-col gap-1 text-sm font-medium text-primary-text">
           {t("email")}
           <input
             type="email"
@@ -109,7 +109,7 @@ export default function LoginPage() {
             className={fieldClass}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-[#151115] dark:text-[#F8F4F7]">
+        <label className="flex flex-col gap-1 text-sm font-medium text-primary-text">
           {t("password")}
           <input
             type="password"
@@ -138,11 +138,11 @@ export default function LoginPage() {
         </div>
       )}
 
-      <p className="mt-6 text-sm text-[#151115]/70 dark:text-white/75">
+      <p className="mt-6 text-sm text-muted-text">
         {t("need_account")}{" "}
         <Link
           href="/signup"
-          className="font-medium text-[#151115] hover:underline dark:text-[#F8F4F7]"
+          className="font-medium text-accent hover:text-accent-hover hover:underline"
         >
           {t("signup")}
         </Link>

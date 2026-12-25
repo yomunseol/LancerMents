@@ -25,9 +25,9 @@ export const LOCALIZED_DOC_KEYS: Record<
   "daily-work/tasks": { title: "tkg_title", description: "tkg_desc" },
   "daily-work/notes": { title: "ntg_title", description: "ntg_desc" },
   "daily-work/calendar": { title: "calg_title", description: "calg_desc" },
+  "daily-work/timer": { title: "tmg_title", description: "tmg_desc" },
   "clients-pipeline/clients": { title: "clg_title", description: "clg_desc" },
   "money-data/invoices": { title: "ivg_title", description: "ivg_desc" },
-  "money-data/organizer": { title: "orgg_title", description: "orgg_desc" },
   "money-data/analytics": { title: "ang_title", description: "ang_desc" },
   "releases-verification/releases": {
     title: "rel_title",

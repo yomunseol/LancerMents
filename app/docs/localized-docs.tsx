@@ -33,7 +33,6 @@ export const LOCALIZED_BODIES: Record<string, Block[]> = {
       kind: "bullets",
       items: [
         { label: "qs_b1_l", text: "qs_b1_p" },
-        { label: "qs_b2_l", text: "qs_b2_p" },
         { label: "qs_b3_l", text: "qs_b3_p" },
       ],
     },
@@ -93,6 +92,16 @@ export const LOCALIZED_BODIES: Record<string, Block[]> = {
     { kind: "h2", key: "calg_events_h" },
     { kind: "p", key: "calg_events_p" },
   ],
+  "daily-work/timer": [
+    { kind: "h2", key: "tmg_start_h" },
+    { kind: "p", key: "tmg_start_p" },
+    { kind: "h2", key: "tmg_client_h" },
+    { kind: "p", key: "tmg_client_p" },
+    { kind: "h2", key: "tmg_saved_h" },
+    { kind: "p", key: "tmg_saved_p" },
+    { kind: "h2", key: "tmg_sidebar_h" },
+    { kind: "p", key: "tmg_sidebar_p" },
+  ],
   "clients-pipeline/clients": [
     { kind: "h2", key: "clg_add_h" },
     { kind: "p", key: "clg_add_p" },
@@ -123,16 +132,6 @@ export const LOCALIZED_BODIES: Record<string, Block[]> = {
     { kind: "p", key: "ivg_appr_1" },
     { kind: "p", key: "ivg_appr_2" },
     { kind: "p", key: "ivg_appr_3" },
-  ],
-  "money-data/organizer": [
-    { kind: "h2", key: "orgg_grid_h" },
-    { kind: "p", key: "orgg_grid_p" },
-    { kind: "h2", key: "orgg_add_h" },
-    { kind: "p", key: "orgg_add_p" },
-    { kind: "p", key: "orgg_add_1" },
-    { kind: "h2", key: "orgg_send_h" },
-    { kind: "pjoin", keys: ["orgg_send_1", "orgg_send_2"] },
-    { kind: "p", key: "orgg_send_3" },
   ],
   "money-data/analytics": [
     { kind: "h2", key: "ang_cards_h" },
@@ -243,7 +242,7 @@ export default function LocalizedDocBody({
               href={block.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#85587D] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#85587D] dark:bg-[#D8A8D3] dark:text-[#151115] dark:focus-visible:ring-[#D8A8D3]"
+              className="mt-5 inline-flex items-center justify-center gap-2 rounded-control bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
             >
               {t(block.key)}
             </a>

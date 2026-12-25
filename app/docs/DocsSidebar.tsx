@@ -34,7 +34,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <mark className="rounded bg-[#1A1318]/20 px-0.5 text-[#1A1318] dark:bg-[#D8A8D3]/10 dark:text-[#F8F2F6]">
+      <mark className="rounded-control bg-accent-soft px-0.5 font-medium text-accent">
         {text.slice(at, at + query.length)}
       </mark>
       {text.slice(at + query.length)}
@@ -117,24 +117,24 @@ export default function DocsSidebar({ docs }: { docs: DocMeta[] }) {
               if (event.key === "Escape") setQuery("");
             }}
             placeholder={t("search_docs_hint")}
-            className="w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] py-2 pl-3 pr-12 text-sm text-[#1A1318] placeholder:text-[#5E4D57] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F2F6] dark:placeholder:text-[#C4B0BC] dark:focus:ring-[#120D11]"
+            className="w-full rounded-control border border-hairline bg-surface py-2 pl-3 pr-12 text-sm text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
           />
-          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[#E2D8E0] bg-[#F8F4F7] px-1.5 py-0.5 text-[10px] font-semibold text-[#151115]/80 dark:border-[#4A2E46] dark:bg-[#D8A8D3] dark:text-[#120D11]">
+          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-control border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-text">
             {SEARCH_SHORTCUT}
           </kbd>
 
           {results.length > 0 && (
-            <ul className="absolute left-0 right-0 z-40 mt-2 max-h-80 overflow-auto rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-1 shadow-xl dark:border-[#4A2E46] dark:bg-[#221C21]">
+            <ul className="lm-card absolute left-0 right-0 z-40 mt-2 max-h-80 overflow-auto border border-hairline bg-surface p-1">
               {results.map(({ entry, headings }) => (
                 <li key={entry.slug}>
                   <Link
                     href={`/docs/${entry.slug}`}
                     onClick={() => setQuery("")}
-                    className="block rounded-lg px-3 py-2 text-sm text-[#151115] transition-colors duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+                    className="block rounded-control px-3 py-2 text-sm text-primary-text transition-colors duration-200 hover:bg-accent-soft"
                   >
                     <Highlight text={entry.title} query={query} />
                     {headings.length > 0 && (
-                      <span className="mt-0.5 block text-xs text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
+                      <span className="mt-0.5 block text-xs text-muted-text">
                         <Highlight text={headings[0]} query={query} />
                       </span>
                     )}
@@ -156,7 +156,7 @@ export default function DocsSidebar({ docs }: { docs: DocMeta[] }) {
                   onClick={() =>
                     setOpenCategory(collapsed ? category : openCategory === category ? null : category)
                   }
-                  className="w-full text-left text-xs font-semibold tracking-widest text-[#5E4D57] transition-colors duration-200 hover:text-[#1A1318] dark:text-[#C4B0BC] dark:opacity-100 dark:hover:text-[#F8F2F6]"
+                  className="w-full text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-text transition-colors duration-200 hover:text-primary-text"
                 >
                   {CATEGORY_LABEL_KEYS[category]
                     ? t(CATEGORY_LABEL_KEYS[category])
@@ -170,10 +170,10 @@ export default function DocsSidebar({ docs }: { docs: DocMeta[] }) {
                         <li key={doc.slug}>
                           <Link
                             href={`/docs/${doc.slug}`}
-                            className={`block rounded-lg px-3 py-2 text-sm transition-all duration-200 ${
+                            className={`block rounded-control px-3 py-2 text-sm transition-colors duration-200 ${
                               active
-                                ? "bg-[#1A1318]/10 font-semibold text-[#1A1318] dark:bg-[#D8A8D3]/10 dark:text-[#F8F2F6]"
-                                : "text-[#5E4D57] hover:bg-[#1A1318]/10 dark:text-[#C4B0BC] dark:opacity-100 dark:hover:bg-[#151115]/10"
+                                ? "bg-accent-soft font-semibold text-accent"
+                                : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
                             }`}
                           >
                             {doc.title}

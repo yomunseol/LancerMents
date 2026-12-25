@@ -42,7 +42,6 @@ export const PLAN_TIERS: PlanDef[] = [
     features: [
       "price_includes_starter",
       "feat_pdf_invoices",
-      "feat_organizer_billing",
       "feat_hub_collab",
     ],
     popular: true,

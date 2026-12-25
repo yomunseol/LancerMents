@@ -26,8 +26,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F4F7" },
-    { media: "(prefers-color-scheme: dark)", color: "#151115" },
+    { media: "(prefers-color-scheme: light)", color: "#FAF8F9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0D0F" },
   ],
 };
 
@@ -46,7 +46,7 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`dark ${sans.variable} ${mono.variable}`}
     >
-      <body className="bg-[#F8F4F7] text-[#151115] transition-colors duration-300 dark:bg-[#151115] dark:text-[#F8F4F7]">
+      <body className="bg-canvas text-primary-text transition-colors duration-300">
         <NextIntlClientProvider>
           <ProfileProvider>
             <GlobalNav />

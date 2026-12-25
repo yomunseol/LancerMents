@@ -7,7 +7,6 @@ import { rawReason } from "@/app/components/FeedbackBanner";
 import SharedInvoiceModal from "@/app/components/SharedInvoiceModal";
 import TaskFolderPickerModal from "@/app/components/TaskFolderPickerModal";
 import {
-  createDraftInvoiceFromOffer,
   parseInvoiceLines,
   saveNoteFromAttachment,
   type CollabAttachment,
@@ -29,13 +28,12 @@ function CircleIcon() {
   );
 }
 
-const KICKER =
-  "text-[10px] font-semibold uppercase tracking-wider text-[#7E4E68] dark:text-[#E2B4CC]";
-const MUTED = "text-[11px] leading-5 text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100";
+const KICKER = "text-[10px] font-semibold uppercase tracking-wider text-accent";
+const MUTED = "text-[11px] leading-5 text-muted-text";
 const ACTION =
-  "mt-2 inline-flex w-fit items-center gap-1 rounded-md bg-[#E2B4CC] px-2.5 py-1 text-[11px] font-semibold text-[#120D12] transition-colors duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
+  "mt-2 inline-flex w-fit items-center gap-1 rounded-control bg-accent px-2.5 py-1 text-[11px] font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
 const ACTION_OUTLINE =
-  "mt-2 inline-flex w-fit items-center gap-1 rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#E2B4CC]";
+  "mt-2 inline-flex w-fit items-center gap-1 rounded-control px-2.5 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50";
 
 function invoiceStatusKey(
   status: string | null,
@@ -47,9 +45,9 @@ function invoiceStatusKey(
 }
 
 function statusClass(status: string | null): string {
-  if (status === "paid") return "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400";
-  if (status === "overdue") return "bg-red-500/15 text-red-600 dark:text-red-400";
-  return "bg-[#85587D]/15 text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]";
+  if (status === "paid") return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
+  if (status === "overdue") return "bg-red-500/15 text-red-700 dark:text-red-400";
+  return "bg-accent-soft text-accent";
 }
 
 export default function CollabAttachmentCard({
@@ -73,7 +71,7 @@ export default function CollabAttachmentCard({
   } | null>(null);
 
   const card =
-    "mt-1.5 w-full min-w-[13rem] rounded-xl border border-[#E2B4CC]/30 bg-[#F8F4F7] p-3 text-left dark:bg-[#261C26]";
+    "mt-1.5 w-full min-w-[13rem] rounded-card border border-hairline bg-canvas p-3 text-left";
 
   async function runAction(
     kind: "invoice" | "note",
@@ -124,26 +122,26 @@ export default function CollabAttachmentCard({
           </p>
           {attachment.status && (
             <span
-              className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${statusClass(attachment.status)}`}
+              className={`shrink-0 rounded-control px-1.5 py-0.5 text-[10px] font-semibold ${statusClass(attachment.status)}`}
             >
               {t(invoiceStatusKey(attachment.status))}
             </span>
           )}
         </div>
         {summary && (
-          <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-[#151115]/80 dark:text-white/75">
+          <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-muted-text">
             {summary}
           </p>
         )}
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <span className="font-mono text-sm font-bold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+          <span className="font-mono text-sm font-bold tabular-nums text-primary-text">
             {formatCurrency(attachment.amount, locale)}
           </span>
           <a
             href={`/i/${attachment.token}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[11px] font-semibold text-[#7E4E68] underline-offset-4 transition-colors duration-200 hover:underline dark:text-[#E2B4CC]"
+            className="text-[11px] font-semibold text-accent underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline"
           >
             {t("att_view_pdf")} →
           </a>
@@ -165,24 +163,24 @@ export default function CollabAttachmentCard({
             {t("invoice")} · {attachment.number ?? "—"}
           </p>
           <span
-            className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${statusClass(attachment.status)}`}
+            className={`shrink-0 rounded-control px-1.5 py-0.5 text-[10px] font-semibold ${statusClass(attachment.status)}`}
           >
             {t(invoiceStatusKey(attachment.status))}
           </span>
         </div>
         {summary && (
-          <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-[#151115]/80 dark:text-white/75">
+          <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-muted-text">
             {summary}
           </p>
         )}
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <span className="font-mono text-sm font-bold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+          <span className="font-mono text-sm font-bold tabular-nums text-primary-text">
             {formatCurrency(attachment.amount, locale)}
           </span>
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
-            className="text-[11px] font-semibold text-[#7E4E68] underline-offset-4 transition-colors duration-200 hover:underline dark:text-[#E2B4CC]"
+            className="text-[11px] font-semibold text-accent underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline"
           >
             {t("att_view_pdf")} →
           </button>
@@ -202,7 +200,7 @@ export default function CollabAttachmentCard({
       <>
         <div className={card}>
           <p className={KICKER}>{t("att_task")}</p>
-          <p className="mt-1 text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+          <p className="mt-1 text-xs font-semibold text-primary-text">
             {attachment.title || "—"}
           </p>
           <div className={`mt-1 flex flex-wrap items-center gap-2 ${MUTED}`}>
@@ -213,7 +211,7 @@ export default function CollabAttachmentCard({
             )}
             <span className="inline-flex items-center gap-1">
               {attachment.completed ? (
-                <span className="text-emerald-600 dark:text-emerald-400">
+                <span className="text-emerald-700 dark:text-emerald-400">
                   <CheckIcon />
                 </span>
               ) : (
@@ -243,70 +241,14 @@ export default function CollabAttachmentCard({
     );
   }
 
-  if (attachment.type === "offer") {
-    return (
-      <>
-        <div className={card}>
-          <p className={KICKER}>{t("att_offer")}</p>
-          <div className="mt-1 flex items-start justify-between gap-2">
-            <p className="min-w-0 text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
-              {attachment.title || "—"}
-            </p>
-            <span className="shrink-0 font-mono text-sm font-bold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
-              {formatCurrency(attachment.rate, locale)}
-            </span>
-          </div>
-          {attachment.context && (
-            <p className={`mt-1 line-clamp-2 ${MUTED}`}>{attachment.context}</p>
-          )}
-          {received && (
-            <div className="flex flex-wrap items-start gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setFolderTask({ title: attachment.title, dueDate: null })
-                }
-                className={ACTION}
-              >
-                <span aria-hidden="true">→</span>
-                {t("att_to_grid")}
-              </button>
-              <button
-                type="button"
-                disabled={busy !== null}
-                onClick={() =>
-                  void runAction(
-                    "invoice",
-                    () =>
-                      createDraftInvoiceFromOffer(
-                        workspaceId,
-                        attachment.title,
-                        attachment.rate,
-                      ),
-                    t("att_added_invoice"),
-                  )
-                }
-                className={ACTION_OUTLINE}
-              >
-                <span aria-hidden="true">→</span>
-                {t("att_draft_invoice")}
-              </button>
-            </div>
-          )}
-        </div>
-        {folderModal}
-      </>
-    );
-  }
-
   return (
     <div className={card}>
       <p className={KICKER}>{t("att_note")}</p>
-      <p className="mt-1 text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+      <p className="mt-1 text-xs font-semibold text-primary-text">
         {attachment.title || "—"}
       </p>
       {attachment.content && (
-        <div className="mt-1 max-h-[3.75rem] overflow-y-auto whitespace-pre-wrap break-words text-[11px] leading-5 text-[#151115]/80 dark:text-white/75">
+        <div className="mt-1 max-h-[3.75rem] overflow-y-auto whitespace-pre-wrap break-words text-[11px] leading-5 text-muted-text">
           {attachment.content}
         </div>
       )}

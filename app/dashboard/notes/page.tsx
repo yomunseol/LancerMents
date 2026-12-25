@@ -211,8 +211,8 @@ export default function NotesPage() {
   if (loading && ws?.id) {
     return (
       <div className="flex flex-col gap-3">
-        <div className="h-10 w-48 animate-pulse rounded-lg bg-[#E2D8E0] dark:bg-[#4A2E46]" />
-        <div className="h-64 animate-pulse rounded-2xl bg-[#E2D8E0] dark:bg-[#4A2E46]" />
+        <div className="h-10 w-48 animate-pulse rounded-control bg-accent-soft" />
+        <div className="h-64 animate-pulse rounded-card bg-accent-soft" />
       </div>
     );
   }
@@ -220,7 +220,7 @@ export default function NotesPage() {
   if (fb?.kind === "error" && fb.onRetry) {
     return (
       <div>
-        <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">{t("notes")}</h1>
+        <h1 className="text-2xl font-semibold tracking-[-0.025em] text-primary-text">{t("notes")}</h1>
         <div className="mt-6">
           <FeedbackBanner kind={fb.kind} label={fb.label} raw={fb.raw} onRetry={fb.onRetry} />
         </div>
@@ -229,30 +229,30 @@ export default function NotesPage() {
   }
 
   const noteItemClass = (active: boolean) =>
-    `w-full truncate rounded-lg border px-3 py-2 text-left text-sm transition-colors duration-200 ${
+    `w-full truncate rounded-lg px-3 py-2 text-left text-sm transition-colors duration-200 ${
       active
-        ? "border-[#151115]/10 bg-[#151115]/10 text-[#151115] dark:border-[#E2B4CC]/45 dark:bg-[#271D27] dark:text-[#F8F2F6]"
-        : "border-transparent text-[#151115]/80 hover:bg-[#151115]/5 dark:border-[#E2B4CC]/25 dark:text-[#F8F2F6]/85 dark:hover:bg-[#271D27]"
+        ? "bg-accent-soft text-accent"
+        : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
     }`;
 
   const iconButtonClass =
-    "flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#E2B4CC]/40 transition-colors duration-200 hover:bg-[#E2B4CC]/10";
+    "flex h-6 w-6 shrink-0 items-center justify-center rounded-control transition-colors duration-200 hover:bg-accent-soft hover:text-accent";
 
   const pillClass =
-    "inline-flex items-center gap-1.5 rounded-full border border-[#E2B4CC]/40 bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:bg-[#291E29] dark:text-[#F8F2F6]";
+    "inline-flex items-center gap-1.5 rounded-control bg-surface px-2.5 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft";
 
   const menuClass =
-    "absolute z-20 mt-1 max-h-56 w-56 overflow-y-auto rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] p-1 shadow-xl dark:bg-[#291E29]";
+    "lm-card absolute z-20 mt-1 max-h-56 w-56 overflow-y-auto border border-hairline bg-surface p-1";
 
   const optionClass =
-    "block w-full truncate rounded-md px-2 py-1.5 text-left text-xs text-[#151115]/85 transition-colors duration-200 hover:bg-[#E2B4CC]/15 dark:text-[#F8F2F6]";
+    "block w-full truncate rounded-control px-2 py-1.5 text-left text-xs text-primary-text transition-colors duration-200 hover:bg-accent-soft";
 
   const selectedClientName = clientName(selected?.linked_client_id ?? null);
   const selectedInvoiceNumber = invoiceNumber(selected?.linked_invoice_id ?? null);
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-[#151115] dark:text-[#F8F4F7]">{t("notes")}</h1>
+      <h1 className="text-2xl font-semibold tracking-[-0.025em] text-primary-text">{t("notes")}</h1>
 
       {fb && (
         <div className="mt-3">
@@ -266,7 +266,7 @@ export default function NotesPage() {
             type="button"
             onClick={() => void handleCreate()}
             disabled={creating || !ws?.id}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E2D8E0] p-3 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:border-[#151115] hover:bg-[#151115]/5 disabled:opacity-50 dark:border-[#E2B4CC]/25 dark:text-[#F8F2F6] dark:hover:border-[#E2B4CC]/45 dark:hover:bg-[#271D27]"
+            className="lm-card flex w-full items-center justify-center gap-2 p-3 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft disabled:opacity-50"
           >
             <PlusIcon />
             {t("new_note")}
@@ -281,14 +281,14 @@ export default function NotesPage() {
                   type="button"
                   onClick={() => setActiveFilter(key)}
                   aria-pressed={active}
-                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-200 ${
-                    active
-                      ? "border-[#85587D] bg-[#85587D] text-[#120D11] dark:border-[#D8A8D3] dark:bg-[#D8A8D3] dark:text-[#120D11]"
-                      : "border-[#E2B4CC]/40 text-[#151115]/80 hover:bg-[#151115]/5 dark:text-white/75 dark:hover:bg-[#271D27]"
-                  }`}
+                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold transition-colors duration-200 ${
+ active
+ ? "bg-accent text-accent-foreground"
+ : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
+ }`}
                 >
                   {t(`filter_${key}`)}
-                  <span className="font-mono text-[10px] tabular-nums opacity-80">{counts[key]}</span>
+                  <span className="font-mono text-[10px] tabular-nums">{counts[key]}</span>
                 </button>
               );
             })}
@@ -296,7 +296,7 @@ export default function NotesPage() {
 
           <ul className="mt-3 flex gap-2 overflow-x-auto pb-1 md:max-h-[50vh] md:flex-col md:gap-1 md:overflow-x-visible md:overflow-y-auto md:pb-0">
             {filteredNotes.length === 0 && (
-              <li className="px-1 text-xs leading-relaxed text-[#151115]/80 dark:text-white/75">
+              <li className="px-1 text-xs leading-relaxed text-muted-text">
                 {t("no_notes_filter")}
               </li>
             )}
@@ -315,13 +315,13 @@ export default function NotesPage() {
                     type="button"
                     onClick={() => void handleDelete(note)}
                     aria-label={t("delete_note")}
-                    className={`${iconButtonClass} text-[#151115]/70 hover:bg-red-500/10 hover:text-red-600 dark:text-white/75 dark:hover:text-red-400`}
+                    className={`${iconButtonClass} text-muted-text hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400`}
                   >
                     <TrashIcon />
                   </button>
                 </div>
                 {badgeFor(note) && (
-                  <p className="mt-0.5 truncate px-1 font-mono text-[10px] tabular-nums text-[#7E4E68] dark:text-[#B8A3B0]">
+                  <p className="lm-numeric mt-0.5 truncate px-1 font-mono text-[10px] text-muted-text">
                     {badgeFor(note)}
                   </p>
                 )}
@@ -331,7 +331,7 @@ export default function NotesPage() {
         </aside>
 
         {selected ? (
-          <div className="min-w-0 flex-1 rounded-2xl border border-[#E2B4CC]/25 bg-[#FFFFFF] p-6 dark:bg-[#1E161E]">
+          <div className="lm-card min-w-0 flex-1 border border-hairline bg-surface p-6">
             <input
               ref={titleRef}
               value={selected.title}
@@ -342,7 +342,7 @@ export default function NotesPage() {
               }
               onBlur={(event) => persist(selected, { title: event.target.value })}
               placeholder={t("new_note")}
-              className="w-full border-0 bg-transparent text-xl font-bold text-[#151115] outline-none focus:ring-0 dark:text-[#F8F2F6]"
+              className="w-full border-0 bg-transparent text-xl font-semibold text-primary-text outline-none focus:ring-0"
             />
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -443,10 +443,10 @@ export default function NotesPage() {
                 onClick={() => void persist(selected, { is_docked: !selected.is_docked })}
                 aria-pressed={selected.is_docked}
                 className={`${pillClass} ${
-                  selected.is_docked
-                    ? "border-[#85587D] bg-[#85587D] text-[#120D11] dark:border-[#D8A8D3] dark:bg-[#D8A8D3] dark:text-[#120D11]"
-                    : ""
-                }`}
+ selected.is_docked
+ ? "bg-accent text-accent-foreground"
+ : ""
+ }`}
               >
                 <PinIcon active={selected.is_docked} />
                 {selected.is_docked ? t("unpin") : t("pin_dock")}
@@ -454,7 +454,7 @@ export default function NotesPage() {
             </div>
 
             {badgeFor(selected) && (
-              <p className="mt-2 font-mono text-[11px] tabular-nums text-[#7E4E68] dark:text-[#B8A3B0]">
+              <p className="lm-numeric mt-2 font-mono text-[11px] text-muted-text">
                 {badgeFor(selected)}
               </p>
             )}
@@ -467,12 +467,12 @@ export default function NotesPage() {
                 )
               }
               onBlur={(event) => persist(selected, { content: event.target.value })}
-              className="mt-4 h-[50vh] w-full resize-none border-0 bg-transparent text-sm leading-7 text-[#151115]/85 outline-none dark:text-[#F8F2F6]"
+              className="mt-4 h-[50vh] w-full resize-none border-0 bg-transparent text-sm leading-7 text-primary-text/85 outline-none"
             />
           </div>
         ) : (
-          <div className="min-w-0 flex-1 rounded-2xl border border-[#E2B4CC]/25 bg-[#FFFFFF] p-10 text-center dark:bg-[#1E161E]">
-            <p className="text-sm text-[#151115]/70 dark:text-white/75">{t("empty_notes")}</p>
+          <div className="lm-card min-w-0 flex-1 border border-hairline bg-surface p-10 text-center">
+            <p className="text-sm text-muted-text">{t("empty_notes")}</p>
           </div>
         )}
       </div>

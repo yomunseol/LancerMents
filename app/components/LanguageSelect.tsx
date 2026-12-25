@@ -75,7 +75,7 @@ export default function LanguageSelect({
   }, [open]);
 
   const itemClass =
-    "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7]";
+    "flex w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left text-sm text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text";
 
   return (
     <div ref={wrapper} className="relative w-fit">
@@ -86,9 +86,9 @@ export default function LanguageSelect({
         aria-expanded={open}
         aria-label={`${t("language")}: ${LOCALE_LABELS[value] ?? value}`}
         disabled={disabled}
-        className={`flex h-10 items-center gap-2 rounded-md border border-[#E2D8E0] bg-[#FFFFFF] px-4 text-sm text-[#151115] transition-colors duration-200 hover:border-[#151115] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:hover:border-[#120D11] ${FOCUS_ROW}`}
+        className={`flex h-10 items-center gap-2 rounded-control border border-hairline bg-surface px-4 text-sm text-primary-text transition-colors duration-200 hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
       >
-        <span className="text-[#151115] dark:text-[#F8F4F7]">
+        <span className="text-primary-text">
           <GlobeIcon />
         </span>
         <span className="truncate">{LOCALE_LABELS[value] ?? value}</span>
@@ -113,7 +113,7 @@ export default function LanguageSelect({
                     setOpen(false);
                     if (!selected) onChange(code);
                   }}
-                  className={`${itemClass} ${selected ? "font-semibold text-[#151115] dark:text-[#F8F4F7]" : ""}`}
+                  className={`${itemClass} ${selected ? "font-semibold text-primary-text" : ""}`}
                 >
                   <span className="truncate">{LOCALE_LABELS[code]}</span>
                   {selected && (

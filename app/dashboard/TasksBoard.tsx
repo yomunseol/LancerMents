@@ -40,14 +40,14 @@ const TASK_COLUMNS_GROUP = `${TASK_COLUMNS},group_id`;
 
 const ROW = "flex items-center justify-between gap-3 py-2";
 const ROW_HOVER =
-  "transition-colors duration-200 hover:bg-[#85587D]/5 dark:hover:bg-[#D8A8D3]/10";
-const ROW_INSET = "rounded-lg px-2.5";
+  "transition-colors duration-200 hover:bg-accent-soft";
+const ROW_INSET = "rounded-control px-2.5";
 const CHECK_BOX =
-  "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-2 transition-colors duration-200";
+  "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-control border-2 transition-colors duration-200";
 const CHECK_ON =
-  "border-[#151115] bg-[#151115] dark:border-[#D8A8D3] dark:bg-[#D8A8D3] dark:text-[#120D11]";
-const CHECK_OFF = "border-black/35 dark:border-white/35";
-const PULSE = "animate-pulse bg-[#E2D8E0]/70 dark:bg-[#D8A8D3]/10";
+  "border-accent bg-accent text-accent-foreground";
+const CHECK_OFF = "border-control-border bg-surface";
+const PULSE = "animate-pulse bg-accent-soft";
 
 function PlusIcon() {
   return (
@@ -171,7 +171,7 @@ function TaskRow({
     setDraft(task.title);
   }
 
-  const actionButtonClass = `flex h-7 w-7 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7] ${FOCUS_ROW}`;
+  const actionButtonClass = `flex h-7 w-7 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text ${FOCUS_ROW}`;
 
   return (
     <li className={`group ${ROW} ${ROW_INSET} ${ROW_HOVER}`}>
@@ -193,12 +193,12 @@ function TaskRow({
           />
           <span
             aria-hidden="true"
-            className={`${CHECK_BOX} peer-focus-visible:ring-2 peer-focus-visible:ring-[#151115] dark:peer-focus-visible:ring-[#120D11] ${
+            className={`${CHECK_BOX} peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface ${
               checked ? CHECK_ON : CHECK_OFF
             }`}
           >
             <svg
-              className={`h-3 w-3 text-white transition-transform duration-300 ease-spring dark:text-[#F8F4F7] ${
+              className={`h-3 w-3 text-accent-foreground transition-transform duration-300 ease-spring ${
                 checked ? "scale-100" : "scale-0"
               }`}
               viewBox="0 0 24 24"
@@ -231,7 +231,7 @@ function TaskRow({
             }}
             onBlur={commitEdit}
             aria-label={t("tasks.edit")}
-            className="block w-full bg-transparent text-sm font-semibold text-[#151115] focus:outline-none dark:text-[#F8F4F7]"
+            className="block w-full bg-transparent text-sm font-semibold text-primary-text focus:outline-none"
           />
           {subLabel && (
             <span className={`mt-0.5 block truncate text-xs ${MUTED_TEXT}`}>
@@ -244,14 +244,14 @@ function TaskRow({
           <span
             className={`relative block w-fit max-w-full truncate text-sm font-semibold transition-colors duration-300 ${
               checked
-                ? "text-[#85587D] dark:text-[#D8A8D3]"
-                : "text-[#151115] dark:text-[#F8F4F7]"
+                ? "text-accent"
+                : "text-primary-text"
             }`}
           >
             {task.title}
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute start-0 top-1/2 h-px -translate-y-1/2 bg-[#85587D] transition-[width] duration-300 ease-out motion-reduce:transition-none dark:bg-[#D8A8D3] ${
+              className={`pointer-events-none absolute start-0 top-1/2 h-px -translate-y-1/2 bg-accent transition-[width] duration-300 ease-out motion-reduce:transition-none ${
                 checked ? "w-full" : "w-0"
               }`}
             />
@@ -810,9 +810,9 @@ export default function TasksBoard({
         <ul className="space-y-3.5" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
             <li key={i} className={`${ROW} ${ROW_INSET}`}>
-              <span className={`h-[18px] w-[18px] shrink-0 rounded-[5px] ${PULSE}`} />
+              <span className={`h-[18px] w-[18px] shrink-0 rounded-control ${PULSE}`} />
               <span className={`h-4 flex-1 rounded ${PULSE} ${i % 2 === 0 ? "w-4/5" : "w-3/5"}`} />
-              <span className={`h-6 w-24 shrink-0 rounded-md ${PULSE}`} />
+              <span className={`h-6 w-24 shrink-0 rounded-control ${PULSE}`} />
             </li>
           ))}
         </ul>
@@ -834,12 +834,12 @@ export default function TasksBoard({
                     onClick={() => toggleGroup(group.id)}
                     className={`flex min-w-0 flex-1 items-center gap-3 text-left ${FOCUS_ROW}`}
                   >
-                    <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[#151115]/80 dark:text-white/75">
+                    <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-muted-text">
                       <ChevronIcon open={open} />
                     </span>
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <FolderIcon className={`h-4 w-4 shrink-0 ${ACCENT_TEXT}`} />
-                      <span className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                      <span className="truncate text-sm font-semibold text-primary-text">
                         {group.name}
                       </span>
                     </span>
@@ -857,7 +857,7 @@ export default function TasksBoard({
                     aria-label={t("delete_folder")}
                     title={t("delete_folder")}
                     aria-expanded={confirmDeleteGroupId === group.id}
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-red-500/10 hover:text-red-600 dark:text-white/75 dark:hover:text-red-400 ${FOCUS_ROW}`}
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-400 ${FOCUS_ROW}`}
                   >
                     <TrashIcon />
                   </button>
@@ -870,14 +870,14 @@ export default function TasksBoard({
                     <button
                       type="button"
                       onClick={() => void handleDeleteGroup(group)}
-                      className="rounded-md bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/20 dark:text-red-400"
+                      className="rounded-control bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/20 dark:text-red-400"
                     >
                       {t("delete")}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteGroupId(null)}
-                      className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors duration-200 hover:bg-[#151115]/10 ${HAIRLINE} ${ACCENT_TEXT}`}
+                      className={`rounded-control px-2.5 py-1 text-xs font-semibold transition-colors duration-200 hover:bg-accent-soft ${ACCENT_TEXT}`}
                     >
                       {t("cancel")}
                     </button>
@@ -929,7 +929,7 @@ export default function TasksBoard({
                     setGroupName("");
                   }}
                   aria-label={t("cancel")}
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7] ${FOCUS_ROW}`}
+                  className={`flex h-8 w-8 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text ${FOCUS_ROW}`}
                 >
                   <XIcon />
                 </button>
@@ -941,7 +941,7 @@ export default function TasksBoard({
                   setGroupName("");
                   setCreatingGroup(true);
                 }}
-                className={`rounded-lg px-2 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-[#151115]/10 dark:hover:bg-[#151115]/10 ${ACCENT_TEXT} ${FOCUS_ROW}`}
+                className={`rounded-control px-2 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-accent-soft ${ACCENT_TEXT} ${FOCUS_ROW}`}
               >
                 {t("groups.new")}
               </button>
@@ -952,7 +952,7 @@ export default function TasksBoard({
             <li className="ps-2.5">
               <p role="alert" className={`text-xs leading-5 ${MUTED_TEXT}`}>
                 {t("err_load")}{" "}
-                <span className="font-mono break-all text-red-600 dark:text-red-400">
+                <span className="font-mono break-all text-red-700 dark:text-red-400">
                   {groupsError}
                 </span>
               </p>
@@ -964,9 +964,9 @@ export default function TasksBoard({
               type="button"
               onClick={handleAdd}
               aria-label={t("add_task_aria")}
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${FOCUS_ROW}`}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-control ${FOCUS_ROW}`}
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#85587D] text-[#120D11] transition-all duration-200 hover:brightness-95 active:scale-95 dark:bg-[#D8A8D3] dark:text-[#120D11]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-control bg-accent text-accent-foreground transition-colors duration-200 hover:bg-accent-hover active:scale-95">
                 <PlusIcon />
               </span>
             </button>
@@ -1004,7 +1004,7 @@ export default function TasksBoard({
     <div className="relative flex items-center">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute start-3 flex text-[#151115]/80 dark:text-white/75"
+        className="pointer-events-none absolute start-3 flex text-muted-text"
       >
         <SearchIcon />
       </span>
@@ -1014,14 +1014,14 @@ export default function TasksBoard({
         onChange={(event) => setQuery(event.target.value)}
         placeholder={t("grid.search_placeholder")}
         aria-label={t("grid.search_placeholder")}
-        className={`h-9 w-full rounded-lg bg-transparent ps-9 pe-9 text-sm text-[#151115] placeholder:text-[#151115]/45 transition-colors duration-200 hover:bg-[#151115]/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#151115] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/45 dark:hover:bg-[#151115]/5 dark:focus-visible:ring-[#120D11] [appearance:none] [&::-webkit-search-cancel-button]:appearance-none`}
+        className="h-10 w-full min-w-0 rounded-control bg-surface-raised ps-9 pe-10 text-sm text-primary-text placeholder:text-muted-text transition-colors duration-200 hover:bg-accent-soft focus:outline-none focus:ring-2 focus:ring-accent/30 [appearance:none] [&::-webkit-search-cancel-button]:appearance-none"
       />
       {query && (
         <button
           type="button"
           onClick={() => setQuery("")}
           aria-label={t("grid.clear_search")}
-          className={`absolute end-2 flex h-6 w-6 items-center justify-center rounded-md text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7] ${FOCUS_ROW}`}
+          className={`absolute end-1.5 flex h-7 w-7 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-surface hover:text-primary-text ${FOCUS_ROW}`}
         >
           <XIcon />
         </button>
@@ -1046,7 +1046,7 @@ export default function TasksBoard({
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg border bg-[#FFFFFF] px-4 py-2 text-xs shadow-xl ${HAIRLINE} ${MUTED_TEXT} dark:bg-[#221C21]`}
+          className={`lm-card fixed bottom-6 left-1/2 z-50 -translate-x-1/2 border bg-surface px-4 py-2 text-xs ${HAIRLINE} ${MUTED_TEXT}`}
         >
           {folderToast}
         </div>
@@ -1056,7 +1056,7 @@ export default function TasksBoard({
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-lg border bg-[#FFFFFF] px-4 py-2 shadow-xl ${HAIRLINE} dark:bg-[#221C21]`}
+          className={`lm-card fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 border bg-surface px-4 py-2 ${HAIRLINE}`}
         >
           <span className={`text-xs tracking-normal ${MUTED_TEXT}`}>
             {t("tasks.deleted")}

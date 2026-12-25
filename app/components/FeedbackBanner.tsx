@@ -116,15 +116,15 @@ export default function FeedbackBanner({
     ? "border-emerald-500/40 bg-emerald-500/10"
     : "border-red-500/40 bg-red-500/10";
   const text = success
-    ? "text-emerald-600 dark:text-emerald-400"
-    : "text-red-600 dark:text-red-400";
+    ? "text-emerald-700 dark:text-emerald-400"
+    : "text-red-700 dark:text-red-400";
   const opacity = fading ? "opacity-0" : shown ? "opacity-100" : "opacity-0";
 
   return (
     <div
       role={success ? "status" : "alert"}
       aria-live={success ? "polite" : "assertive"}
-      className={`flex items-start gap-3 rounded-lg border p-3 transition-all motion-reduce:transition-none ${palette} ${opacity} ${
+      className={`flex items-start gap-3 rounded-control border p-3 transition-all motion-reduce:transition-none ${palette} ${opacity} ${
         shown ? "translate-y-0" : "translate-y-1"
       } ${fading ? "duration-300" : "duration-200"}`}
     >
@@ -134,7 +134,7 @@ export default function FeedbackBanner({
       <div className="min-w-0 flex-1">
         <p className={`text-sm font-medium ${text}`}>{label}</p>
         {raw && (
-          <p className="mt-1 whitespace-pre-wrap break-all font-mono text-[11px] leading-4 opacity-75">
+          <p className="mt-1 whitespace-pre-wrap break-all font-mono text-[11px] leading-4 text-muted-text">
             {raw}
           </p>
         )}
@@ -143,7 +143,7 @@ export default function FeedbackBanner({
         <button
           type="button"
           onClick={onRetry}
-          className="shrink-0 rounded-lg border border-red-500/40 px-3 py-1.5 text-xs font-semibold transition hover:bg-red-500/10"
+          className="shrink-0 rounded-control px-3 py-1.5 text-xs font-semibold text-primary-text transition-colors duration-200 hover:bg-red-500/10"
         >
           {t("retry")}
         </button>

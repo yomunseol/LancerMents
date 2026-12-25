@@ -78,12 +78,12 @@ export default function NicknameModal({
     >
       <form
         onSubmit={(event) => void handleSave(event)}
-        className="w-full max-w-sm rounded-xl border border-[#E2B4CC]/40 bg-[#FFFFFF] p-4 shadow-2xl dark:border-[#E2B4CC]/30 dark:bg-[#1E161E]"
+        className="w-full max-w-sm lm-card border border-hairline bg-surface p-4"
       >
-        <p className="text-sm font-semibold text-[#151115] dark:text-[#F8F2F6]">
+        <p className="text-sm font-semibold text-primary-text">
           {t("nickname_set")}
         </p>
-        <p className="mt-0.5 truncate text-xs text-[#7E4E68] dark:text-[#C4B0BC]">
+        <p className="mt-0.5 truncate text-xs text-muted-text">
           {targetName}
         </p>
         <input
@@ -95,10 +95,10 @@ export default function NicknameModal({
           }}
           placeholder={t("nickname_placeholder")}
           aria-label={t("nickname_placeholder")}
-          className="mt-3 h-9 w-full rounded-lg border border-[#E2B4CC]/30 bg-[#FFFFFF] px-3 text-xs text-[#151115] placeholder:text-[#7E4E68]/70 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#261C26] dark:text-[#F8F2F6] dark:placeholder:text-white/60"
+          className="mt-3 h-9 w-full rounded-control border border-hairline bg-surface px-3 text-xs text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:border-accent focus:outline-none"
         />
         {error && (
-          <p className="mt-2 break-all font-mono text-[10px] text-red-600 dark:text-red-400">
+          <p className="mt-2 break-all font-mono text-[10px] text-red-700 dark:text-red-400">
             {error}
           </p>
         )}
@@ -107,7 +107,7 @@ export default function NicknameModal({
             type="button"
             onClick={() => void handleReset()}
             disabled={busy || !currentNickname}
-            className="me-auto rounded-md border border-[#E2B4CC]/40 px-2.5 py-1.5 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#E2B4CC]"
+            className="me-auto rounded-control px-2.5 py-1.5 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("nickname_reset")}
           </button>
@@ -115,14 +115,14 @@ export default function NicknameModal({
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="rounded-md border border-[#E2B4CC]/40 px-2.5 py-1.5 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:opacity-50 dark:text-[#E2B4CC]"
+            className="rounded-control px-2.5 py-1.5 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft disabled:opacity-50"
           >
             {t("cancel")}
           </button>
           <button
             type="submit"
             disabled={busy || !value.trim()}
-            className="rounded-md bg-[#85587D] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#E2B4CC] dark:text-[#120D12]"
+            className="rounded-control bg-accent px-3 py-1.5 text-[11px] font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("save")}
           </button>

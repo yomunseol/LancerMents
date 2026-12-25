@@ -141,7 +141,7 @@ function Dropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={label}
-        className="flex w-full items-center justify-between gap-2 overflow-hidden rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1A1318] transition-colors duration-200 hover:border-[#7E4E68]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7E4E68]/40 dark:bg-[#261C26] dark:text-[#F8F2F6] dark:hover:border-[#E2B4CC]/50"
+        className="flex w-full items-center justify-between gap-2 overflow-hidden rounded-control border border-hairline bg-surface px-3.5 py-2.5 text-sm text-primary-text transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
       >
         <span className="min-w-0 truncate">{selected?.label ?? ""}</span>
         <ChevronDownIcon />
@@ -151,7 +151,7 @@ function Dropdown({
         <ul
           role="listbox"
           aria-label={label}
-          className="absolute start-0 top-full z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] p-1 shadow-xl dark:bg-[#261C26]"
+          className="lm-card absolute start-0 top-full z-30 mt-1 max-h-56 w-full overflow-y-auto border border-hairline bg-surface p-1"
         >
           {options.map((option) => (
             <li key={option.value || "none"}>
@@ -163,10 +163,10 @@ function Dropdown({
                   setOpen(false);
                   onChange(option.value);
                 }}
-                className={`block w-full truncate rounded-md px-2.5 py-1.5 text-left text-sm transition-colors duration-200 ${
+                className={`block w-full truncate rounded-control px-2.5 py-1.5 text-left text-sm transition-colors duration-200 ${
                   option.value === value
-                    ? "bg-[#E2B4CC]/20 font-semibold text-[#7E4E68] dark:text-[#E2B4CC]"
-                    : "text-[#1A1318] hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6]"
+                    ? "bg-accent-soft font-semibold text-accent"
+                    : "text-primary-text hover:bg-accent-soft"
                 }`}
               >
                 {option.label}
@@ -179,7 +179,7 @@ function Dropdown({
   );
 }
 
-const ICON_BUTTON = `flex h-11 w-11 shrink-0 items-center justify-center rounded-md sm:h-7 sm:w-7 text-[#151115]/80 transition-colors duration-200 hover:bg-[#151115]/10 hover:text-[#151115] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:text-white/75 dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F4F7] ${FOCUS_ROW}`;
+const ICON_BUTTON = `flex h-11 w-11 shrink-0 items-center justify-center rounded-control sm:h-7 sm:w-7 text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${FOCUS_ROW}`;
 
 function toLines(items: Line[]): StoredLine[] {
   return items
@@ -461,7 +461,7 @@ export default function InvoiceModal({
     void save();
   }
 
-  const cancelClass = `rounded-md border px-6 py-2.5 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#151115]/5 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10 ${HAIRLINE} ${FOCUS_ROW}`;
+  const cancelClass = `rounded-control px-6 py-2.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`;
 
   const clientOptions: DropdownOption[] = [
     {
@@ -488,7 +488,7 @@ export default function InvoiceModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="invoice-modal-title"
-        className="relative my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 shadow-2xl sm:p-6 dark:border-[#4A2E46] dark:bg-[#221C21]"
+        className="lm-card relative my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-hairline bg-surface p-4 sm:p-6"
       >
         <button
           type="button"
@@ -506,7 +506,7 @@ export default function InvoiceModal({
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 pt-2">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="block">
-                <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+                <span className={`mb-2 block text-sm font-medium text-primary-text`}>
                   {t("inv.client")}
                 </span>
                 <Dropdown
@@ -519,7 +519,7 @@ export default function InvoiceModal({
               </div>
 
               <div className="block">
-                <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+                <span className={`mb-2 block text-sm font-medium text-primary-text`}>
                   {t("status")}
                 </span>
                 <Dropdown
@@ -531,14 +531,14 @@ export default function InvoiceModal({
               </div>
 
               <div>
-                <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+                <span className={`mb-2 block text-sm font-medium text-primary-text`}>
                   {t("issue_date")}
                 </span>
                 <DatePicker variant="field" value={issueDate} onChange={setIssueDate} />
               </div>
 
               <div>
-                <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+                <span className={`mb-2 block text-sm font-medium text-primary-text`}>
                   {t("due_date")}
                 </span>
                 <DatePicker variant="field" value={due} onChange={setDue} />
@@ -546,7 +546,7 @@ export default function InvoiceModal({
             </div>
 
             <label className="block">
-              <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+              <span className={`mb-2 block text-sm font-medium text-primary-text`}>
                 {t("billing_contact_email")}
               </span>
               <input
@@ -559,10 +559,10 @@ export default function InvoiceModal({
             </label>
 
             <fieldset>
-              <legend className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+              <legend className={`mb-2 block text-sm font-medium text-primary-text`}>
                 {t("inv.items")}
               </legend>
-              <div className="mb-1.5 hidden items-center gap-1.5 text-[11px] font-medium text-[#151115]/80 sm:flex dark:text-white/75">
+              <div className="mb-1.5 hidden items-center gap-1.5 text-[11px] font-medium text-muted-text sm:flex">
                 <span className="min-w-0 flex-1">{t("inv_item_col")}</span>
                 <span className="w-16 shrink-0 text-center">{t("inv_qty")}</span>
                 <span className="w-28 shrink-0 text-right">{t("inv_unit_price")}</span>
@@ -591,11 +591,11 @@ export default function InvoiceModal({
                       }
                       placeholder={"1"}
                       aria-label={t("inv_qty")}
-                      className="h-11 w-16 shrink-0 rounded-lg border border-[#E2D8E0] sm:h-10 bg-[#FFFFFF] px-1 text-center font-mono text-sm tabular-nums text-[#151115] transition-colors duration-200 focus:border-[#151115] focus:outline-none dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:border-[#120D11]"
+                      className="lm-numeric h-11 w-16 shrink-0 rounded-control border border-hairline bg-surface px-1 text-center font-mono text-sm text-primary-text transition-colors duration-200 focus:border-accent focus:outline-none sm:h-10"
                     />
                     <span className="flex shrink-0">
                       <span
-                        className={`flex h-11 w-7 items-center justify-center rounded-l-lg border sm:h-10 ${HAIRLINE} text-sm ${MUTED_TEXT}`}
+                        className={`flex h-11 w-7 items-center justify-center rounded-l-control border sm:h-10 ${HAIRLINE} text-sm ${MUTED_TEXT}`}
                       >
                         $
                       </span>
@@ -610,10 +610,10 @@ export default function InvoiceModal({
                         }
                         placeholder="0.00"
                         aria-label={t("inv_unit_price")}
-                        className="-ml-px h-11 w-24 rounded-r-lg border border-[#E2D8E0] sm:h-10 bg-[#FFFFFF] px-2 text-right font-mono text-sm tabular-nums text-[#151115] transition-colors duration-200 focus:border-[#151115] focus:outline-none dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:focus:border-[#120D11]"
+                        className="lm-numeric -ml-px h-11 w-24 rounded-r-control border border-hairline bg-surface px-2 text-right font-mono text-sm text-primary-text transition-colors duration-200 focus:border-accent focus:outline-none sm:h-10"
                       />
                     </span>
-                    <span className="w-24 shrink-0 text-right font-mono text-sm font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
+                    <span className="lm-amount w-24 shrink-0 text-right font-mono text-sm font-semibold text-primary-text">
                       $
                       {lineAmount(item).toLocaleString("en-US", {
                         minimumFractionDigits: 2,
@@ -636,7 +636,7 @@ export default function InvoiceModal({
               <button
                 type="button"
                 onClick={addLine}
-                className={`mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-[#151115]/10 dark:hover:bg-[#151115]/10 ${ACCENT_TEXT} ${FOCUS_ROW}`}
+                className={`mt-3 inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-accent-soft ${ACCENT_TEXT} ${FOCUS_ROW}`}
               >
                 <PlusIcon />
                 {t("inv.add_item")}
@@ -648,7 +648,7 @@ export default function InvoiceModal({
 
             {amendmentMode && (
               <label className="block">
-                <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+                <span className={`mb-2 block text-sm font-medium text-primary-text`}>
                   {t("amendment_reason")}
                 </span>
                 <textarea
@@ -662,7 +662,7 @@ export default function InvoiceModal({
             )}
 
             <label className="block">
-              <span className={`mb-2 block text-sm font-medium text-[#151115] dark:text-[#F8F4F7]`}>
+              <span className={`mb-2 block text-sm font-medium text-primary-text`}>
                 {t("additional_information")}
               </span>
               <textarea
@@ -675,7 +675,7 @@ export default function InvoiceModal({
 
             <div className={`flex items-center justify-between border-t pt-4 ${HAIRLINE}`}>
               <span className={PANE_LABEL}>{t("inv.total")}</span>
-              <span className="font-mono text-2xl font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
+              <span className="lm-amount font-mono text-2xl font-semibold text-primary-text">
                 ${total.toLocaleString("en-US", { minimumFractionDigits: 2 })}
               </span>
             </div>
@@ -696,7 +696,7 @@ export default function InvoiceModal({
                     type="button"
                     onClick={onDelete}
                     disabled={saving}
-                    className="rounded-md border border-red-500/40 px-4 py-2.5 text-sm font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
+                    className="rounded-control px-4 py-2.5 text-sm font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
                   >
                     {t("delete")}
                   </button>
@@ -709,7 +709,7 @@ export default function InvoiceModal({
                 <button
                   type="submit"
                   disabled={saving || lines.length === 0}
-                  className={`rounded-md bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D8A8D3] dark:text-[#120D11] dark:hover:opacity-100 dark:hover:brightness-95 ${FOCUS_ROW}`}
+                  className={`rounded-control bg-accent px-6 py-2.5 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
                 >
                   {t("save")}
                 </button>

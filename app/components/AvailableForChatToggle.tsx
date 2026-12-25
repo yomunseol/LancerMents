@@ -63,13 +63,13 @@ export default function AvailableForChatToggle() {
   }
 
   return (
-    <div className="w-full rounded-xl border border-[#E2B4CC]/25 bg-[#FFFFFF] p-4 transition-colors duration-200 dark:bg-[#1E161E]">
+    <div className="lm-card w-full border border-hairline bg-surface p-4 transition-colors duration-200">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-[#151115] dark:text-[#F8F2F6]">
+          <p className="text-sm font-semibold text-primary-text">
             {t("available_for_chat")}
           </p>
-          <p className="mt-0.5 text-xs leading-5 text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+          <p className="mt-0.5 text-xs leading-5 text-muted-text">
             {t("available_for_chat_sub")}
           </p>
         </div>
@@ -80,23 +80,23 @@ export default function AvailableForChatToggle() {
           aria-label={t("available_for_chat")}
           disabled={loading || busy || !meId}
           onClick={() => void toggle()}
-          className={`flex h-6 w-11 shrink-0 items-center rounded-full border p-[3px] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`flex h-6 w-11 shrink-0 items-center rounded-full p-[3px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50 ${
             available
-              ? "border-[#E2B4CC] bg-[#E2B4CC]"
-              : "border-[#7E4E68]/40 bg-[#F8F4F7] dark:border-[#E2B4CC]/40 dark:bg-[#120D12]"
+              ? "bg-accent"
+              : "bg-control-border"
           }`}
         >
           <span
             className={`block h-4 w-4 shrink-0 rounded-full transition-transform duration-200 ${
               available
-                ? "translate-x-5 bg-[#120D12]"
-                : "translate-x-0 bg-[#7E4E68] dark:bg-[#E2B4CC]"
+                ? "translate-x-5 bg-accent-foreground"
+                : "translate-x-0 bg-surface"
             }`}
           />
         </button>
       </div>
       {error && (
-        <p className="mt-2 break-all font-mono text-[10px] text-red-600 dark:text-red-400">
+        <p className="mt-2 break-all font-mono text-[10px] text-red-700 dark:text-red-400">
           {error}
         </p>
       )}

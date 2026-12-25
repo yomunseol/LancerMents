@@ -1,15 +1,14 @@
 import { planLocked, type CanonicalPlan } from "@/lib/profile";
 
 export type NavIcon =
-  | "dashboard"
   | "tasks"
+  | "timer"
   | "notes"
   | "calendar"
   | "clients"
   | "crm"
   | "invoices"
   | "analytics"
-  | "organizer"
   | "hub"
   | "profile"
   | "security"
@@ -33,8 +32,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: "nav_group_core",
     items: [
-      { key: "dashboard", href: "/dashboard", icon: "dashboard" },
       { key: "tasks", href: "/dashboard/tasks", icon: "tasks" },
+      { key: "timer", href: "/dashboard/timer", icon: "timer" },
       { key: "clients", href: "/dashboard/clients", icon: "clients", tier: "starter" },
       { key: "invoices", href: "/dashboard/invoices", icon: "invoices", tier: "pro" },
       { key: "notes", href: "/dashboard/notes", icon: "notes" },
@@ -45,7 +44,6 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: "calendar", href: "/dashboard/calendar", icon: "calendar" },
       { key: "analytics", href: "/dashboard/analytics", icon: "analytics", tier: "pro" },
-      { key: "organizer", href: "/dashboard/organizer", icon: "organizer", tier: "expert" },
       { key: "hub", href: "/dashboard/hub", icon: "hub" },
     ],
   },

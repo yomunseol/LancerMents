@@ -81,17 +81,17 @@ function parseClientFilters(params: URLSearchParams): {
   return { type, status };
 }
 
-const BORDER = "border-[#E2D8E0] dark:border-[#4A2E46]";
+const BORDER = "border-hairline";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-sm text-[#151115] placeholder:text-[#151115]/80 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:placeholder:text-[#D8A8D3]/80 dark:focus:ring-[#120D11]";
+  "w-full rounded-control border border-hairline bg-surface px-4 py-3 text-sm text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-accent/25";
 
 const accentButtonClass =
-  "inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#85587D] px-5 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 dark:bg-[#D8A8D3] dark:text-[#120D11]";
+  "inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover";
 
-const sectionLabelClass = "text-[11px] tracking-normal text-[#151115]/80 dark:text-white/75";
+const sectionLabelClass = "text-[11px] tracking-normal text-muted-text";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -197,10 +197,10 @@ function StatusPill({ status }: { status: string | null }) {
   const value = status === "blocked" ? "blocked" : "active";
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+      className={`inline-flex items-center whitespace-nowrap rounded-control px-2.5 py-1 text-[11px] font-semibold ${
         value === "blocked"
-          ? "bg-red-500/15 text-red-600 dark:text-red-400"
-          : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+          ? "bg-red-500/15 text-red-700 dark:text-red-400"
+          : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
       }`}
     >
       {t("status_" + value)}
@@ -212,10 +212,10 @@ function TypePill({ isPartner }: { isPartner: boolean }) {
   const t = useTranslations();
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-semibold ${
+      className={`inline-flex items-center whitespace-nowrap rounded-control px-2.5 py-1 text-[11px] font-semibold ${
         isPartner
-          ? "bg-[#85587D]/15 text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]"
-          : "bg-[#151115]/5 text-[#151115]/70 dark:bg-white/5 dark:text-white/75"
+          ? "bg-accent-soft text-accent"
+          : "bg-accent-soft text-muted-text"
       }`}
     >
       {isPartner ? t("partner") : t("client_singular")}
@@ -707,7 +707,7 @@ function ClientsInner() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">{t("clients")}</h1>
+        <h1 className="text-2xl font-light tracking-[-0.025em] text-primary-text sm:text-3xl">{t("clients")}</h1>
         <button type="button" onClick={openAdd} className={accentButtonClass}>
           <PlusIcon />
           {t("add_client")}
@@ -732,7 +732,7 @@ function ClientsInner() {
           {[0, 1, 2, 3].map((row) => (
             <div
               key={row}
-              className="h-14 animate-pulse rounded-xl bg-[#E2D8E0]/40 dark:bg-[#4A2E46]/40"
+              className="h-14 animate-pulse rounded-card bg-accent-soft"
             />
           ))}
         </div>
@@ -740,12 +740,12 @@ function ClientsInner() {
 
       {state === "empty" && (
         <div
-          className={`mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed p-16 text-center ${BORDER}`}
+          className={`lm-card mt-6 flex flex-col items-center justify-center border border-dashed p-16 text-center ${BORDER}`}
         >
-          <p className="text-base font-bold text-[#151115] dark:text-[#F8F4F7]">
+          <p className="text-base font-bold text-primary-text">
             {t("empty_clients")}
           </p>
-          <p className="mt-1 text-sm opacity-60">{t("empty_clients_sub")}</p>
+          <p className="mt-1 text-sm text-muted-text">{t("empty_clients_sub")}</p>
           <button type="button" onClick={openAdd} className={`mt-6 ${accentButtonClass}`}>
             <PlusIcon />
             {t("add_first_client")}
@@ -757,15 +757,30 @@ function ClientsInner() {
         <>
           <div className="mt-6 flex flex-col gap-3">
             <div className="relative max-w-md flex-1">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#151115]/80 dark:text-white/75">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute start-3 top-1/2 flex -translate-y-1/2 text-muted-text"
+              >
                 <MagnifierIcon />
               </span>
               <input
+                type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={t("search")}
-                className={`pl-10 ${fieldClass}`}
+                aria-label={t("search")}
+                className="h-10 w-full min-w-0 rounded-control bg-surface-raised ps-9 pe-10 text-sm text-primary-text placeholder:text-muted-text transition-colors duration-200 hover:bg-accent-soft focus:outline-none focus:ring-2 focus:ring-accent/30 [appearance:none] [&::-webkit-search-cancel-button]:appearance-none"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label={t("grid.clear_search")}
+                  className="absolute end-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-surface hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                >
+                  <CloseIcon />
+                </button>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -776,10 +791,10 @@ function ClientsInner() {
                     type="button"
                     aria-pressed={typeFilter === option.id}
                     onClick={() => updateFilters({ type: option.id })}
-                    className={`inline-flex min-h-11 items-center rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
+                    className={`inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
                       typeFilter === option.id
-                        ? "bg-[#85587D] text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
-                        : "text-[#151115]/70 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
+                        ? "bg-accent text-accent-foreground"
+                        : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
                     }`}
                   >
                     {t(option.key)}
@@ -794,10 +809,10 @@ function ClientsInner() {
                     type="button"
                     aria-pressed={statusFilter === option.id}
                     onClick={() => updateFilters({ status: option.id })}
-                    className={`inline-flex min-h-11 items-center rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
+                    className={`inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
                       statusFilter === option.id
-                        ? "bg-[#85587D] text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
-                        : "text-[#151115]/70 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
+                        ? "bg-accent text-accent-foreground"
+                        : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
                     }`}
                   >
                     {t(option.key)}
@@ -824,9 +839,9 @@ function ClientsInner() {
             </div>
           ) : (
             <>
-              <div className={`mt-6 hidden overflow-hidden rounded-2xl border md:block ${BORDER}`}>
+              <div className={`lm-card mt-6 hidden overflow-hidden border md:block ${BORDER}`}>
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-[#F8F4F7] uppercase text-[11px] tracking-widest opacity-60 dark:bg-[#221C21] dark:text-[#F8F4F7]">
+                  <thead className="border-b border-hairline bg-canvas text-[11px] uppercase tracking-[0.12em] text-muted-text">
                     <tr>
                       <th className="px-5 py-3 font-semibold">{t("client_name")}</th>
                       <th className="px-5 py-3 font-semibold">{t("email")}</th>
@@ -846,8 +861,8 @@ function ClientsInner() {
                             void openClient(client);
                           }
                         }}
-                        className={`cursor-pointer border-b border-[#E2D8E0] transition-all duration-200 hover:bg-[#151115]/5 dark:border-[#4A2E46] dark:hover:bg-[#151115]/5 ${
-                          client.status === "blocked" ? "opacity-70" : ""
+                        className={`cursor-pointer border-b border-hairline transition-colors duration-200 hover:bg-accent-soft ${
+                          client.status === "blocked" ? "border-dashed" : ""
                         }`}
                       >
                         <td className="px-5 py-3 font-medium">
@@ -855,12 +870,12 @@ function ClientsInner() {
                             href={`/dashboard/clients/${client.id}`}
                             onClick={(event) => event.stopPropagation()}
                             onKeyDown={(event) => event.stopPropagation()}
-                            className="text-[#151115] transition-colors duration-200 hover:underline dark:text-[#F8F4F7]"
+                            className="text-primary-text transition-colors duration-200 hover:text-accent hover:underline"
                           >
                             {client.name}
                           </Link>
                         </td>
-                        <td className="px-5 py-3 text-[#151115]/70 dark:text-white/75">
+                        <td className="px-5 py-3 text-muted-text">
                           {client.email ?? "—"}
                         </td>
                         <td className="px-5 py-3">
@@ -880,7 +895,7 @@ function ClientsInner() {
                                   type="button"
                                   onClick={() => void chatWith(client)}
                                   disabled={chatBusyId === client.id}
-                                  className="inline-flex min-h-11 items-center rounded-lg bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 sm:min-h-0 dark:bg-[#E2B4CC] dark:text-[#120D12]"
+                                  className="inline-flex min-h-11 items-center rounded-control bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:opacity-50 sm:min-h-0"
                                 >
                                   {t("chat")}
                                 </button>
@@ -888,7 +903,7 @@ function ClientsInner() {
                             <button
                               type="button"
                               onClick={() => setConfirmBlockId(client.id)}
-                              className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg sm:min-h-0 dark:text-[#F8F4F7] ${BORDER}`}
+                              className={`inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:min-h-0`}
                             >
                               {client.status === "blocked" ? t("unblock") : t("block")}
                             </button>
@@ -896,7 +911,7 @@ function ClientsInner() {
                               <button
                                 type="button"
                                 onClick={() => void toggleBlock(client)}
-                                className="inline-flex min-h-11 items-center rounded-lg bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-600 transition-all duration-200 sm:min-h-0 dark:text-red-400"
+                                className="inline-flex min-h-11 items-center rounded-control bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-700 transition-all duration-200 sm:min-h-0 dark:text-red-400"
                               >
                                 {t("sure")}
                               </button>
@@ -908,7 +923,7 @@ function ClientsInner() {
                                 void openClient(client);
                               }}
                               onKeyDown={(event) => event.stopPropagation()}
-                              className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 sm:min-h-0 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+                              className="inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:min-h-0"
                             >
                               {t("view")}
                             </button>
@@ -924,20 +939,20 @@ function ClientsInner() {
                 {visible.map((client) => (
                   <li
                     key={client.id}
-                    className={`overflow-hidden rounded-xl border bg-[#FFFFFF] transition-all duration-200 dark:bg-[#221C21] ${BORDER} ${
-                      client.status === "blocked" ? "opacity-70" : ""
+                    className={`lm-card overflow-hidden border bg-surface transition-colors duration-200 ${BORDER} ${
+                      client.status === "blocked" ? "border-dashed" : ""
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => void openClient(client)}
-                      className="flex w-full items-center justify-between gap-3 p-4 text-left transition-colors duration-200 hover:bg-[#151115]/5 dark:hover:bg-[#151115]/5"
+                      className="flex w-full items-center justify-between gap-3 p-4 text-left transition-colors duration-200 hover:bg-accent-soft"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-[#151115] dark:text-[#F8F4F7]">
+                        <span className="block truncate font-medium text-primary-text">
                           {client.name}
                         </span>
-                        <span className="block truncate text-xs text-[#151115]/70 dark:text-white/75">
+                        <span className="block truncate text-xs text-muted-text">
                           {client.email ?? "—"}
                         </span>
                       </span>
@@ -952,7 +967,7 @@ function ClientsInner() {
                     >
                       <Link
                         href={`/dashboard/clients/${client.id}`}
-                        className="inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 sm:min-h-0 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+                        className="inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:min-h-0"
                       >
                         {t("view")}
                       </Link>
@@ -962,7 +977,7 @@ function ClientsInner() {
                             type="button"
                             onClick={() => void chatWith(client)}
                             disabled={chatBusyId === client.id}
-                            className="inline-flex min-h-11 items-center rounded-lg bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 sm:min-h-0 dark:bg-[#E2B4CC] dark:text-[#120D12]"
+                            className="inline-flex min-h-11 items-center rounded-control bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:opacity-50 sm:min-h-0"
                           >
                             {t("chat")}
                           </button>
@@ -970,7 +985,7 @@ function ClientsInner() {
                       <button
                         type="button"
                         onClick={() => setConfirmBlockId(client.id)}
-                        className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 sm:min-h-0 dark:text-[#F8F4F7] ${BORDER}`}
+                        className={`inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:min-h-0`}
                       >
                         {client.status === "blocked" ? t("unblock") : t("block")}
                       </button>
@@ -978,7 +993,7 @@ function ClientsInner() {
                         <button
                           type="button"
                           onClick={() => void toggleBlock(client)}
-                          className="rounded-lg bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400"
+                          className="rounded-control bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-700 dark:text-red-400"
                         >
                           {t("sure")}
                         </button>
@@ -1003,19 +1018,19 @@ function ClientsInner() {
             role="dialog"
             aria-modal="true"
             aria-label={t("add_client")}
-            className={`w-full max-w-lg rounded-2xl border p-6 shadow-2xl transition-all duration-200 ease-out motion-reduce:transition-none ${BORDER} bg-[#FFFFFF] dark:bg-[#221C21] ${
+            className={`lm-card w-full max-w-lg border p-6 transition-all duration-200 ease-out motion-reduce:transition-none ${BORDER} bg-surface ${
               addShown ? "scale-100 opacity-100" : "scale-95 opacity-0"
             }`}
           >
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-xl font-bold text-[#151115] dark:text-[#F8F4F7]">
+              <h2 className="text-xl font-semibold text-primary-text">
                 {t("add_client")}
               </h2>
               <button
                 type="button"
                 onClick={closeAdd}
                 aria-label={t("cancel")}
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border p-2 text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 sm:h-9 sm:w-9 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10 ${BORDER}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control p-2 text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text sm:h-9 sm:w-9`}
               >
                 <CloseIcon />
               </button>
@@ -1032,7 +1047,7 @@ function ClientsInner() {
                   placeholder={t("client_name")}
                   className={fieldClass}
                 />
-                {nameError && <p className="text-xs text-red-500">{nameError}</p>}
+                {nameError && <p className="text-xs text-red-700">{nameError}</p>}
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -1046,7 +1061,7 @@ function ClientsInner() {
                   placeholder={t("client_email_optional")}
                   className={fieldClass}
                 />
-                {emailError && <p className="text-xs text-red-500">{emailError}</p>}
+                {emailError && <p className="text-xs text-red-700">{emailError}</p>}
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -1068,11 +1083,11 @@ function ClientsInner() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setNewType(option)}
-                      className={`inline-flex min-h-11 items-center rounded-md border px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
-                        active
-                          ? "border-[#85587D] bg-[#85587D] text-white dark:border-[#E2B4CC] dark:bg-[#E2B4CC] dark:text-[#120D12]"
-                          : `text-[#7E4E68] hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100 ${BORDER}`
-                      }`}
+                      className={`inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
+ active
+ ? "bg-accent text-accent-foreground"
+ : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
+ }`}
                     >
                       {option === "partner" ? t("partners") : t("clients")}
                     </button>
@@ -1096,7 +1111,7 @@ function ClientsInner() {
               <button
                 type="button"
                 onClick={closeAdd}
-                className={`rounded-lg border px-4 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:text-[#F8F4F7] ${BORDER}`}
+                className={`rounded-control px-4 py-2 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft`}
               >
                 {t("cancel")}
               </button>
@@ -1126,11 +1141,11 @@ function ClientsInner() {
             aria-label={selectedClient.name}
             tabIndex={-1}
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E2B4CC]/30 bg-[#FFFFFF] p-6 shadow-2xl outline-none dark:bg-[#1E161E]"
+            className="lm-card max-h-[90vh] w-full max-w-md overflow-y-auto border border-hairline bg-surface p-6 outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="truncate text-xl font-bold text-[#151115] dark:text-[#F8F2F6]">
+                <h2 className="truncate text-xl font-semibold text-primary-text">
                   {editing ? editName.trim() || selectedClient.name : selectedClient.name}
                 </h2>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -1142,7 +1157,7 @@ function ClientsInner() {
                 type="button"
                 onClick={closeSelected}
                 aria-label={t("close")}
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border p-2 text-[#151115] transition-all duration-200 hover:bg-[#151115]/10 sm:h-9 sm:w-9 dark:text-[#F8F4F7] dark:hover:bg-white/10 ${BORDER}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control p-2 text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text sm:h-9 sm:w-9`}
               >
                 <CloseIcon />
               </button>
@@ -1165,7 +1180,7 @@ function ClientsInner() {
                     className={fieldClass}
                   />
                   {editNameError && (
-                    <p className="text-xs text-red-500">{editNameError}</p>
+                    <p className="text-xs text-red-700">{editNameError}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -1181,7 +1196,7 @@ function ClientsInner() {
                     className={fieldClass}
                   />
                   {editEmailError && (
-                    <p className="text-xs text-red-500">{editEmailError}</p>
+                    <p className="text-xs text-red-700">{editEmailError}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -1194,7 +1209,7 @@ function ClientsInner() {
                   />
                 </div>
                 {editError && (
-                  <p className="break-all font-mono text-[11px] text-red-600 dark:text-red-400">
+                  <p className="break-all font-mono text-[11px] text-red-700 dark:text-red-400">
                     {editError}
                   </p>
                 )}
@@ -1205,7 +1220,7 @@ function ClientsInner() {
                       setEditing(false);
                       setEditError(null);
                     }}
-                    className={`rounded-lg border px-4 py-2 text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:text-[#F8F4F7] ${BORDER}`}
+                    className={`rounded-control px-4 py-2 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft`}
                   >
                     {t("cancel")}
                   </button>
@@ -1222,21 +1237,21 @@ function ClientsInner() {
             ) : (
               <>
                 <dl className="mt-6 flex flex-col gap-2">
-                  <div className={`flex items-center justify-between gap-4 rounded-lg border px-3 py-2 ${BORDER}`}>
+                  <div className={`flex items-center justify-between gap-4 rounded-control border px-3 py-2 ${BORDER}`}>
                     <dt className={sectionLabelClass}>{t("email")}</dt>
-                    <dd className="min-w-0 truncate text-sm text-[#151115] dark:text-[#F8F4F7]">
+                    <dd className="min-w-0 truncate text-sm text-primary-text">
                       {selectedClient.email ?? "—"}
                     </dd>
                   </div>
-                  <div className={`flex items-center justify-between gap-4 rounded-lg border px-3 py-2 ${BORDER}`}>
+                  <div className={`flex items-center justify-between gap-4 rounded-control border px-3 py-2 ${BORDER}`}>
                     <dt className={sectionLabelClass}>{t("location")}</dt>
-                    <dd className="min-w-0 text-sm text-[#151115] dark:text-[#F8F4F7]">
+                    <dd className="min-w-0 text-sm text-primary-text">
                       <span className="block truncate">{selectedClient.address ?? "—"}</span>
                     </dd>
                   </div>
-                  <div className={`flex items-center justify-between gap-4 rounded-lg border px-3 py-2 ${BORDER}`}>
+                  <div className={`flex items-center justify-between gap-4 rounded-control border px-3 py-2 ${BORDER}`}>
                     <dt className={sectionLabelClass}>{t("saved")}</dt>
-                    <dd className="text-sm text-[#151115] dark:text-[#F8F4F7]">
+                    <dd className="lm-numeric text-sm text-primary-text">
                       {formatDate(selectedClient.created_at, locale)}
                     </dd>
                   </div>
@@ -1246,7 +1261,7 @@ function ClientsInner() {
                   <button
                     type="button"
                     onClick={() => startEdit(selectedClient)}
-                    className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg sm:min-h-0 dark:text-[#F8F4F7] ${BORDER}`}
+                    className={`inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:min-h-0`}
                   >
                     {t("edit")}
                   </button>
@@ -1261,11 +1276,11 @@ function ClientsInner() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => void setClientType(selectedClient, option)}
-                          className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
-                            active
-                              ? "border-[#85587D] bg-[#85587D] text-white dark:border-[#E2B4CC] dark:bg-[#E2B4CC] dark:text-[#120D12]"
-                              : `text-[#151115] hover:shadow-lg dark:text-[#F8F4F7] ${BORDER}`
-                          }`}
+                          className={`inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:min-h-0 ${
+ active
+ ? "bg-accent text-accent-foreground"
+ : "text-primary-text hover:bg-accent-soft"
+ }`}
                         >
                           {option === "partner" ? t("partners") : t("clients")}
                         </button>
@@ -1278,7 +1293,7 @@ function ClientsInner() {
                         type="button"
                         onClick={() => void chatWith(selectedClient)}
                         disabled={chatBusyId === selectedClient.id}
-                        className="inline-flex min-h-11 items-center rounded-lg bg-[#85587D] px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 sm:min-h-0 dark:bg-[#E2B4CC] dark:text-[#120D12]"
+                        className="inline-flex min-h-11 items-center rounded-control bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:opacity-50 sm:min-h-0"
                       >
                         {t("chat")}
                       </button>
@@ -1299,15 +1314,15 @@ function ClientsInner() {
                   <h3 className={sectionLabelClass}>{t("deals")}</h3>
                   <ul className="mt-2 flex flex-col gap-2">
                     {selectedDeals.length === 0 && (
-                      <li className="text-sm opacity-60">{t("no_deals_yet")}</li>
+                      <li className="text-sm text-muted-text">{t("no_deals_yet")}</li>
                     )}
                     {selectedDeals.map((deal) => (
                       <li
                         key={deal.id}
-                        className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${BORDER}`}
+                        className={`flex items-center justify-between rounded-control border px-3 py-2 text-sm ${BORDER}`}
                       >
-                        <span className="text-[#151115] dark:text-[#F8F4F7]">{deal.title}</span>
-                        <span className="font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                        <span className="text-primary-text">{deal.title}</span>
+                        <span className="lm-amount font-semibold text-primary-text">
                           {formatCurrency(deal.value, locale)}
                         </span>
                       </li>
@@ -1319,17 +1334,17 @@ function ClientsInner() {
                   <h3 className={sectionLabelClass}>{t("invoices")}</h3>
                   <ul className="mt-2 flex flex-col gap-2">
                     {selectedInvoices.length === 0 && (
-                      <li className="text-sm opacity-60">{t("no_invoices_yet")}</li>
+                      <li className="text-sm text-muted-text">{t("no_invoices_yet")}</li>
                     )}
                     {selectedInvoices.map((invoice) => (
                       <li
                         key={invoice.id}
-                        className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${BORDER}`}
+                        className={`flex items-center justify-between rounded-control border px-3 py-2 text-sm ${BORDER}`}
                       >
-                        <span className="capitalize text-[#151115]/70 dark:text-white/75">
+                        <span className="capitalize text-muted-text">
                           {t(invoiceStatusKey(invoice.status))}
                         </span>
-                        <span className="font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                        <span className="lm-amount font-semibold text-primary-text">
                           {formatCurrency(invoice.amount, locale)}
                         </span>
                       </li>
@@ -1340,20 +1355,20 @@ function ClientsInner() {
                 <div className="mt-8 flex flex-wrap gap-2">
                   <Link
                     href={`/dashboard/crm?client=${selectedClient.id}`}
-                    className="flex-1 rounded-lg bg-[#85587D] px-4 py-2.5 text-center text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11]"
+                    className="flex-1 rounded-control bg-accent px-4 py-2.5 text-center text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover"
                   >
                     {t("new_deal")}
                   </Link>
                   <Link
                     href={`/dashboard/invoices?client=${selectedClient.id}`}
-                    className={`flex-1 rounded-lg border px-4 py-2.5 text-center text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:text-[#F8F4F7] ${BORDER}`}
+                    className={`flex-1 rounded-control px-4 py-2.5 text-center text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft`}
                   >
                     {t("new_invoice")}
                   </Link>
                   <button
                     type="button"
                     onClick={closeSelected}
-                    className={`w-full rounded-lg border px-4 py-2.5 text-center text-sm font-semibold text-[#151115] transition-all duration-200 hover:shadow-lg dark:text-[#F8F4F7] ${BORDER}`}
+                    className={`w-full rounded-control px-4 py-2.5 text-center text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft`}
                   >
                     {t("close")}
                   </button>

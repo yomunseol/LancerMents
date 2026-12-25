@@ -11,22 +11,22 @@ export default function FounderCta() {
   const signedIn = state === "authed";
 
   return (
-    <div className="rounded-2xl border border-[#E2D8E0] bg-white p-8 dark:border-white/[0.08] dark:bg-[#131115] sm:p-10">
-      <h2 className="break-words text-2xl font-light leading-[1.2] tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+    <div className="lm-card bg-surface-raised p-8 sm:p-10">
+      <h2 className="break-words text-2xl font-light leading-[1.2] tracking-[var(--tracking-display)] text-primary-text sm:text-3xl">
         {t("founder.heading")}
       </h2>
-      <p className="mt-4 text-base leading-[1.6] text-[#151115]/80 dark:text-white/75">
+      <p className="mt-4 text-base leading-[1.6] text-muted-text">
         {t("founder.paragraph1")}
       </p>
-      <p className="mt-4 text-base leading-[1.6] text-[#151115]/80 dark:text-white/75">
+      <p className="mt-4 text-base leading-[1.6] text-muted-text">
         {t("founder.paragraph2")}
       </p>
-      <p className="mt-6 text-sm font-semibold text-[#85587D] dark:text-[#D8A8D3]">
+      <p className="mt-6 text-sm font-semibold text-accent">
         {t("founder.signature")}
       </p>
       <Link
         href={signedIn ? "/dashboard" : "/signup"}
-        className={`mt-4 inline-flex items-center rounded-md text-sm font-semibold text-[#85587D] underline-offset-4 transition-colors duration-200 hover:underline dark:text-[#D8A8D3] ${FOCUS_RING}`}
+        className={`mt-4 inline-flex items-center rounded-control text-sm font-semibold text-accent underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline ${FOCUS_RING}`}
       >
         {signedIn ? t("go_to_dashboard") : t("founder.cta")} →
       </Link>

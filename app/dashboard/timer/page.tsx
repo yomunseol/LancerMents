@@ -1,0 +1,113 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import SelectMenu from "@/app/components/SelectMenu";
+import { useClients } from "@/app/components/useClients";
+import { useTimer } from "@/app/components/useClientTimer";
+import { useWorkspaceGate } from "../useWorkspaceData";
+
+const CARD = "lm-card bg-surface";
+const LABEL = "text-xs font-medium text-muted-text";
+
+export default function TimerPage() {
+  const t = useTranslations();
+  const ws = useWorkspaceGate();
+  const workspaceId = ws?.id ?? "";
+  const clients = useClients(workspaceId);
+  const timer = useTimer();
+
+  if (!ws) {
+    return (
+      <div className="lm-card h-40 animate-pulse bg-surface-raised" />
+    );
+  }
+
+  const storedMissing =
+    timer.clientId !== null && !clients.some((client) => client.id === timer.clientId);
+  const clientOptions = [
+    {
+      value: "",
+      label: clients.length === 0 ? t("time.noClients") : t("time.none"),
+    },
+    ...(storedMissing
+      ? [
+          {
+            value: timer.clientId ?? "",
+            label: timer.clientName ?? t("time.none"),
+          },
+        ]
+      : []),
+    ...clients.map((client) => ({ value: client.id, label: client.name })),
+  ];
+
+  const toggleLabel = timer.running ? t("time.pause") : t("time.start");
+
+  function handleClientChange(nextId: string) {
+    if (!nextId) {
+      timer.selectClient(null, null);
+      return;
+    }
+    if (nextId === timer.clientId) return;
+    const next = clients.find((client) => client.id === nextId) ?? null;
+    if (next) timer.selectClient(next.id, next.name);
+  }
+
+  return (
+    <>
+      <h1 className="text-2xl font-light tracking-[var(--tracking-display)] text-primary-text sm:text-3xl">
+        {t("time.title")}
+      </h1>
+      <p className="mt-1 text-sm text-muted-text">
+        {t("time.selectClient")}
+      </p>
+
+      <section className={`mt-8 max-w-2xl ${CARD} p-6`}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-accent" />
+            <h2 className="text-sm font-semibold text-primary-text">
+              {t("time.title")}
+            </h2>
+            <span className={LABEL}>{t("time.client")}</span>
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <label className={`block ${LABEL}`} htmlFor="time-client">
+            {t("time.selectClient")}
+          </label>
+          <div className="mt-2 min-w-0">
+            <SelectMenu
+              id="time-client"
+              value={timer.clientId ?? ""}
+              options={clientOptions}
+              onChange={handleClientChange}
+              label={t("time.selectClient")}
+            />
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+            <button
+              type="button"
+              role="button"
+              onClick={timer.toggle}
+              aria-label={toggleLabel}
+              aria-pressed={timer.running}
+              title={toggleLabel}
+              className="lm-numeric -ms-3 inline-flex min-h-12 cursor-pointer items-center rounded-control px-3 py-2 font-mono text-5xl font-semibold leading-none tracking-[-0.02em] text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:text-6xl"
+            >
+              <span aria-live="polite">{timer.formatted}</span>
+            </button>
+            <button
+              type="button"
+              onClick={timer.reset}
+              className="inline-flex min-h-11 items-center rounded-control px-4 py-2.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+            >
+              {t("time.reset")}
+            </button>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

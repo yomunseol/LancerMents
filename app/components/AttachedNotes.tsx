@@ -82,7 +82,7 @@ export default function AttachedNotes({
   return (
     <section className={className}>
       {!hideHeading && (
-        <h3 className="min-w-0 truncate text-[11px] font-medium tracking-normal text-[#151115]/80 dark:text-white/75">
+        <h3 className="min-w-0 truncate text-[11px] font-medium tracking-normal text-muted-text">
           {t("attached_notes")}
           {contextLabel ? ` · ${contextLabel}` : ""}
         </h3>
@@ -95,13 +95,13 @@ export default function AttachedNotes({
         {rows.map((note) => (
           <li
             key={note.id}
-            className="rounded-md border border-[#E2B4CC]/25 bg-[#F8F4F7] px-2.5 py-2 dark:bg-[#1E161E]"
+            className="rounded-control border border-hairline bg-surface px-2.5 py-2"
           >
-            <p className="truncate text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+            <p className="truncate text-xs font-semibold text-primary-text">
               {note.title || t("new_note")}
             </p>
             {note.content && note.content !== note.title && (
-              <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-[#151115]/80 dark:text-white/75">
+              <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted-text">
                 {note.content}
               </p>
             )}
@@ -115,13 +115,13 @@ export default function AttachedNotes({
           onChange={(event) => setDraft(event.target.value)}
           placeholder={t("attach_note")}
           aria-label={t("attach_note")}
-          className="h-8 min-w-0 flex-1 rounded-md border border-[#E2B4CC]/40 bg-transparent px-2 text-xs text-[#151115] placeholder:text-[#151115]/50 focus:border-[#7E4E68] focus:outline-none dark:text-[#F8F2F6] dark:placeholder:text-white/60 dark:focus:border-[#E2B4CC]"
+          className="h-8 min-w-0 flex-1 rounded-control border border-hairline bg-transparent px-2 text-xs text-primary-text placeholder:text-muted-text focus:border-accent focus:outline-none"
         />
         <button
           type="submit"
           disabled={saving || !draft.trim()}
           aria-label={t("attached_notes")}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E2B4CC]/40 text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:opacity-40 dark:text-[#E2B4CC]"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent disabled:opacity-40"
         >
           <PlusIcon />
         </button>

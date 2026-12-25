@@ -249,21 +249,21 @@ export default function HubPage() {
   }
 
   const pillClass = (active: boolean) =>
-    `inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-200 sm:min-h-0 ${
+    `inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-200 sm:min-h-0 ${
       active
-        ? "border-[#E2B4CC] bg-[#E2B4CC] text-[#120D12]"
-        : "border-[#E2B4CC]/40 text-[#7E4E68] hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100"
+        ? "bg-accent text-accent-foreground"
+        : "text-muted-text hover:bg-accent-soft hover:text-accent"
     }`;
 
   const iconButton =
-    "flex h-11 w-11 shrink-0 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-[#E2B4CC]/40 text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#E2B4CC]";
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 sm:h-8 sm:w-8";
 
   return (
     <>
-      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-primary-text sm:text-3xl">
         {t("hub_title")}
       </h1>
-      <p className="mt-1 text-sm text-[#151115]/70 dark:text-white/75">
+      <p className="mt-1 text-sm text-muted-text">
         {t("hub_sub")}
       </p>
 
@@ -298,29 +298,29 @@ export default function HubPage() {
             {[0, 1, 2, 3, 4, 5].map((item) => (
               <div
                 key={item}
-                className="h-[72px] animate-pulse rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] dark:border-[#E2B4CC]/25 dark:bg-[#1E161E]"
+                className="h-[72px] animate-pulse rounded-card border border-hairline bg-accent-soft"
               />
             ))}
           </div>
         ) : error ? (
           <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-4">
-            <p className="text-sm font-medium text-red-600 dark:text-red-400">
+            <p className="text-sm font-medium text-red-700 dark:text-red-400">
               {t("err_load")}
             </p>
-            <p className="mt-1 break-all font-mono text-[11px] opacity-75">
+            <p className="mt-1 break-all font-mono text-[11px] text-muted-text">
               {error}
             </p>
             <button
               type="button"
               onClick={() => void load()}
-              className="mt-3 rounded-md border border-red-500/40 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/10 dark:text-red-400"
+              className="mt-3 rounded-md px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 dark:text-red-400"
             >
               {t("retry")}
             </button>
           </div>
         ) : visible.length === 0 ? (
-          <div className="rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-10 text-center dark:border-[#E2B4CC]/25 dark:bg-[#1E161E]">
-            <p className="text-sm text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+          <div className="lm-card rounded-card border border-hairline bg-surface p-10 text-center">
+            <p className="text-sm text-muted-text">
               {filter === "saved" ? t("hub_empty_saved") : t("hub_empty")}
             </p>
           </div>
@@ -335,16 +335,16 @@ export default function HubPage() {
                     event.preventDefault();
                     setNicknameTarget(profile);
                   }}
-                  className="flex items-center gap-3 rounded-xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 transition-colors duration-200 dark:border-[#E2B4CC]/25 dark:bg-[#1E161E]"
+                  className="lm-card flex items-center gap-3 rounded-card border border-hairline bg-surface p-4 transition-colors duration-200 hover:border-accent"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#85587D] text-sm font-bold text-white dark:bg-[#E2B4CC] dark:text-[#120D12]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground">
                     {initialsOf(displayNameOf(profile))}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[#151115] dark:text-[#F8F2F6]">
+                    <p className="truncate text-sm font-semibold text-primary-text">
                       {displayNameOf(profile)}
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                    <p className="mt-0.5 truncate text-xs text-muted-text">
                       {roleLabel(profile.business_type)}
                     </p>
                   </div>
@@ -375,10 +375,10 @@ export default function HubPage() {
                       title={isSaved ? t("unsave_creator") : t("save")}
                       aria-pressed={isSaved}
                       className={`${iconButton} ${
-                        isSaved
-                          ? "border-[#E2B4CC] bg-[#E2B4CC]/15 text-[#7E4E68] dark:text-[#E2B4CC]"
-                          : ""
-                      }`}
+ isSaved
+ ? "bg-accent-soft text-accent"
+ : ""
+ }`}
                     >
                       <HeartIcon filled={isSaved} />
                     </button>

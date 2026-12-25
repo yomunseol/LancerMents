@@ -52,13 +52,13 @@ function invoiceLabel(invoice: Invoice): string {
 function statusClass(status: string | null): string {
   switch (status) {
     case "paid":
-      return "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400";
+      return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
     case "sent":
-      return "bg-[#E2B4CC]/25 text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]";
+      return "bg-accent-soft text-accent";
     case "overdue":
-      return "bg-red-500/15 text-red-600 dark:text-red-400";
+      return "bg-red-500/15 text-red-700 dark:text-red-400";
     default:
-      return "bg-[#151115]/10 text-[#151115]/70 dark:bg-white/10 dark:text-white/75";
+      return "bg-accent-soft text-muted-text";
   }
 }
 
@@ -199,7 +199,7 @@ export default function AnalyticsPage() {
 
   if (!ws?.id || loading) {
     return (
-      <div className={`h-64 animate-pulse rounded-2xl border ${HAIRLINE} bg-[#E2D8E0]/40 dark:bg-[#E2B4CC]/5`} />
+      <div className={`lm-card h-64 animate-pulse border ${HAIRLINE} bg-accent-soft`} />
     );
   }
 
@@ -223,7 +223,7 @@ export default function AnalyticsPage() {
 
   return (
     <TierGate requiredTier="pro" featureKey="analytics">
-      <h1 className="text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+      <h1 className="text-2xl font-light tracking-[-0.025em] text-primary-text sm:text-3xl">
         {t("analytics")}
       </h1>
       {fb && (
@@ -234,9 +234,9 @@ export default function AnalyticsPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {cards.map((card) => (
-          <div key={card.key} className={`rounded-2xl border p-5 ${WINDOW}`}>
+          <div key={card.key} className={`p-5 ${WINDOW}`}>
             <p className={PANE_LABEL}>{t(card.key)}</p>
-            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+            <p className="lm-amount mt-2 font-mono text-2xl font-semibold text-primary-text">
               {card.value}
             </p>
             <p className={`mt-1 text-xs leading-5 ${MUTED_TEXT}`}>{card.sub}</p>
@@ -244,16 +244,16 @@ export default function AnalyticsPage() {
         ))}
       </div>
 
-      <section className={`mt-6 rounded-2xl border p-5 ${WINDOW}`}>
+      <section className={`mt-6 p-5 ${WINDOW}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className={PANE_LABEL}>{t("monthly_revenue")}</p>
           <div className="flex items-center gap-3 text-[11px]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-[#7E4E68] dark:bg-[#E2B4CC]" />
+              <span className="h-2.5 w-2.5 rounded-sm bg-accent" />
               <span className={MUTED_TEXT}>{t("legend_paid")}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-[#7E4E68]/30 dark:bg-[#E2B4CC]/30" />
+              <span className="h-2.5 w-2.5 rounded-sm bg-accent/30" />
               <span className={MUTED_TEXT}>{t("legend_pending")}</span>
             </span>
           </div>
@@ -261,15 +261,15 @@ export default function AnalyticsPage() {
 
         <div className="mt-5 flex gap-2 sm:gap-3">
           <div className="flex h-40 flex-col justify-between pb-5 text-right">
-            <span className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>{axisMoney(monthlyMax)}</span>
-            <span className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>{axisMoney(monthlyMax / 2)}</span>
-            <span className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>$0</span>
+            <span className={`lm-numeric font-mono text-xs ${MUTED_TEXT}`}>{axisMoney(monthlyMax)}</span>
+            <span className={`lm-numeric font-mono text-xs ${MUTED_TEXT}`}>{axisMoney(monthlyMax / 2)}</span>
+            <span className={`lm-numeric font-mono text-xs ${MUTED_TEXT}`}>$0</span>
           </div>
           <div className="relative min-w-0 flex-1">
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40">
-              <div className="absolute inset-x-0 top-0 border-b border-dashed border-[#E2B4CC]/15" />
-              <div className="absolute inset-x-0 top-1/2 border-b border-dashed border-[#E2B4CC]/15" />
-              <div className="absolute inset-x-0 bottom-0 border-b border-dashed border-[#E2B4CC]/15" />
+              <div className="absolute inset-x-0 top-0 border-b border-dashed border-hairline" />
+              <div className="absolute inset-x-0 top-1/2 border-b border-dashed border-hairline" />
+              <div className="absolute inset-x-0 bottom-0 border-b border-dashed border-hairline" />
             </div>
             <div className="relative flex items-end justify-between gap-2 sm:gap-3">
           {monthly.map((bucket) => (
@@ -283,24 +283,24 @@ export default function AnalyticsPage() {
                   title={`${t("legend_paid")}: ${formatMoney(bucket.paid, locale)} · ${t("legend_pending")}: ${formatMoney(bucket.pending, locale)}`}
                 >
                   <span
-                    className="w-full bg-[#7E4E68]/30 dark:bg-[#E2B4CC]/30"
+                    className="w-full bg-accent/30"
                     style={{ height: `${(bucket.pending / monthlyMax) * 100}%` }}
                   />
                   <span
-                    className="w-full bg-[#7E4E68] dark:bg-[#E2B4CC]"
+                    className="w-full bg-accent"
                     style={{ height: `${(bucket.paid / monthlyMax) * 100}%` }}
                   />
                 </div>
-                <div className="pointer-events-none absolute bottom-full z-10 mb-1 hidden w-max max-w-[11rem] rounded-lg border border-[#E2B4CC]/30 bg-[#FFFFFF] p-2 text-left shadow-xl group-hover:block dark:bg-[#1E161E]">
-                  <p className="font-mono text-[10px] tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+                <div className="pointer-events-none absolute bottom-full z-10 mb-1 hidden w-max max-w-[11rem] rounded-control border border-hairline bg-surface p-2 text-left group-hover:block">
+                  <p className="lm-numeric font-mono text-[10px] text-primary-text">
                     {t("legend_paid")}: {formatMoney(bucket.paid, locale)}
                   </p>
-                  <p className="font-mono text-[10px] tabular-nums text-[#7E4E68] dark:text-[#E2B4CC]">
+                  <p className="lm-numeric font-mono text-[10px] text-accent">
                     {t("legend_pending")}: {formatMoney(bucket.pending, locale)}
                   </p>
                 </div>
               </div>
-              <span className={`font-mono text-[10px] tabular-nums ${MUTED_TEXT}`}>
+              <span className={`lm-numeric font-mono text-[10px] ${MUTED_TEXT}`}>
                 {bucket.label}
               </span>
             </div>
@@ -314,7 +314,7 @@ export default function AnalyticsPage() {
         )}
       </section>
 
-      <section className={`mt-6 rounded-2xl border p-5 ${WINDOW}`}>
+      <section className={`mt-6 p-5 ${WINDOW}`}>
         <p className={PANE_LABEL}>{t("client_breakdown")}</p>
         {breakdown.length === 0 ? (
           <p className={`mt-3 text-sm ${MUTED_TEXT}`}>{t("empty_clients")}</p>
@@ -323,21 +323,21 @@ export default function AnalyticsPage() {
             {breakdown.map((row) => (
               <li key={row.id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <span className="min-w-0 truncate text-sm font-semibold text-[#151115] dark:text-[#F8F2F6]">
+                  <span className="min-w-0 truncate text-sm font-semibold text-primary-text">
                     {row.name}
                   </span>
-                  <span className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>
+                  <span className={`lm-numeric font-mono text-xs ${MUTED_TEXT}`}>
                     {formatMoney(row.paid, locale)} · {row.taskCount}
                   </span>
                 </div>
-                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#E2B4CC]/15">
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-accent-soft">
                   <div className="flex h-full">
                     <span
-                      className="h-full bg-[#7E4E68] dark:bg-[#E2B4CC]"
+                      className="h-full bg-accent"
                       style={{ width: `${(row.paid / maxValue) * 100}%` }}
                     />
                     <span
-                      className="h-full bg-[#7E4E68]/40 dark:bg-[#E2B4CC]/40"
+                      className="h-full bg-accent/40"
                       style={{ width: `${(row.pending / maxValue) * 100}%` }}
                     />
                   </div>
@@ -349,7 +349,7 @@ export default function AnalyticsPage() {
       </section>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className={`rounded-2xl border p-5 ${WINDOW}`}>
+        <section className={`p-5 ${WINDOW}`}>
           <p className={PANE_LABEL}>{t("recent_billing")}</p>
           {recentInvoices.length === 0 ? (
             <p className={`mt-3 text-sm ${MUTED_TEXT}`}>{t("no_invoices_yet")}</p>
@@ -358,15 +358,15 @@ export default function AnalyticsPage() {
               {recentInvoices.map((invoice) => (
                 <li
                   key={invoice.id}
-                  className="flex items-center gap-3 rounded-lg border border-[#E2B4CC]/20 px-3 py-2"
+                  className="flex items-center gap-3 rounded-control border border-hairline px-3 py-2"
                 >
-                  <span className="min-w-0 flex-1 truncate font-mono text-xs font-semibold tabular-nums text-[#7E4E68] dark:text-[#E2B4CC]">
+                  <span className="lm-numeric min-w-0 flex-1 truncate font-mono text-xs font-semibold text-accent">
                     {invoiceLabel(invoice)}
                   </span>
-                  <span className="font-mono text-xs font-semibold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+                  <span className="lm-amount font-mono text-xs font-semibold text-primary-text">
                     {formatMoney(Number(invoice.amount ?? 0), locale)}
                   </span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusClass(invoice.status)}`}>
+                  <span className={`rounded-control px-2 py-0.5 text-[10px] font-semibold ${statusClass(invoice.status)}`}>
                     {t(`status_${invoice.status ?? "draft"}`)}
                   </span>
                 </li>
@@ -375,9 +375,9 @@ export default function AnalyticsPage() {
           )}
         </section>
 
-        <section className={`rounded-2xl border p-5 ${WINDOW}`}>
+        <section className={`p-5 ${WINDOW}`}>
           <p className={PANE_LABEL}>{t("task_progress")}</p>
-          <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+          <p className="lm-numeric mt-2 font-mono text-lg font-semibold text-primary-text">
             {metrics.completed}/{tasks.length}
           </p>
           {recentTasks.length === 0 ? (
@@ -387,21 +387,21 @@ export default function AnalyticsPage() {
               {recentTasks.map((task) => (
                 <li
                   key={task.id}
-                  className="flex items-center gap-2 rounded-lg border border-[#E2B4CC]/20 px-3 py-2"
+                  className="flex items-center gap-2 rounded-control border border-hairline px-3 py-2"
                 >
                   <span
                     aria-hidden="true"
                     className={`h-2 w-2 shrink-0 rounded-full ${
                       task.is_completed
-                        ? "bg-[#7E4E68] dark:bg-[#E2B4CC]"
-                        : "bg-[#E2B4CC]/40"
+                        ? "bg-accent"
+                        : "bg-accent/40"
                     }`}
                   />
                   <span
                     className={`min-w-0 flex-1 truncate text-xs ${
                       task.is_completed
                         ? `line-through ${MUTED_TEXT}`
-                        : "text-[#151115] dark:text-[#F8F2F6]"
+                        : "text-primary-text"
                     }`}
                   >
                     {task.title ?? t("tasks.empty")}

@@ -16,6 +16,7 @@ import {
   WINDOW,
 } from "@/app/components/dashboardStyles";
 import { supabase } from "@/lib/supabase";
+import { copyText } from "@/lib/clipboard";
 import AttachedNotes from "@/app/components/AttachedNotes";
 import InvoiceModal, { type EditableInvoice } from "./InvoiceModal";
 import InvoicePrintSheet, { type PrintableInvoice } from "./InvoicePrintSheet";
@@ -67,11 +68,11 @@ function statusClass(status: string | null): string {
     case "paid":
       return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
     case "sent":
-      return `bg-[#151115]/15 text-[#151115] dark:bg-[#D8A8D3]/10 dark:text-[#F8F4F7]`;
+      return "bg-accent-soft text-accent";
     case "overdue":
       return "bg-red-500/15 text-red-700 dark:text-red-400";
     default:
-      return "bg-[#151115]/10 text-[#151115]/70 dark:bg-[#D8A8D3]/10 dark:text-white/75";
+      return "bg-accent-soft text-muted-text";
   }
 }
 
@@ -98,12 +99,12 @@ function approvalStateClass(state: ApprovalState): string {
     return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
   }
   if (state === "needs_reapproval") {
-    return "bg-red-500/15 text-red-600 dark:text-red-400";
+    return "bg-red-500/15 text-red-700 dark:text-red-400";
   }
   if (state === "pending_verification") {
-    return "bg-[#85587D]/15 text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]";
+    return "bg-accent-soft text-accent";
   }
-  return "bg-[#151115]/10 text-[#151115]/70 dark:bg-[#D8A8D3]/10 dark:text-white/75";
+  return "bg-accent-soft text-muted-text";
 }
 
 // Matches the database backfill, so pre-migration rows still read LM-XXXXXX.
@@ -131,8 +132,8 @@ function SkeletonRows() {
   return (
     <ul className="mt-8 flex flex-col gap-3" aria-hidden="true">
       {[0, 1, 2].map((i) => (
-        <li key={i} className={`h-[84px] animate-pulse rounded-2xl border ${HAIRLINE}`}>
-          <div className="h-full rounded-2xl bg-[#E2D8E0]/50 dark:bg-[#D8A8D3]/5" />
+        <li key={i} className={`lm-card h-[84px] animate-pulse border ${HAIRLINE}`}>
+          <div className="h-full rounded-card bg-accent-soft" />
         </li>
       ))}
     </ul>
@@ -140,7 +141,7 @@ function SkeletonRows() {
 }
 
 const ACTION =
-  "inline-flex min-h-11 items-center rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 sm:min-h-0 dark:text-[#E2B4CC]";
+  "inline-flex min-h-11 items-center rounded-control px-2.5 py-1 text-[11px] font-semibold text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent sm:min-h-0";
 
 function InvoicesContent() {
   const t = useTranslations();
@@ -266,7 +267,7 @@ function InvoicesContent() {
   }
 
   if (!ws?.id) {
-    return <div className={`mt-8 h-40 animate-pulse rounded-2xl ${HAIRLINE} bg-[#E2D8E0]/40 dark:bg-[#D8A8D3]/5`} />; // WS-GATE
+    return <div className={`lm-card mt-8 h-40 animate-pulse border ${HAIRLINE} bg-accent-soft`} />; // WS-GATE
   }
 
   const visibleRows = rows.filter((row) =>
@@ -284,13 +285,7 @@ function InvoicesContent() {
         row.id,
         row.share_token ?? null,
       );
-      try {
-        await navigator.clipboard.writeText(
-          `${window.location.origin}/i/${token}`,
-        );
-      } catch {
-        /* clipboard may be blocked; link still generated */
-      }
+      const copied = await copyText(`${window.location.origin}/i/${token}`);
       const patch = { share_token: token, share_enabled: true };
       setRows((current) =>
         current.map((item) => (item.id === row.id ? { ...item, ...patch } : item)),
@@ -298,7 +293,11 @@ function InvoicesContent() {
       setPrinting((current) =>
         current && current.id === row.id ? { ...current, ...patch } : current,
       );
-      setFb({ kind: "success", label: t("temp_link_copied") });
+      setFb(
+        copied
+          ? { kind: "success", label: t("temp_link_copied") }
+          : { kind: "error", label: t("err_save"), raw: "Clipboard unavailable" },
+      );
     } catch (shareError) {
       console.error("[invoices] temp link failed", shareError);
       setFb({ kind: "error", label: t("err_save"), raw: rawReason(shareError) });
@@ -350,24 +349,24 @@ function InvoicesContent() {
     <TierGate requiredTier="pro" featureKey="invoices">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-sans text-2xl font-light tracking-[-0.025em] text-[#151115] sm:text-3xl dark:text-[#F8F4F7]">
+          <h1 className="font-sans text-2xl font-light tracking-[-0.025em] text-primary-text sm:text-3xl">
             {t("invoices")}
           </h1>
-          <span className="rounded-full border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] dark:text-[#E2B4CC]">
+          <span className="rounded-control border border-hairline bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted-text">
             {t("free_beta")}
           </span>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className={`inline-flex items-center gap-2 rounded-md bg-[#85587D] px-6 py-2.5 text-sm font-semibold text-[#120D11] transition-all duration-200 hover:opacity-90 dark:bg-[#D8A8D3] dark:text-[#120D11] dark:hover:opacity-100 dark:hover:brightness-95 ${FOCUS_ROW}`}
+          className={`inline-flex items-center gap-2 rounded-control bg-accent px-6 py-2.5 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover ${FOCUS_ROW}`}
         >
           <PlusIcon />
           {t("new_invoice")}
         </button>
       </div>
 
-      <div className="mt-5 inline-flex overflow-hidden rounded-full border border-[#E2B4CC]/40">
+      <div className="mt-5 inline-flex overflow-hidden rounded-control border border-hairline bg-surface">
         {(["active", "archived"] as Tab[]).map((key) => (
           <button
             key={key}
@@ -376,8 +375,8 @@ function InvoicesContent() {
             aria-pressed={tab === key}
             className={`px-3 py-1 text-xs font-semibold transition-colors duration-200 ${
               tab === key
-                ? "bg-[#85587D] text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
-                : "text-[#151115]/80 hover:bg-[#151115]/5 dark:text-white/75 dark:hover:bg-[#271D27]"
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
             }`}
           >
             {key === "active" ? t("active") : t("archived")}
@@ -388,7 +387,7 @@ function InvoicesContent() {
       {view.status === "loading" && <SkeletonRows />}
 
       {view.status === "error" && (
-        <div className={`mt-8 rounded-2xl border p-5 ${WINDOW}`}>
+        <div className={`mt-8 p-5 ${WINDOW}`}>
           <FeedbackBanner
             kind="error"
             label={t("err_load")}
@@ -399,7 +398,7 @@ function InvoicesContent() {
       )}
 
       {view.status === "ready" && visibleRows.length === 0 && (
-        <div className={`mt-8 rounded-2xl border border-dashed p-10 text-center ${HAIRLINE}`}>
+        <div className={`mt-8 border border-dashed p-10 text-center ${HAIRLINE}`}>
           <p className={`text-sm ${MUTED_TEXT}`}>{t("no_invoices_yet")}</p>
         </div>
       )}
@@ -407,19 +406,19 @@ function InvoicesContent() {
       {view.status === "ready" && visibleRows.length > 0 && (
         <ul className="mt-8 flex flex-col gap-3">
           {visibleRows.map((row) => (
-            <li key={row.id} className={`rounded-2xl border p-5 ${WINDOW}`}>
+            <li key={row.id} className={`p-5 ${WINDOW}`}>
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                 <div className="min-w-0">
-                  <p className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>
+                  <p className={`lm-numeric font-mono text-xs ${MUTED_TEXT}`}>
                     {invoiceNumber(row)}
                   </p>
-                  <p className="truncate text-base font-semibold text-[#151115] dark:text-[#F8F4F7]">
+                  <p className="truncate text-base font-semibold text-primary-text">
                     {(row.client_id && clientNames[row.client_id]) || t("no_client")}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                   {row.due_date && (
-                    <span className={`font-mono text-xs tabular-nums ${MUTED_TEXT}`}>
+                    <span className={`lm-numeric font-mono text-xs ${MUTED_TEXT}`}>
                       {new Date(`${row.due_date}T00:00:00`).toLocaleDateString(locale, {
                         month: "short",
                         day: "numeric",
@@ -427,22 +426,22 @@ function InvoicesContent() {
                       })}
                     </span>
                   )}
-                  <span className="font-mono text-base font-semibold tabular-nums text-[#151115] dark:text-[#F8F4F7]">
+                  <span className="lm-amount font-mono text-base font-semibold text-primary-text">
                     {formatMoney(row.amount)}
                   </span>
                   <span
-                    className={`rounded-md px-2.5 py-1 text-xs font-semibold ${statusClass(row.status)}`}
+                    className={`rounded-control px-2.5 py-1 text-xs font-semibold ${statusClass(row.status)}`}
                   >
                     {t(statusKey(row.status))}
                   </span>
                   {approvalStateOf(row.approval_state) !== "none" ? (
                     <span
-                      className={`rounded-md px-2.5 py-1 text-xs font-semibold ${approvalStateClass(approvalStateOf(row.approval_state))}`}
+                      className={`rounded-control px-2.5 py-1 text-xs font-semibold ${approvalStateClass(approvalStateOf(row.approval_state))}`}
                     >
                       {t(approvalStateKey(approvalStateOf(row.approval_state)))}
                     </span>
                   ) : row.approved_at ? (
-                    <span className="rounded-md bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="rounded-control bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                       {row.approved_by
                         ? t("approved_by", { name: row.approved_by })
                         : t("approved")}
@@ -489,7 +488,7 @@ function InvoicesContent() {
                     type="button"
                     disabled={shareBusyId === row.id}
                     onClick={() => void disableTempLink(row)}
-                    className="rounded-md border border-red-500/40 px-2.5 py-1 text-[11px] font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
+                    className="rounded-control px-2.5 py-1 text-[11px] font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
                   >
                     {t("disable_link")}
                   </button>
@@ -498,7 +497,7 @@ function InvoicesContent() {
                   <button
                     type="button"
                     onClick={() => void remove(row)}
-                    className="rounded-md border border-red-500/40 px-2.5 py-1 text-[11px] font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/10 dark:text-red-400"
+                    className="rounded-control px-2.5 py-1 text-[11px] font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 dark:text-red-400"
                   >
                     {t("delete")}
                   </button>
@@ -520,7 +519,7 @@ function InvoicesContent() {
                   workspaceId={ws.id}
                   clientId={row.client_id}
                   invoiceId={row.id}
-                  className="mt-3 border-t border-[#E2B4CC]/25 pt-3"
+                  className="mt-3 border-t border-hairline pt-3"
                 />
               )}
             </li>
@@ -578,13 +577,13 @@ function InvoicesContent() {
         printing &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="print-portal fixed inset-0 z-[80] overflow-y-auto bg-[#151115]/70 p-4">
+          <div className="print-portal fixed inset-0 z-[80] overflow-y-auto bg-black/70 p-4">
             <div className="print-toolbar mx-auto mb-3 flex max-w-[820px] flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 disabled={shareBusyId === printing.id}
                 onClick={() => void generateTempLink(printing)}
-                className="inline-flex min-h-11 items-center rounded-md border border-white/30 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center rounded-control px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {printing.share_enabled
                   ? t("temp_link")
@@ -595,7 +594,7 @@ function InvoicesContent() {
                   type="button"
                   disabled={shareBusyId === printing.id}
                   onClick={() => void disableTempLink(printing)}
-                  className="rounded-md border border-red-400/50 px-4 py-2 text-sm font-semibold text-red-200 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-control px-4 py-2 text-sm font-semibold text-red-200 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t("disable_link")}
                 </button>
@@ -603,14 +602,14 @@ function InvoicesContent() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex min-h-11 items-center rounded-md bg-[#D8A8D3] px-4 py-2 text-sm font-semibold text-[#151115]"
+                className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
               >
                 {t("print_pdf")}
               </button>
               <button
                 type="button"
                 onClick={() => setPrinting(null)}
-                className="inline-flex min-h-11 items-center rounded-md border border-white/30 px-4 py-2 text-sm font-semibold text-white"
+                className="inline-flex min-h-11 items-center rounded-control px-4 py-2 text-sm font-semibold text-white"
               >
                 {t("cancel")}
               </button>

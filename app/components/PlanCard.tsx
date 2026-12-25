@@ -17,7 +17,7 @@ function CheckIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="shrink-0 text-[#85587D] dark:text-[#D8A8D3]"
+      className="mt-0.5 shrink-0 text-accent"
     >
       <path d="M5 12l4 4L19 6" />
     </svg>
@@ -36,7 +36,7 @@ function LockIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="shrink-0 opacity-60"
+      className="mt-0.5 shrink-0"
     >
       <rect x="4" y="10" width="16" height="10" rx="2" />
       <path d="M8 10V7a4 4 0 0 1 8 0v3" />
@@ -65,119 +65,118 @@ export default function PlanCard({
 }) {
   const t = useTranslations();
   const price = annual ? plan.annual : plan.monthly;
-  const emphasized = plan.popular || selected;
   const isCurrentPlan = signedIn && currentPlan === plan.slug;
+  const unavailable = Boolean(plan.comingSoon);
   const switchHref = `/onboarding?edit=1&from=${encodeURIComponent("/#pricing")}`;
 
-  const classes = `relative flex w-full flex-col rounded-2xl border border-[#E2D8E0] bg-white text-left transition-all duration-200 dark:border-white/[0.08] dark:bg-[#141216] ${
+  const classes = `relative lm-card flex w-full min-w-0 flex-col border border-hairline bg-surface text-left text-primary-text transition-all duration-200 ${
     compact ? "p-5" : "p-6"
-  } ${emphasized ? "ring-2 ring-[#85587D] dark:ring-[#D8A8D3]" : ""} ${
-    plan.comingSoon ? "opacity-90" : ""
-  }`;
+  } ${unavailable ? "border-dashed" : ""}`;
 
   const content = (
     <>
       {plan.popular && (
-        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#85587D] px-3 py-1 text-xs font-bold text-white dark:bg-[#D8A8D3] dark:text-[#151115]">
+        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
           {t("best_for_solo")}
         </span>
       )}
-      {plan.comingSoon && (
-        <span
-          className={
-            compact
-              ? "mb-3 inline-flex w-fit rounded-full border border-dashed border-[#E2D8E0] px-2.5 py-0.5 text-[11px] font-semibold text-[#151115]/80 dark:border-[#E2B4CC]/40 dark:text-white/75"
-              : "absolute right-4 top-4 rounded-full border border-dashed border-[#E2D8E0] px-3 py-1 text-xs text-[#151115]/80 dark:border-[#E2B4CC]/40 dark:text-white/75"
-          }
-        >
-          {t("coming_soon")}
-        </span>
-      )}
-      {current && (
-        <span className="absolute left-4 top-4 rounded-full bg-[#85587D]/15 px-2 py-1 text-xs font-bold text-[#85587D] dark:bg-[#D8A8D3]/15 dark:text-[#D8A8D3]">
-          {t("current_plan")}
-        </span>
+
+      {(current || unavailable) && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          {current && (
+            <span className="inline-flex w-fit items-center whitespace-nowrap rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-accent">
+              {t("current_plan")}
+            </span>
+          )}
+          {unavailable && (
+            <span className="inline-flex w-fit items-center whitespace-nowrap rounded-full border border-hairline bg-surface-raised px-2.5 py-1 text-[11px] font-semibold text-muted-text">
+              {t("coming_soon")}
+            </span>
+          )}
+        </div>
       )}
 
-      <h3 className="text-lg font-light tracking-[-0.025em] text-[#151115] dark:text-[#F8F4F7]">
+      <h3 className="break-words text-lg font-light tracking-[-0.025em] text-primary-text">
         {plan.name}
       </h3>
 
-      <p className="mt-2 flex items-baseline gap-2">
+      <p className="mt-2 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
         {plan.slug === "starter" ? (
-          <span className="text-4xl font-extrabold text-[#151115] dark:text-[#F8F4F7]">
+          <span className="text-4xl font-extrabold leading-tight tabular-nums text-primary-text">
             {t("sidebar_plan_free")}
           </span>
         ) : (
           <>
             {annual && plan.monthly * 12 > plan.annual && (
-              <span className="text-sm text-[#151115]/60 line-through dark:text-[#DFD8DD]">
+              <span className="text-sm tabular-nums text-muted-text line-through">
                 ${plan.monthly * 12}
               </span>
             )}
-            <span className="text-4xl font-extrabold text-[#151115] dark:text-[#F8F4F7]">
+            <span className="text-4xl font-extrabold leading-tight tabular-nums text-primary-text">
               ${price}
             </span>
-            <span className="text-sm opacity-70">
+            <span className="text-sm text-muted-text">
               {annual ? t("per_year") : t("per_month")}
             </span>
           </>
         )}
       </p>
 
-      <p className="mt-3 text-sm opacity-70">{t(plan.positionKey)}</p>
+      <p className="mt-3 break-words text-sm leading-6 text-muted-text">
+        {t(plan.positionKey)}
+      </p>
 
-      <ul className="mt-5 flex flex-col gap-2 text-sm">
+      <ul className="mt-5 flex flex-col gap-2.5 text-sm leading-6">
         {plan.features.map((key) => (
           <li
             key={key}
-            className="flex items-center gap-2 text-[#151115] dark:text-[#F8F4F7]"
+            className="flex items-start gap-2 text-primary-text"
           >
             <CheckIcon />
-            <span>{t(key)}</span>
+            <span className="min-w-0 break-words">{t(key)}</span>
           </li>
         ))}
         {plan.lockedFeatures?.map((label) => (
-          <li key={label} className="flex items-center gap-2 opacity-70">
+          <li key={label} className="flex items-start gap-2 text-muted-text">
             <LockIcon />
-            <span>{label}</span>
+            <span className="min-w-0 break-words">{label}</span>
           </li>
         ))}
       </ul>
 
       {!onSelect && (
         <div className="mt-auto pt-6">
-          {signedIn ? (
+          {unavailable ? (
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="w-full cursor-not-allowed rounded-control border border-hairline bg-surface-raised px-4 py-2.5 text-center text-sm font-semibold leading-5 text-muted-text"
+            >
+              {t("coming_soon")}
+            </button>
+          ) : signedIn ? (
             isCurrentPlan ? (
               <button
                 type="button"
                 disabled
                 aria-disabled="true"
-                className="w-full cursor-not-allowed rounded-lg border border-[#E2D8E0] px-4 py-2.5 text-sm font-semibold text-[#151115]/50 opacity-60 dark:border-[#4A2E46] dark:text-[#DFD8DD]"
+                className="w-full cursor-not-allowed rounded-control px-4 py-2.5 text-sm font-semibold text-muted-text"
               >
                 {t("current_plan")}
               </button>
             ) : (
               <Link
                 href={switchHref}
-                className="block w-full rounded-lg bg-[#85587D] px-4 py-2.5 text-center text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 dark:bg-[#D8A8D3] dark:text-[#151115]"
+                className="block w-full break-words rounded-control bg-accent px-4 py-2.5 text-center text-sm font-semibold leading-5 text-accent-foreground transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
               >
                 {t("switch_to_plan", { plan: plan.name })}
               </Link>
             )
-          ) : plan.comingSoon ? (
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              className="w-full cursor-not-allowed rounded-lg border border-[#E2D8E0] px-4 py-2.5 text-sm font-semibold text-[#151115]/50 opacity-60 dark:border-[#4A2E46] dark:text-[#DFD8DD]"
-            >
-              {t("coming_soon")}
-            </button>
           ) : (
             <Link
               href="/signup"
-              className="block w-full rounded-lg bg-[#85587D] px-4 py-2.5 text-center text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 dark:bg-[#D8A8D3] dark:text-[#151115]"
+              className="block w-full rounded-control bg-accent px-4 py-2.5 text-center text-sm font-semibold leading-5 text-accent-foreground transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
             >
               {t("start_free_beta")}
             </Link>
@@ -191,9 +190,15 @@ export default function PlanCard({
     return (
       <button
         type="button"
-        aria-pressed={selected}
-        onClick={() => onSelect(plan.slug)}
-        className={classes}
+        disabled={unavailable}
+        aria-disabled={unavailable || undefined}
+        aria-pressed={unavailable ? undefined : selected}
+        onClick={() => {
+          if (!unavailable) onSelect(plan.slug);
+        }}
+        className={`${classes} whitespace-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
+          unavailable ? "cursor-not-allowed" : "cursor-pointer"
+        }`}
       >
         {content}
       </button>

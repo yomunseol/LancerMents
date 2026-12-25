@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { FOCUS_ROW, POPOVER } from "@/app/components/dashboardStyles";
 
 export type SelectMenuOption = { value: string; label: string };
@@ -44,12 +50,14 @@ function CheckIcon() {
 }
 
 export default function SelectMenu({
+  id,
   value,
   options,
   onChange,
   label,
   disabled,
 }: {
+  id?: string;
   value: string;
   options: SelectMenuOption[];
   onChange: (value: string) => void;
@@ -58,6 +66,9 @@ export default function SelectMenu({
 }) {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listboxId = useId();
+  const focusOnOpen = useRef<"selected" | "first" | "last" | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -66,7 +77,10 @@ export default function SelectMenu({
       if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     }
 
     document.addEventListener("mousedown", onPointerDown);
@@ -77,19 +91,102 @@ export default function SelectMenu({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const buttons = Array.from(
+      wrapper.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ??
+        [],
+    );
+    if (buttons.length === 0) return;
+    const requested = focusOnOpen.current;
+    focusOnOpen.current = null;
+    if (requested === "first") {
+      buttons[0]?.focus();
+      return;
+    }
+    if (requested === "last") {
+      buttons[buttons.length - 1]?.focus();
+      return;
+    }
+    const selectedIndex = buttons.findIndex(
+      (button) => button.getAttribute("aria-selected") === "true",
+    );
+    buttons[selectedIndex >= 0 ? selectedIndex : 0]?.focus();
+  }, [open]);
+
+  function handleTriggerKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (disabled) return;
+    if (
+      event.key === "ArrowDown" ||
+      event.key === "ArrowUp" ||
+      event.key === "Home" ||
+      event.key === "End"
+    ) {
+      event.preventDefault();
+      focusOnOpen.current =
+        event.key === "ArrowUp" || event.key === "End" ? "last" : "selected";
+      setOpen(true);
+    }
+  }
+
+  function handleWrapperKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!open) return;
+    if (event.key === "Tab") {
+      setOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    ) {
+      return;
+    }
+    const buttons = Array.from(
+      wrapper.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ??
+        [],
+    );
+    if (buttons.length === 0) return;
+    event.preventDefault();
+    const currentIndex = buttons.indexOf(
+      document.activeElement as HTMLButtonElement,
+    );
+    let nextIndex = currentIndex;
+    if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = buttons.length - 1;
+    else if (event.key === "ArrowDown")
+      nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % buttons.length;
+    else
+      nextIndex =
+        currentIndex < 0
+          ? buttons.length - 1
+          : (currentIndex - 1 + buttons.length) % buttons.length;
+    buttons[nextIndex]?.focus();
+  }
+
   const selected =
     options.find((option) => option.value === value) ?? options[0];
 
   return (
-    <div ref={wrapper} className="relative w-full">
+    <div
+      ref={wrapper}
+      onKeyDown={handleWrapperKeyDown}
+      className="relative w-full"
+    >
       <button
+        ref={triggerRef}
+        id={id}
         type="button"
         onClick={() => setOpen((next) => !next)}
+        onKeyDown={handleTriggerKeyDown}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={listboxId}
         aria-label={`${label}: ${selected?.label ?? ""}`}
         disabled={disabled}
-        className={`flex w-full items-center justify-between gap-3 rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-4 py-3 text-left text-sm text-[#151115] transition-colors duration-200 hover:border-[#151115] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:hover:border-[#120D11] ${FOCUS_ROW}`}
+        className={`flex w-full items-center justify-between gap-3 rounded-control border border-hairline bg-surface px-4 py-3 text-left text-sm text-primary-text transition-colors duration-200 hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
       >
         <span className="min-w-0 truncate">{selected?.label ?? ""}</span>
         <Chevron open={open} />
@@ -97,6 +194,7 @@ export default function SelectMenu({
 
       {open && (
         <ul
+          id={listboxId}
           role="listbox"
           aria-label={label}
           className={`absolute start-0 top-full z-50 mt-2 max-h-64 w-full overflow-y-auto ${POPOVER}`}
@@ -109,14 +207,16 @@ export default function SelectMenu({
                   type="button"
                   role="option"
                   aria-selected={active}
+                  tabIndex={-1}
                   onClick={() => {
                     setOpen(false);
                     onChange(option.value);
+                    triggerRef.current?.focus();
                   }}
-                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-200 hover:bg-[#151115]/10 dark:hover:bg-[#151115]/10 ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left text-sm transition-colors duration-200 hover:bg-accent-soft ${FOCUS_ROW} ${
                     active
-                      ? "font-semibold text-[#151115] dark:text-[#F8F4F7]"
-                      : "text-[#151115]/80 dark:text-white/75"
+                      ? "font-semibold text-accent"
+                      : "text-muted-text hover:text-primary-text"
                   }`}
                 >
                   <span className="min-w-0 truncate">{option.label}</span>

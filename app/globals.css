@@ -3,16 +3,64 @@
 /* Class-based dark mode (v4 replaces the old darkMode: "class" JS option). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Deep Mauve Studio design tokens (v4 replaces theme.extend.colors). */
-@theme {
+/* Semantic color tokens. Light is the default; `.dark` on <html> switches the set. */
+:root {
+  --lm-canvas: #fefcfd;
+  --lm-surface: #ffffff;
+  --lm-surface-raised: #f8f2f6;
+  --lm-hairline: #eadfe5;
+  --lm-control-border: #6d6068;
+  --lm-primary-text: #151115;
+  --lm-muted-text: #5e4d57;
+  --lm-accent: #85587d;
+  --lm-accent-hover: #7e4e68;
+  --lm-accent-foreground: #ffffff;
+  --lm-accent-soft: rgba(133, 88, 125, 0.1);
+
+  --lm-radius-control: 8px;
+  --lm-radius-card: 14px;
+}
+
+.dark {
+  --lm-canvas: #1d161f;
+  --lm-surface: #29202c;
+  --lm-surface-raised: #352b39;
+  --lm-hairline: #4e3f54;
+  --lm-control-border: #b9a9b3;
+  --lm-primary-text: #f8f4f7;
+  --lm-muted-text: #c4b0bc;
+  --lm-accent: #d8a8d3;
+  --lm-accent-hover: #e2b4cc;
+  --lm-accent-foreground: #151115;
+  --lm-accent-soft: rgba(216, 168, 211, 0.12);
+}
+
+/* Burgundy Mauve design tokens (v4 replaces theme.extend.colors). */
+@theme inline {
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
-  --color-background: #151115;
-  --color-surface: #221c21;
-  --color-primary-text: #f8f4f7;
-  --color-accent-mauve: #d8a8d3;
-  --color-deep-border: #4a2e46;
+  /* Semantic palette. */
+  --color-canvas: var(--lm-canvas);
+  --color-surface: var(--lm-surface);
+  --color-surface-raised: var(--lm-surface-raised);
+  --color-hairline: var(--lm-hairline);
+  --color-control-border: var(--lm-control-border);
+  --color-primary-text: var(--lm-primary-text);
+  --color-muted-text: var(--lm-muted-text);
+  --color-accent: var(--lm-accent);
+  --color-accent-hover: var(--lm-accent-hover);
+  --color-accent-foreground: var(--lm-accent-foreground);
+  --color-accent-soft: var(--lm-accent-soft);
+
+  /* Legacy names kept and mapped to the semantic tokens. */
+  --color-background: var(--lm-canvas);
+  --color-deep-border: var(--lm-hairline);
+  --color-accent-mauve: var(--lm-accent);
+
+  /* Shared radii for buttons/inputs and cards. */
+  --radius-control: var(--lm-radius-control);
+  --radius-card: var(--lm-radius-card);
 
   /* Landing page type + motion tokens. */
   --tracking-display: -0.03em;
@@ -34,6 +82,34 @@
 
 body {
   font-family: var(--font-sans);
+  background-color: var(--lm-canvas);
+  color: var(--lm-primary-text);
+}
+
+::placeholder {
+  color: var(--lm-muted-text);
+  opacity: 1;
+}
+
+@layer base {
+  button,
+  input,
+  select,
+  textarea {
+    border-radius: var(--lm-radius-control);
+  }
+}
+
+@layer utilities {
+  .lm-card {
+    border-radius: var(--lm-radius-card);
+  }
+
+  .lm-numeric,
+  .lm-amount,
+  .print-sheet table td {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 .lm-zerogpt-badge--mauve,
@@ -42,9 +118,9 @@ body {
   align-items: center;
   gap: 8px;
   padding: 7px 15px 7px 9px;
-  border: 1.5px solid color-mix(in srgb, var(--color-accent-mauve) 72%, #85587d);
+  border: 1.5px solid var(--lm-accent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-accent-mauve) 16%, #ffffff);
+  background: color-mix(in srgb, var(--lm-accent) 16%, #ffffff);
   color: #7e4e68;
   font: 600 13px/1 system-ui, -apple-system, sans-serif;
   text-decoration: none;
@@ -55,21 +131,27 @@ body {
 .lm-zerogpt-badge--mauve:focus-visible,
 .lm-zerogpt-badge--light:hover,
 .lm-zerogpt-badge--light:focus-visible {
-  background: color-mix(in srgb, var(--color-accent-mauve) 26%, #ffffff);
-  border-color: color-mix(in srgb, var(--color-accent-mauve) 82%, #85587d);
+  background: color-mix(in srgb, var(--lm-accent) 26%, #ffffff);
+  border-color: var(--lm-accent-hover);
   color: #5e3d57;
 }
 
+.lm-zerogpt-badge--mauve:focus-visible,
+.lm-zerogpt-badge--light:focus-visible {
+  outline: 2px solid var(--lm-accent);
+  outline-offset: 2px;
+}
+
 .dark .lm-zerogpt-badge--mauve {
-  border-color: color-mix(in srgb, var(--color-accent-mauve) 48%, transparent);
-  background: color-mix(in srgb, var(--color-accent-mauve) 16%, transparent);
-  color: color-mix(in srgb, var(--color-accent-mauve) 35%, #f5f3ff);
+  border-color: var(--lm-accent);
+  background: color-mix(in srgb, var(--lm-accent) 16%, transparent);
+  color: color-mix(in srgb, var(--lm-accent) 35%, #f5f3ff);
 }
 
 .dark .lm-zerogpt-badge--mauve:hover,
 .dark .lm-zerogpt-badge--mauve:focus-visible {
-  background: color-mix(in srgb, var(--color-accent-mauve) 28%, transparent);
-  border-color: color-mix(in srgb, var(--color-accent-mauve) 78%, transparent);
+  background: color-mix(in srgb, var(--lm-accent) 28%, transparent);
+  border-color: var(--lm-accent-hover);
   color: #ffffff;
 }
 
@@ -81,7 +163,7 @@ body {
   border-radius: 999px;
   background: #ffffff;
   flex: none;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent-mauve) 32%, transparent);
+  box-shadow: 0 0 0 1px var(--lm-control-border);
 }
 
 .lm-zerogpt-icon-wrap img {
@@ -141,6 +223,17 @@ h3 {
   }
 
   .print-sheet {
+    --lm-canvas: #fefcfd;
+    --lm-surface: #ffffff;
+    --lm-surface-raised: #f8f2f6;
+    --lm-hairline: #eadfe5;
+    --lm-control-border: #6d6068;
+    --lm-primary-text: #151115;
+    --lm-muted-text: #5e4d57;
+    --lm-accent: #85587d;
+    --lm-accent-hover: #7e4e68;
+    --lm-accent-foreground: #ffffff;
+    --lm-accent-soft: rgba(133, 88, 125, 0.1);
     position: static !important;
     width: 100% !important;
     max-width: none !important;
@@ -166,10 +259,10 @@ input:-webkit-autofill:focus,
 input:-webkit-autofill:active,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
-  -webkit-text-fill-color: #1a1318;
-  caret-color: #1a1318;
-  border-color: rgba(226, 180, 204, 0.25);
+  -webkit-box-shadow: 0 0 0 1000px var(--lm-surface) inset;
+  -webkit-text-fill-color: var(--lm-primary-text);
+  caret-color: var(--lm-primary-text);
+  border-color: var(--lm-hairline);
   transition: background-color 9999s ease-out 0s;
 }
 
@@ -179,8 +272,8 @@ select:-webkit-autofill {
 .dark input:-webkit-autofill:active,
 .dark textarea:-webkit-autofill,
 .dark select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #261c26 inset;
-  -webkit-text-fill-color: #f8f2f6;
-  caret-color: #f8f2f6;
-  border-color: rgba(226, 180, 204, 0.25);
+  -webkit-box-shadow: 0 0 0 1000px var(--lm-surface) inset;
+  -webkit-text-fill-color: var(--lm-primary-text);
+  caret-color: var(--lm-primary-text);
+  border-color: var(--lm-hairline);
 }

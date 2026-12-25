@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
+import { copyText } from "@/lib/clipboard";
 import { formatCurrency, formatDate, formatRelative } from "@/lib/format";
 import {
   ensureCollabCode,
@@ -12,7 +13,6 @@ import {
   initialsOf,
   listAttachableInvoices,
   listAttachableNotes,
-  listAttachableOffers,
   listAttachableTasks,
   loadCollabMessages,
   loadCollabThreadMeta,
@@ -31,7 +31,6 @@ import {
   type CollabPartner,
   type CollabThread,
   type TaskAttachment,
-  type OfferAttachment,
   type NoteAttachment,
 } from "@/lib/collab";
 import { rawReason } from "@/app/components/FeedbackBanner";
@@ -51,19 +50,17 @@ import {
 } from "@/app/dashboard/CollabDockContext";
 
 type Section = "chats" | "new" | "thread";
-type AttachTab = "invoice" | "task" | "offer" | "note";
+type AttachTab = "invoice" | "task" | "note";
 
 const ATTACH_TABS: { id: AttachTab; key: string }[] = [
   { id: "invoice", key: "invoice" },
   { id: "task", key: "att_task" },
-  { id: "offer", key: "att_offer" },
   { id: "note", key: "att_note" },
 ];
 
 type PickerItem =
   | AttachableInvoice
   | TaskAttachment
-  | OfferAttachment
   | NoteAttachment;
 
 function SendIcon() {
@@ -385,7 +382,6 @@ export default function CollabChatPanel({
         let items: PickerItem[];
         if (tab === "invoice") items = await listAttachableInvoices(workspaceId);
         else if (tab === "task") items = await listAttachableTasks(workspaceId);
-        else if (tab === "offer") items = await listAttachableOffers(workspaceId);
         else items = await listAttachableNotes(workspaceId);
         setPickerItems((current) => ({ ...current, [tab]: items }));
       } catch (error) {
@@ -417,9 +413,6 @@ export default function CollabChatPanel({
     if (attachment.type === "task") {
       return t("att_shared_task", { title: attachment.title || "—" });
     }
-    if (attachment.type === "offer") {
-      return t("att_shared_offer", { title: attachment.title || "—" });
-    }
     return t("att_shared_note", { title: attachment.title || "—" });
   }
 
@@ -444,16 +437,6 @@ export default function CollabChatPanel({
         title: item.title,
         due_date: item.due_date,
         completed: item.completed,
-      });
-    } else if (item.type === "offer") {
-      setSelectedAttachment({
-        type: "offer",
-        id: item.id,
-        title: item.title,
-        category: item.category,
-        rate: item.rate,
-        status: item.status,
-        context: item.context,
       });
     } else {
       setSelectedAttachment({
@@ -592,14 +575,10 @@ export default function CollabChatPanel({
       setGuestTitle("");
       setGuestClientId("");
       setGuestClientOpen(false);
-      try {
-        await navigator.clipboard.writeText(
-          `${window.location.origin}/c/${room.room_code}`,
-        );
-      } catch {
-        /* clipboard may be blocked; room still created */
-      }
-      showToast(t("dock_copied"));
+      const copied = await copyText(
+        `${window.location.origin}/c/${room.room_code}`,
+      );
+      showToast(copied ? t("dock_copied") : t("saved"));
       setGuestRoom(room);
     } catch (error) {
       console.error("[guest-chat] create room failed", error);
@@ -626,24 +605,25 @@ export default function CollabChatPanel({
 
   async function copyInvite() {
     if (!myCode) return;
-    try {
-      await navigator.clipboard.writeText(`${origin}/dashboard/hub?join=${myCode}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch (error) {
-      setInviteError(rawReason(error));
+    const copied = await copyText(`${origin}/dashboard/hub?join=${myCode}`);
+    if (!copied) {
+      setInviteError(t("err_save"));
+      return;
     }
+    setInviteError(null);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
   }
 
   const subTabClass = (active: boolean) =>
-    `rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors duration-200 ${
+    `rounded-control px-2.5 py-1 text-[11px] font-semibold transition-colors duration-200 ${
       active
-        ? "bg-[#E2B4CC] text-[#120D12]"
-        : "text-[#151115]/80 hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100"
+        ? "bg-accent text-accent-foreground"
+        : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
     }`;
 
   const inputClass =
-    "h-9 min-w-0 flex-1 rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3 text-xs text-[#151115] placeholder:text-[#7E4E68]/70 transition-colors duration-200 focus:border-[#7E4E68] focus:outline-none dark:bg-[#120D12] dark:text-[#F8F2F6] dark:placeholder:text-white/60";
+    "h-9 min-w-0 flex-1 rounded-control border border-hairline bg-surface px-3 text-xs text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:border-accent focus:outline-none";
 
   function rolePill(businessType: string | null) {
     const key = roleKey(businessType);
@@ -662,14 +642,14 @@ export default function CollabChatPanel({
       return (
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center justify-between gap-2">
-            <span className="truncate font-mono text-[11px] font-semibold tabular-nums text-[#151115] dark:text-[#F8F2F6]">
+            <span className="truncate font-mono text-[11px] font-semibold tabular-nums text-primary-text">
               {item.number ?? "—"}
             </span>
-            <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+            <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-text">
               {formatCurrency(item.amount, locale)}
             </span>
           </span>
-          <span className="flex items-center justify-between gap-2 text-[10px] text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+          <span className="flex items-center justify-between gap-2 text-[10px] text-muted-text">
             <span className="truncate">{item.clientName ?? "—"}</span>
             <span className="shrink-0">{t(statusKey(item.status))}</span>
           </span>
@@ -679,42 +659,23 @@ export default function CollabChatPanel({
     if (item.type === "task") {
       return (
         <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-          <span className="truncate text-[11px] text-[#151115] dark:text-[#F8F2F6]">
+          <span className="truncate text-[11px] text-primary-text">
             {item.title || "—"}
           </span>
-          <span className="shrink-0 font-mono text-[10px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+          <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted-text">
             {item.due_date ? formatDate(item.due_date, locale) : ""}
             {item.completed ? " ✓" : ""}
           </span>
         </span>
       );
     }
-    if (item.type === "offer") {
-      return (
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex items-center justify-between gap-2">
-            <span className="truncate text-[11px] font-semibold text-[#151115] dark:text-[#F8F2F6]">
-              {item.title || "—"}
-            </span>
-            <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
-              {formatCurrency(item.rate, locale)}
-            </span>
-          </span>
-          {(item.category || item.context) && (
-            <span className="truncate text-[10px] text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
-              {[item.category, item.context].filter(Boolean).join(" · ")}
-            </span>
-          )}
-        </span>
-      );
-    }
     return (
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[11px] font-semibold text-[#151115] dark:text-[#F8F2F6]">
+        <span className="truncate text-[11px] font-semibold text-primary-text">
           {item.title || "—"}
         </span>
         {item.content && (
-          <span className="truncate text-[10px] text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+          <span className="truncate text-[10px] text-muted-text">
             {item.content}
           </span>
         )}
@@ -750,7 +711,7 @@ export default function CollabChatPanel({
       ) : section === "thread" && activeThread ? (
         <>
           <div
-            className="flex items-center gap-2 border-b border-[#E2B4CC]/25 px-3 py-2"
+            className="flex items-center gap-2 border-b border-hairline px-3 py-2"
             onContextMenu={(event) => {
               if (!activeThread.partner?.id) return;
               event.preventDefault();
@@ -765,19 +726,19 @@ export default function CollabChatPanel({
                 void refreshThreads();
               }}
               aria-label={t("back")}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-accent transition-colors duration-200 hover:bg-accent-soft"
             >
               ←
             </button>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#85587D]/15 text-xs font-bold text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
               {initialsOf(displayNameOf(activeThread.partner))}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+              <p className="truncate text-xs font-semibold text-primary-text">
                 {displayNameOf(activeThread.partner)}
                 {activeThread.partner?.id &&
                   nicknameMap[activeThread.partner.id] && (
-                    <span className="ms-1 text-[10px] font-normal text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                    <span className="ms-1 text-[10px] font-normal text-muted-text">
                       {t("nickname_real_caption", {
                         name: realNameOf(activeThread.partner),
                       })}
@@ -785,7 +746,7 @@ export default function CollabChatPanel({
                   )}
               </p>
               {activeThread.partner?.business_type && (
-                <span className="mt-0.5 inline-flex rounded-full border border-[#E2B4CC]/40 px-1.5 py-0.5 text-[10px] text-[#7E4E68] dark:text-[#E2B4CC]">
+                <span className="mt-0.5 inline-flex rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent">
                   {rolePill(activeThread.partner.business_type)}
                 </span>
               )}
@@ -796,7 +757,7 @@ export default function CollabChatPanel({
                 onClick={() => setNicknameTarget(activeThread.partner)}
                 aria-label={t("nickname_set")}
                 title={t("nickname_set")}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#C4B0BC] dark:opacity-100"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-accent transition-colors duration-200 hover:bg-accent-soft"
               >
                 <MoreVerticalIcon />
               </button>
@@ -806,20 +767,20 @@ export default function CollabChatPanel({
           <div className="max-h-[46vh] min-h-28 flex-1 space-y-2 overflow-y-auto p-3">
             {messagesLoading ? (
               <div className="space-y-2">
-                <div className="h-9 w-2/3 animate-pulse rounded-xl bg-[#E2B4CC]/15" />
-                <div className="ms-auto h-9 w-1/2 animate-pulse rounded-xl bg-[#E2B4CC]/15" />
+                <div className="h-9 w-2/3 animate-pulse rounded-card bg-accent-soft" />
+                <div className="ms-auto h-9 w-1/2 animate-pulse rounded-card bg-accent-soft" />
               </div>
             ) : messages.length === 0 ? (
-              <p className="px-1 py-6 text-center text-xs text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+              <p className="px-1 py-6 text-center text-xs text-muted-text">
                 {t("dock_no_messages")}
               </p>
             ) : (
               messages.map((message) => {
                 const mine = message.sender_id === meId;
-                const bubble = `max-w-[84%] rounded-xl px-3 py-2 text-xs leading-5 ${
+                const bubble = `max-w-[84%] rounded-card px-3 py-2 text-xs leading-5 ${
                   mine
-                    ? "ms-auto bg-[#E2B4CC] text-[#120D12]"
-                    : "bg-[#F8F4F7] text-[#151115] dark:bg-[#271D27] dark:text-[#F8F2F6]"
+                    ? "ms-auto bg-accent text-accent-foreground"
+                    : "bg-canvas text-primary-text"
                 }`;
                 if (message.attachment) {
                   return (
@@ -843,8 +804,8 @@ export default function CollabChatPanel({
                       <p
                         className={`font-mono text-[10px] tabular-nums ${
                           mine
-                            ? "text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100"
-                            : "text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100"
+                            ? "text-muted-text"
+                            : "text-muted-text"
                         }`}
                       >
                         {formatRelative(message.created_at, locale)}
@@ -858,8 +819,8 @@ export default function CollabChatPanel({
                     <p
                       className={`mt-1 font-mono text-[10px] tabular-nums ${
                         mine
-                          ? "text-[#120D12]/70"
-                          : "text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100"
+                          ? "text-accent-foreground"
+                          : "text-muted-text"
                       }`}
                     >
                       {formatRelative(message.created_at, locale)}
@@ -872,7 +833,7 @@ export default function CollabChatPanel({
           </div>
 
           {messagesError && (
-            <p className="mx-3 mb-1 break-all font-mono text-[10px] text-red-600 dark:text-red-400">
+            <p className="mx-3 mb-1 break-all font-mono text-[10px] text-red-700 dark:text-red-400">
               {messagesError}
             </p>
           )}
@@ -881,15 +842,15 @@ export default function CollabChatPanel({
             <div
               role="status"
               aria-live="polite"
-              className="mx-3 mb-1 rounded-md border border-[#E2B4CC]/40 bg-[#F8F4F7] px-2.5 py-1.5 text-[11px] text-[#151115] dark:bg-[#261C26] dark:text-[#F8F2F6]"
+              className="mx-3 mb-1 rounded-control border border-hairline bg-canvas px-2.5 py-1.5 text-[11px] text-primary-text"
             >
               {toast.message}
             </div>
           )}
 
-          <div className="relative border-t border-[#E2B4CC]/25">
+          <div className="relative border-t border-hairline">
             {pickerOpen && (
-              <div className="absolute bottom-full start-2 end-2 z-10 mb-1 rounded-xl border border-[#E2B4CC]/30 bg-[#FFFFFF] p-2 shadow-2xl dark:bg-[#1E161E]">
+              <div className="absolute bottom-full start-2 end-2 z-10 mb-1 rounded-card border border-hairline bg-surface p-2">
                 <div className="flex items-center gap-1">
                   {ATTACH_TABS.map((tab) => (
                     <button
@@ -905,24 +866,24 @@ export default function CollabChatPanel({
                 <div className="mt-2 max-h-56 overflow-y-auto">
                   {pickerLoading ? (
                     <div className="space-y-1.5 p-1">
-                      <div className="h-8 animate-pulse rounded-md bg-[#E2B4CC]/15" />
-                      <div className="h-8 animate-pulse rounded-md bg-[#E2B4CC]/15" />
+                      <div className="h-8 animate-pulse rounded-control bg-accent-soft" />
+                      <div className="h-8 animate-pulse rounded-control bg-accent-soft" />
                     </div>
                   ) : pickerError ? (
                     <div className="p-1">
-                      <p className="break-all font-mono text-[10px] text-red-600 dark:text-red-400">
+                      <p className="break-all font-mono text-[10px] text-red-700 dark:text-red-400">
                         {pickerError}
                       </p>
                       <button
                         type="button"
                         onClick={() => void loadPicker(pickerTab)}
-                        className="mt-1.5 rounded-md border border-[#E2B4CC]/40 px-2 py-1 text-[11px] font-semibold text-[#7E4E68] dark:text-[#E2B4CC]"
+                        className="mt-1.5 rounded-control px-2 py-1 text-[11px] font-semibold text-accent"
                       >
                         {t("retry")}
                       </button>
                     </div>
                   ) : (pickerItems[pickerTab] ?? []).length === 0 ? (
-                    <p className="px-2 py-3 text-center text-[11px] text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                    <p className="px-2 py-3 text-center text-[11px] text-muted-text">
                       {t("att_empty")}
                     </p>
                   ) : (
@@ -932,7 +893,7 @@ export default function CollabChatPanel({
                           <button
                             type="button"
                             onClick={() => pickItem(item)}
-                            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors duration-200 hover:bg-[#E2B4CC]/10"
+                            className="flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left transition-colors duration-200 hover:bg-accent-soft"
                           >
                             {renderPickerRow(item)}
                           </button>
@@ -946,7 +907,7 @@ export default function CollabChatPanel({
 
             {selectedAttachment && (
               <div className="flex items-center justify-between gap-2 px-2.5 pt-2">
-                <span className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-[#E2B4CC]/30 bg-[#F8F4F7] px-2 py-1 text-[11px] text-[#151115] dark:bg-[#261C26] dark:text-[#F8F2F6]">
+                <span className="inline-flex min-w-0 items-center gap-1.5 rounded-control border border-hairline bg-canvas px-2 py-1 text-[11px] text-primary-text">
                   <PaperclipIcon />
                   <span className="truncate">{summaryOf(selectedAttachment)}</span>
                 </span>
@@ -954,7 +915,7 @@ export default function CollabChatPanel({
                   type="button"
                   onClick={() => setSelectedAttachment(null)}
                   aria-label={t("att_remove")}
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text"
                 >
                   ×
                 </button>
@@ -974,7 +935,7 @@ export default function CollabChatPanel({
                 }}
                 aria-label={t("att_attach")}
                 aria-expanded={pickerOpen}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] text-[#7E4E68] transition-colors duration-200 hover:border-[#E2B4CC]/60 dark:bg-[#261C26] dark:text-[#E2B4CC]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-surface text-accent transition-colors duration-200 hover:bg-accent-soft"
               >
                 <PlusIcon />
               </button>
@@ -988,7 +949,7 @@ export default function CollabChatPanel({
               <button
                 type="submit"
                 disabled={sending || (!text.trim() && !selectedAttachment)}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-[#E2B4CC] px-3 text-xs font-semibold text-[#120D12] transition-colors duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control bg-accent px-3 text-xs font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <SendIcon />
                 {t("dock_send")}
@@ -998,7 +959,7 @@ export default function CollabChatPanel({
         </>
       ) : (
         <>
-          <div className="flex items-center gap-1 border-b border-[#E2B4CC]/25 px-3 py-2">
+          <div className="flex items-center gap-1 border-b border-hairline px-3 py-2">
             <button
               type="button"
               onClick={() => {
@@ -1026,27 +987,27 @@ export default function CollabChatPanel({
             <div className="max-h-[52vh] min-h-28 flex-1 overflow-y-auto p-2">
               {threadsLoading ? (
                 <div className="space-y-2 p-1">
-                  <div className="h-12 animate-pulse rounded-lg bg-[#E2B4CC]/15" />
-                  <div className="h-12 animate-pulse rounded-lg bg-[#E2B4CC]/15" />
+                  <div className="h-12 animate-pulse rounded-control bg-accent-soft" />
+                  <div className="h-12 animate-pulse rounded-control bg-accent-soft" />
                 </div>
               ) : threadsError ? (
                 <div className="flex flex-col items-start gap-2 p-2">
-                  <p className="text-xs text-red-600 dark:text-red-400">
+                  <p className="text-xs text-red-700 dark:text-red-400">
                     {t("err_load")}
                   </p>
-                  <p className="break-all font-mono text-[10px] opacity-75">
+                  <p className="break-all font-mono text-[10px] text-muted-text">
                     {threadsError}
                   </p>
                   <button
                     type="button"
                     onClick={() => void refreshThreads()}
-                    className="rounded-md border border-[#E2B4CC]/40 px-3 py-1 text-xs font-semibold text-[#7E4E68] dark:text-[#E2B4CC]"
+                    className="rounded-control px-3 py-1 text-xs font-semibold text-accent"
                   >
                     {t("retry")}
                   </button>
                 </div>
               ) : threads.length === 0 && guestRooms.length === 0 ? (
-                <p className="px-2 py-6 text-center text-xs leading-5 text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                <p className="px-2 py-6 text-center text-xs leading-5 text-muted-text">
                   {t("dock_no_chats")}
                 </p>
               ) : (
@@ -1054,7 +1015,7 @@ export default function CollabChatPanel({
                   {guestRooms.map((room) => (
                     <li
                       key={`guest-${room.id}`}
-                      className="rounded-lg transition-colors duration-200 hover:bg-[#E2B4CC]/10"
+                      className="rounded-control transition-colors duration-200 hover:bg-accent-soft"
                     >
                       <div className="flex items-center gap-1 px-2 py-2">
                         <button
@@ -1062,19 +1023,19 @@ export default function CollabChatPanel({
                           onClick={() => setGuestRoom(room)}
                           className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#85587D]/15 text-xs font-bold text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
                             #
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-1.5">
-                              <span className="truncate text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+                              <span className="truncate text-xs font-semibold text-primary-text">
                                 {room.title || room.room_code}
                               </span>
-                              <span className="shrink-0 rounded-full border border-[#E2B4CC]/40 px-1.5 py-0.5 text-[10px] text-[#7E4E68] dark:text-[#E2B4CC]">
+                              <span className="shrink-0 rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent">
                                 {t("temp_chat_pill", { code: room.room_code })}
                               </span>
                             </span>
-                            <span className="mt-0.5 block truncate text-[11px] text-[#151115]/80 dark:text-white/75">
+                            <span className="mt-0.5 block truncate text-[11px] text-muted-text">
                               {room.is_active
                                 ? room.last_message_text || t("dock_no_messages")
                                 : t("room_closed")}
@@ -1090,27 +1051,27 @@ export default function CollabChatPanel({
                           }
                           aria-label={t("delete")}
                           aria-expanded={confirmDeleteGuestId === room.id}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[#7E4E68] transition-colors duration-200 hover:bg-red-500/10 sm:h-8 sm:w-8 dark:text-[#C4B0BC] dark:opacity-100"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-red-500/10 sm:h-8 sm:w-8"
                         >
                           <TrashIcon />
                         </button>
                       </div>
                       {confirmDeleteGuestId === room.id && (
-                        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-[#E2B4CC]/20 px-2 pb-2 pt-1.5">
-                          <span className="me-auto text-[10px] font-semibold text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-hairline px-2 pb-2 pt-1.5">
+                          <span className="me-auto text-[10px] font-semibold text-muted-text">
                             {t("delete_forever_q")}
                           </span>
                           <button
                             type="button"
                             onClick={() => void deleteGuestChatRoom(room.id)}
-                            className="inline-flex min-h-11 items-center rounded-md bg-red-500/15 px-2.5 py-1 text-[11px] font-semibold text-red-600 transition-colors duration-200 hover:bg-red-500/20 sm:min-h-0 dark:text-red-400"
+                            className="inline-flex min-h-11 items-center rounded-control bg-red-500/15 px-2.5 py-1 text-[11px] font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/20 sm:min-h-0 dark:text-red-400"
                           >
                             {t("confirm")}
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteGuestId(null)}
-                            className="inline-flex min-h-11 items-center rounded-md border border-[#E2B4CC]/40 px-2.5 py-1 text-[11px] font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 sm:min-h-0 dark:text-[#E2B4CC]"
+                            className="inline-flex min-h-11 items-center rounded-control px-2.5 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:min-h-0"
                           >
                             {t("cancel")}
                           </button>
@@ -1127,27 +1088,27 @@ export default function CollabChatPanel({
                         setNicknameTarget(thread.partner);
                       }}
                     >
-                      <div className="flex items-center gap-1 rounded-lg transition-colors duration-200 hover:bg-[#E2B4CC]/10">
+                      <div className="flex items-center gap-1 rounded-control transition-colors duration-200 hover:bg-accent-soft">
                         <button
                           type="button"
                           onClick={() => void openThread(thread)}
                           className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-2 text-left"
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#85587D]/15 text-xs font-bold text-[#7E4E68] dark:bg-[#E2B4CC]/15 dark:text-[#E2B4CC]">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
                             {initialsOf(displayNameOf(thread.partner))}
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-1.5">
-                              <span className="truncate text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+                              <span className="truncate text-xs font-semibold text-primary-text">
                                 {displayNameOf(thread.partner)}
                               </span>
                               {thread.partner?.business_type && (
-                                <span className="shrink-0 rounded-full border border-[#E2B4CC]/40 px-1.5 py-0.5 text-[10px] text-[#7E4E68] dark:text-[#E2B4CC]">
+                                <span className="shrink-0 rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent">
                                   {rolePill(thread.partner.business_type)}
                                 </span>
                               )}
                               {(unreadByThread[thread.id] ?? 0) > 0 && (
-                                <span className="ms-auto inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-[#E2B4CC] px-1 font-mono text-[9px] font-bold tabular-nums text-[#120D12]">
+                                <span className="ms-auto inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-accent px-1 font-mono text-[9px] font-bold tabular-nums text-accent-foreground">
                                   {unreadByThread[thread.id] > 99
                                     ? "99+"
                                     : unreadByThread[thread.id]}
@@ -1156,12 +1117,12 @@ export default function CollabChatPanel({
                               <span
                                 className={`${
                                   (unreadByThread[thread.id] ?? 0) > 0 ? "" : "ms-auto"
-                                } shrink-0 font-mono text-[10px] tabular-nums text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100`}
+                                } shrink-0 font-mono text-[10px] tabular-nums text-muted-text`}
                               >
                                 {formatRelative(thread.lastActivity, locale)}
                               </span>
                             </span>
-                            <span className="mt-0.5 block truncate text-[11px] text-[#151115]/80 dark:text-white/75">
+                            <span className="mt-0.5 block truncate text-[11px] text-muted-text">
                               {thread.lastMessage?.body ||
                                 thread.lastMessageText ||
                                 t("dock_no_messages")}
@@ -1177,7 +1138,7 @@ export default function CollabChatPanel({
                             }}
                             aria-label={t("nickname_set")}
                             title={t("nickname_set")}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 sm:h-8 sm:w-8 dark:text-[#C4B0BC] dark:opacity-100"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-accent transition-colors duration-200 hover:bg-accent-soft sm:h-8 sm:w-8"
                           >
                             <MoreVerticalIcon />
                           </button>
@@ -1191,7 +1152,7 @@ export default function CollabChatPanel({
           ) : (
             <div className="flex min-h-0 max-h-[75vh] flex-1 flex-col gap-4 overflow-y-auto p-3 pb-6">
               <div>
-                <p className="text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+                <p className="text-xs font-semibold text-primary-text">
                   {t("dock_lookup_label")}
                 </p>
                 <form
@@ -1208,23 +1169,23 @@ export default function CollabChatPanel({
                   <button
                     type="submit"
                     disabled={lookupBusy || !lookupValue.trim()}
-                    className="h-9 shrink-0 rounded-md bg-[#E2B4CC] px-3 text-xs font-semibold text-[#120D12] transition-colors duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-9 shrink-0 rounded-control bg-accent px-3 text-xs font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {t("search")}
                   </button>
                 </form>
                 {lookupError && (
-                  <p className="mt-2 break-all font-mono text-[10px] text-red-600 dark:text-red-400">
+                  <p className="mt-2 break-all font-mono text-[10px] text-red-700 dark:text-red-400">
                     {lookupError}
                   </p>
                 )}
-                <p className="mt-1.5 text-[10px] text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                <p className="mt-1.5 text-[10px] text-muted-text">
                   {t("join_by_code")}: {t("join_code_ph")}
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#E2B4CC]/25 bg-[#F8F4F7] p-3 dark:bg-[#120D12]">
-                <p className="text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+              <div className="rounded-control border border-hairline bg-canvas p-3">
+                <p className="text-xs font-semibold text-primary-text">
                   {t("dock_invite_title")}
                 </p>
                 {myCode ? (
@@ -1240,35 +1201,35 @@ export default function CollabChatPanel({
                       <button
                         type="button"
                         onClick={() => void copyInvite()}
-                        className="h-9 shrink-0 rounded-md border border-[#E2B4CC]/40 px-3 text-xs font-semibold text-[#7E4E68] transition-colors duration-200 hover:bg-[#E2B4CC]/10 dark:text-[#E2B4CC]"
+                        className="h-9 shrink-0 rounded-control px-3 text-xs font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft"
                       >
                         {copied ? t("dock_copied") : t("dock_copy_link")}
                       </button>
                     </div>
-                    <p className="mt-2 font-mono text-[11px] font-semibold tracking-wider text-[#7E4E68] tabular-nums dark:text-[#E2B4CC]">
+                    <p className="mt-2 font-mono text-[11px] font-semibold tracking-wider text-accent tabular-nums">
                       {myCode}
                     </p>
                   </>
                 ) : (
-                  <p className="mt-2 text-[11px] text-[#7E4E68] dark:text-[#C4B0BC] dark:opacity-100">
+                  <p className="mt-2 text-[11px] text-muted-text">
                     {inviteError ?? t("dock_invite_unavailable")}
                   </p>
                 )}
                 {inviteError && myCode && (
-                  <p className="mt-2 break-all font-mono text-[10px] text-red-600 dark:text-red-400">
+                  <p className="mt-2 break-all font-mono text-[10px] text-red-700 dark:text-red-400">
                     {inviteError}
                   </p>
                 )}
                 <Link
                   href="/dashboard/hub"
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#7E4E68] underline-offset-4 transition-colors duration-200 hover:underline dark:text-[#E2B4CC]"
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-accent underline-offset-4 transition-colors duration-200 hover:underline"
                 >
                   {t("dock_open_hub")} →
                 </Link>
               </div>
 
-              <div className="rounded-lg border border-[#E2B4CC]/25 bg-[#F8F4F7] p-3 dark:bg-[#120D12]">
-                <p className="text-xs font-semibold text-[#151115] dark:text-[#F8F2F6]">
+              <div className="rounded-control border border-hairline bg-canvas p-3">
+                <p className="text-xs font-semibold text-primary-text">
                   {t("new_guest_chat")}
                 </p>
                 <input
@@ -1287,7 +1248,7 @@ export default function CollabChatPanel({
                     onClick={() => setGuestClientOpen((current) => !current)}
                     aria-haspopup="listbox"
                     aria-expanded={guestClientOpen}
-                    className="flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-[#E2B4CC]/25 bg-[#FFFFFF] px-3 text-xs text-[#151115] transition-colors duration-200 hover:border-[#E2B4CC]/60 dark:bg-[#261C26] dark:text-[#F8F2F6]"
+                    className="flex h-9 w-full items-center justify-between gap-2 rounded-control border border-hairline bg-surface px-3 text-xs text-primary-text transition-colors duration-200 hover:border-accent"
                   >
                     <span className="truncate">
                       {clients.find((client) => client.id === guestClientId)?.name ??
@@ -1298,7 +1259,7 @@ export default function CollabChatPanel({
                     </span>
                   </button>
                   {guestClientOpen && (
-                    <ul className="absolute inset-x-0 bottom-full z-50 mb-1.5 max-h-40 overflow-y-auto rounded-xl border border-[#E2B4CC]/30 bg-[#FFFFFF] p-1 shadow-xl dark:bg-[#1E161E]">
+                    <ul className="absolute inset-x-0 bottom-full z-50 mb-1.5 max-h-40 overflow-y-auto rounded-card border border-hairline bg-surface p-1">
                       <li>
                         <button
                           type="button"
@@ -1306,7 +1267,7 @@ export default function CollabChatPanel({
                             setGuestClientId("");
                             setGuestClientOpen(false);
                           }}
-                          className="block w-full truncate rounded-md px-2 py-1.5 text-left text-xs text-[#151115] hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6]"
+                          className="block w-full truncate rounded-control px-2 py-1.5 text-left text-xs text-primary-text hover:bg-accent-soft"
                         >
                           {t("no_client")}
                         </button>
@@ -1319,7 +1280,7 @@ export default function CollabChatPanel({
                               setGuestClientId(client.id);
                               setGuestClientOpen(false);
                             }}
-                            className="block w-full truncate rounded-md px-2 py-1.5 text-left text-xs text-[#151115] hover:bg-[#E2B4CC]/10 dark:text-[#F8F2F6]"
+                            className="block w-full truncate rounded-control px-2 py-1.5 text-left text-xs text-primary-text hover:bg-accent-soft"
                           >
                             {client.name}
                           </button>
@@ -1329,7 +1290,7 @@ export default function CollabChatPanel({
                   )}
                 </div>
                 {guestError && (
-                  <p className="mt-2 break-all font-mono text-[10px] text-red-600 dark:text-red-400">
+                  <p className="mt-2 break-all font-mono text-[10px] text-red-700 dark:text-red-400">
                     {guestError}
                   </p>
                 )}
@@ -1337,7 +1298,7 @@ export default function CollabChatPanel({
                   type="button"
                   onClick={() => void createGuestChatRoom()}
                   disabled={guestCreating || !guestTitle.trim()}
-                  className="mt-2 h-9 w-full rounded-md bg-[#E2B4CC] px-3 text-xs font-semibold text-[#120D12] transition-colors duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-2 h-9 w-full rounded-control bg-accent px-3 text-xs font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {guestCreating ? t("loading") : t("create_room")}
                 </button>

@@ -134,12 +134,12 @@ export default function DatePicker({
 
   const triggerClass =
     variant === "pill"
-      ? `inline-flex items-center rounded-md border px-2.5 py-1 text-[11px] font-semibold tracking-widest transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#151115]/30 dark:focus:ring-[#120D11]/30 ${
+      ? `inline-flex items-center rounded-control border px-2.5 py-1 text-[11px] font-semibold tracking-widest transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-accent/30 ${
           selected
-            ? "border-[#151115]/40 text-[#151115] hover:border-[#151115] dark:border-[#D8A8D3]/40 dark:text-[#F8F4F7] dark:hover:border-[#120D11]"
-            : "border-[#E2D8E0] text-[#151115]/80 hover:border-[#151115] dark:border-[#4A2E46] dark:text-white/75 dark:hover:border-[#120D11]"
+            ? "border-accent/40 text-accent hover:border-accent"
+            : "border-hairline text-muted-text hover:border-accent hover:text-primary-text"
         }`
-      : "flex h-10 w-full items-center gap-2 rounded-lg border border-[#E2D8E0] bg-[#FFFFFF] px-3 text-left text-sm text-[#151115] transition-colors duration-200 hover:border-[#151115] focus:outline-none focus:ring-2 focus:ring-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:text-[#F8F4F7] dark:hover:border-[#120D11] dark:focus:ring-[#120D11]";
+      : "flex h-10 w-full items-center gap-2 rounded-control border border-hairline bg-surface px-3 text-left text-sm text-primary-text transition-colors duration-200 hover:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30";
 
   return (
     <div ref={wrapper} className="relative">
@@ -150,14 +150,14 @@ export default function DatePicker({
         className={triggerClass}
       >
         {variant === "field" && <CalendarIcon />}
-        <span className={selected ? "" : "opacity-60"}>
+        <span className={selected ? "" : "text-muted-text"}>
           {selected ? formatLabel(selected) : placeholderText}
         </span>
       </button>
 
       {open && (
         <div
-          className={`absolute z-50 mt-2 w-72 origin-top rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-4 shadow-2xl transition-all duration-200 dark:border-[#4A2E46] dark:bg-[#221C21] ${
+          className={`lm-card absolute z-50 mt-2 w-72 origin-top border border-hairline bg-surface p-4 transition-all duration-200 ${
             variant === "pill" ? "end-0" : "start-0"
           }`}
         >
@@ -172,11 +172,11 @@ export default function DatePicker({
                 )
               }
               aria-label={t("prev_month")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#151115] transition-colors duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+              className="flex h-8 w-8 items-center justify-center rounded-control text-primary-text transition-colors duration-200 hover:bg-accent-soft"
             >
               <Chevron dir="left" />
             </button>
-            <span className="text-sm font-semibold text-[#151115] dark:text-[#F8F4F7]">
+            <span className="text-sm font-semibold text-primary-text">
               {MONTHS[cursor.month]} {cursor.year}
             </span>
             <button
@@ -189,7 +189,7 @@ export default function DatePicker({
                 )
               }
               aria-label={t("next_month")}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#151115] transition-colors duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+              className="flex h-8 w-8 items-center justify-center rounded-control text-primary-text transition-colors duration-200 hover:bg-accent-soft"
             >
               <Chevron dir="right" />
             </button>
@@ -199,7 +199,7 @@ export default function DatePicker({
             {WEEKDAYS.map((day, index) => (
               <span
                 key={`${day}-${index}`}
-                className="flex h-8 items-center justify-center text-xs opacity-60"
+                className="flex h-8 items-center justify-center text-xs text-muted-text"
               >
                 {day}
               </span>
@@ -217,11 +217,11 @@ export default function DatePicker({
                     setOpen(false);
                     onPick?.();
                   }}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm transition-colors duration-200 ${
+                  className={`flex h-9 w-9 items-center justify-center rounded-control text-sm transition-colors duration-200 ${
                     isSelected
-                      ? "bg-[#85587D] font-semibold text-[#120D11] dark:bg-[#D8A8D3] dark:text-[#120D11]"
-                      : "text-[#151115] hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
-                  } ${isToday && !isSelected ? "ring-1 ring-[#151115] dark:ring-[#D8A8D3]" : ""}`}
+                      ? "bg-accent font-semibold text-accent-foreground"
+                      : "text-primary-text hover:bg-accent-soft"
+                  } ${isToday && !isSelected ? "ring-1 ring-accent" : ""}`}
                 >
                   {Number(cell.slice(8, 10))}
                 </button>
@@ -237,7 +237,7 @@ export default function DatePicker({
                 setOpen(false);
                 onPick?.();
               }}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#151115]/70 transition-colors duration-200 hover:bg-[#151115]/10 dark:text-white/75 dark:hover:bg-[#151115]/10"
+              className="rounded-control px-3 py-1.5 text-sm font-medium text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text"
             >
               {t("clear")}
             </button>
@@ -248,7 +248,7 @@ export default function DatePicker({
                 setOpen(false);
                 onPick?.();
               }}
-              className="rounded-lg px-3 py-1.5 text-sm font-semibold text-[#151115] transition-colors duration-200 hover:bg-[#151115]/10 dark:text-[#F8F4F7] dark:hover:bg-[#151115]/10"
+              className="rounded-control px-3 py-1.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft"
             >
               {t("today")}
             </button>

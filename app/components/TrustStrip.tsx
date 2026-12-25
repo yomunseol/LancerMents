@@ -52,15 +52,15 @@ export default function TrustStrip() {
   return (
     <section
       aria-label={STRIP_LABEL}
-      className={`mx-auto w-full max-w-5xl border-t px-6 py-16 ${BORDER}`}
+      className={`w-full border-t py-20 md:py-28 ${BORDER}`}
     >
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item) => (
           <div key={item.label} className="flex items-start gap-3">
-            <span className="mt-0.5 shrink-0 text-[#151115] dark:text-[#F8F4F7]">
+            <span className="mt-0.5 shrink-0 text-primary-text">
               {item.icon}
             </span>
-            <p className="text-sm leading-[1.6] text-[#151115]/80 dark:text-white/75">
+            <p className="text-sm leading-[1.6] text-muted-text">
               {item.label}
             </p>
           </div>

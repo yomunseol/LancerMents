@@ -12,7 +12,7 @@ import {
 export const metadata: Metadata = {
   title: "LancerMents Docs",
   description:
-    "Guides for the LancerMents workspace: setup, the Daily Grid, clients, invoices, calendar, analytics, the Organizer, and help.",
+    "Guides for the LancerMents workspace: setup, the Daily Grid, clients, invoices, calendar, analytics, and help.",
   openGraph: {
     title: "LancerMents Docs",
     description: "Guides for the LancerMents workspace.",
@@ -28,10 +28,10 @@ export default async function DocsIndexPage() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold tracking-tight text-[#1A1318] dark:text-[#F8F2F6]">
+      <h1 className="text-4xl font-semibold tracking-[-0.025em] text-primary-text">
         {t("docs_title")}
       </h1>
-      <p className="mt-3 text-base leading-7 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
+      <p className="mt-4 max-w-[68ch] text-lg leading-8 text-muted-text">
         {t("docs_sub")}
       </p>
 
@@ -44,10 +44,10 @@ export default async function DocsIndexPage() {
           return (
             <article
               key={category}
-              className="rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-6 transition-all duration-200 hover:border-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:hover:border-[#120D11]"
+              className="lm-card border border-hairline bg-surface p-6 transition-colors duration-200 hover:border-accent"
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1A1318]/10 text-[#1A1318] dark:bg-[#D8A8D3]/10 dark:text-[#F8F2F6]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent">
                   <svg
                     width="18"
                     height="18"
@@ -63,12 +63,12 @@ export default async function DocsIndexPage() {
                   </svg>
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-lg font-semibold text-[#1A1318] dark:text-[#F8F2F6]">
+                  <h2 className="text-lg font-semibold text-primary-text">
                     {CATEGORY_LABEL_KEYS[category]
                       ? t(CATEGORY_LABEL_KEYS[category])
                       : category}
                   </h2>
-                  <p className="mt-1 text-sm leading-6 text-[#5E4D57] dark:text-[#C4B0BC] dark:opacity-100">
+                  <p className="mt-1 text-sm leading-6 text-muted-text">
                     {CATEGORY_DESCRIPTION_KEYS[category]
                       ? t(CATEGORY_DESCRIPTION_KEYS[category])
                       : ""}
@@ -81,10 +81,10 @@ export default async function DocsIndexPage() {
                   <li key={doc.slug}>
                     <Link
                       href={`/docs/${doc.slug}`}
-                      className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm font-medium text-[#1A1318] transition-colors duration-200 hover:bg-[#1A1318]/10 hover:text-[#1A1318] dark:text-[#F8F2F6] dark:hover:bg-[#151115]/10 dark:hover:text-[#F8F2F6]"
+                      className="flex items-center justify-between gap-3 rounded-control px-2 py-1.5 text-sm font-medium text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent"
                     >
                       <span className="min-w-0 truncate">{docTitle(doc, t)}</span>
-                      <span aria-hidden="true" className="shrink-0 opacity-40">
+                      <span aria-hidden="true" className="shrink-0 text-accent">
                         →
                       </span>
                     </Link>
@@ -98,12 +98,12 @@ export default async function DocsIndexPage() {
 
       <Link
         href="/trust"
-        className="mt-10 flex items-center justify-between gap-3 rounded-2xl border border-[#E2D8E0] bg-[#FFFFFF] p-6 transition-all duration-200 hover:border-[#151115] dark:border-[#4A2E46] dark:bg-[#221C21] dark:hover:border-[#120D11]"
+        className="lm-card mt-10 flex items-center justify-between gap-3 border border-hairline bg-surface p-6 transition-colors duration-200 hover:border-accent"
       >
-        <span className="text-lg font-semibold text-[#1A1318] dark:text-[#F8F2F6]">
+        <span className="text-lg font-semibold text-primary-text">
           {t("trust_title")}
         </span>
-        <span aria-hidden="true" className="shrink-0 opacity-40">
+        <span aria-hidden="true" className="shrink-0 text-accent">
           →
         </span>
       </Link>
