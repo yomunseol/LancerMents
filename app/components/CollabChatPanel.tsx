@@ -578,7 +578,7 @@ export default function CollabChatPanel({
       const copied = await copyText(
         `${window.location.origin}/c/${room.room_code}`,
       );
-      showToast(copied ? t("dock_copied") : t("saved"));
+      showToast(copied ? t("dock_copied") : t("copy_failed"));
       setGuestRoom(room);
     } catch (error) {
       console.error("[guest-chat] create room failed", error);
@@ -607,7 +607,7 @@ export default function CollabChatPanel({
     if (!myCode) return;
     const copied = await copyText(`${origin}/dashboard/hub?join=${myCode}`);
     if (!copied) {
-      setInviteError(t("err_save"));
+      setInviteError(t("copy_failed"));
       return;
     }
     setInviteError(null);

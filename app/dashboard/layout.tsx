@@ -834,6 +834,7 @@ function DashboardMfaGate({ children }: { children: React.ReactNode }) {
 }
 
 const NAV_SHORTCUTS: { code: string; href: string }[] = [
+  { code: "Digit0", href: "/dashboard" },
   { code: "Digit1", href: "/dashboard/tasks" },
   { code: "Digit2", href: "/dashboard/timer" },
   { code: "Digit3", href: "/dashboard/clients" },
@@ -843,16 +844,20 @@ const NAV_SHORTCUTS: { code: string; href: string }[] = [
   { code: "Digit7", href: "/dashboard/hub" },
 ];
 
+function isEditableElement(element: Element | null): boolean {
+  if (!element) return false;
+  if (element.closest("input, textarea, select")) return true;
+  const editable = element.closest("[contenteditable]");
+  if (!editable) return false;
+  const value = editable.getAttribute("contenteditable");
+  return value === "" || value === "true" || value === "plaintext-only";
+}
+
 function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return (
-    tag === "INPUT" ||
-    tag === "TEXTAREA" ||
-    tag === "SELECT" ||
-    target.isContentEditable ||
-    Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
-  );
+  const targetElement = target instanceof Element ? target : null;
+  const activeElement =
+    typeof document !== "undefined" ? document.activeElement : null;
+  return isEditableElement(targetElement) || isEditableElement(activeElement);
 }
 
 function WorkspaceShortcuts() {
@@ -860,8 +865,12 @@ function WorkspaceShortcuts() {
   const { toggle, hydrated } = useTimer();
 
   useEffect(() => {
+    if (!isDesktop) return;
+
     function onKeyDown(event: KeyboardEvent) {
-      if (!event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        return;
+      }
       if (event.defaultPrevented || event.repeat || event.isComposing) return;
       if (isEditableTarget(event.target)) return;
 
@@ -1077,7 +1086,7 @@ export default function DashboardLayout({
     <WorkspaceProvider>
       <TimerProvider>
         <CollabDockProvider>
-          <WorkspaceShortcuts />
+          {isDesktop && <WorkspaceShortcuts />}
           <div className="min-h-screen bg-canvas text-primary-text transition-colors duration-300">
           <header
             className={`sticky top-0 z-40 flex h-14 items-center border-b border-hairline bg-surface/95 px-4 backdrop-blur-md lg:hidden ${

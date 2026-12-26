@@ -195,6 +195,7 @@
   "identity": "Identité",
   "plan": "Offre",
   "copy": "Copier",
+  "copy_failed": "Impossible de copier dans le presse-papiers.",
   "workspace_name": "Nom de l'espace",
   "search_docs": "Rechercher dans les docs",
   "search_docs_hint": "Rechercher dans les docs…",

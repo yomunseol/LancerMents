@@ -1,4 +1,6 @@
 use tauri::webview::{NewWindowResponse, WebviewWindowBuilder};
+#[cfg(target_os = "macos")]
+use tauri::menu::Menu;
 use tauri::{Manager, Url};
 
 // VERIFY: keep these in sync with the deployed URL in tauri.conf.json.
@@ -32,6 +34,12 @@ fn open_external(url: &Url) {
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
+            // macOS routes Cmd+C/V/X/A/Z through the native Edit menu. Set the
+            // default menu explicitly so its predefined Undo, Redo, Cut, Copy,
+            // Paste, and Select All items stay available in the webview window.
+            #[cfg(target_os = "macos")]
+            app.set_menu(Menu::default(app.handle())?)?;
+
             if cfg!(debug_assertions) {
                 app.handle().plugin(
                     tauri_plugin_log::Builder::default()

@@ -195,6 +195,7 @@
   "identity": "Identität",
   "plan": "Tarif",
   "copy": "Kopieren",
+  "copy_failed": "Kopieren in die Zwischenablage fehlgeschlagen.",
   "workspace_name": "Workspace-Name",
   "search_docs": "Docs durchsuchen",
   "search_docs_hint": "Docs durchsuchen…",

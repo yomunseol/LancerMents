@@ -242,7 +242,7 @@ export default function GuestChatPanel({
     const copied = await copyText(
       `${window.location.origin}/c/${room.room_code}`,
     );
-    onToast(copied ? t("dock_copied") : t("err_save"));
+    onToast(copied ? t("dock_copied") : t("copy_failed"));
   }
 
   async function toggleRoomActive() {

@@ -195,6 +195,7 @@
   "identity": "Identità",
   "plan": "Piano",
   "copy": "Copia",
+  "copy_failed": "Impossibile copiare negli appunti.",
   "workspace_name": "Nome dello spazio",
   "search_docs": "Cerca nella documentazione",
   "search_docs_hint": "Cerca nella documentazione…",

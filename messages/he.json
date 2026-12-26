@@ -195,6 +195,7 @@
   "identity": "זהות",
   "plan": "תוכנית",
   "copy": "העתק",
+  "copy_failed": "לא ניתן להעתיק ללוח.",
   "workspace_name": "שם סביבת העבודה",
   "search_docs": "חיפוש במסמכים",
   "search_docs_hint": "חיפוש במסמכים…",

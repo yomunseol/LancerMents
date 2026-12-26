@@ -296,7 +296,7 @@ function InvoicesContent() {
       setFb(
         copied
           ? { kind: "success", label: t("temp_link_copied") }
-          : { kind: "error", label: t("err_save"), raw: "Clipboard unavailable" },
+          : { kind: "error", label: t("copy_failed") },
       );
     } catch (shareError) {
       console.error("[invoices] temp link failed", shareError);

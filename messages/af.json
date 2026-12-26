@@ -195,6 +195,7 @@
   "identity": "Identiteit",
   "plan": "Plan",
   "copy": "Kopieer",
+  "copy_failed": "Kon nie na knipbord kopieer nie.",
   "workspace_name": "Werkspasnaam",
   "search_docs": "Soek in dokumentasie",
   "search_docs_hint": "Soek in dokumentasie…",

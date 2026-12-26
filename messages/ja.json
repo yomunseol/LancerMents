@@ -195,6 +195,7 @@
   "identity": "アイデンティティ",
   "plan": "プラン",
   "copy": "コピー",
+  "copy_failed": "クリップボードにコピーできませんでした。",
   "workspace_name": "ワークスペース名",
   "search_docs": "ドキュメントを検索",
   "search_docs_hint": "ドキュメントを検索…",

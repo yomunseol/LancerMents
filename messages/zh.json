@@ -195,6 +195,7 @@
   "identity": "身份",
   "plan": "计划",
   "copy": "复制",
+  "copy_failed": "无法复制到剪贴板。",
   "workspace_name": "工作区名称",
   "search_docs": "搜索文档",
   "search_docs_hint": "搜索文档…",

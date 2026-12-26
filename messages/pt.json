@@ -195,6 +195,7 @@
   "identity": "Identidade",
   "plan": "Plano",
   "copy": "Copiar",
+  "copy_failed": "Não foi possível copiar para a área de transferência.",
   "workspace_name": "Nome do espaço",
   "search_docs": "Buscar na documentação",
   "search_docs_hint": "Buscar na documentação…",

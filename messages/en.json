@@ -199,6 +199,7 @@
   "identity": "Identity",
   "plan": "Plan",
   "copy": "Copy",
+  "copy_failed": "Could not copy to clipboard.",
   "workspace_name": "Workspace name",
   "search_docs": "Search docs",
   "search_docs_hint": "Search docs…",

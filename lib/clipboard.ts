@@ -8,24 +8,52 @@ export async function copyText(text: string): Promise<boolean> {
     }
   }
 
-  if (typeof document === "undefined") return false;
+  if (typeof document === "undefined" || !document.body) return false;
 
+  const active = document.activeElement;
+  const previousFocus =
+    active instanceof HTMLElement && active !== document.body ? active : null;
+  const selection = document.getSelection();
+  const previousRange =
+    selection && selection.rangeCount > 0
+      ? selection.getRangeAt(0).cloneRange()
+      : null;
+
+  let textarea: HTMLTextAreaElement | null = null;
   try {
-    const textarea = document.createElement("textarea");
+    textarea = document.createElement("textarea");
     textarea.value = text;
     textarea.setAttribute("readonly", "");
+    textarea.setAttribute("aria-hidden", "true");
+    textarea.tabIndex = -1;
     textarea.style.position = "fixed";
     textarea.style.top = "-9999px";
     textarea.style.left = "-9999px";
+    textarea.style.width = "1px";
+    textarea.style.height = "1px";
     textarea.style.opacity = "0";
+    textarea.style.pointerEvents = "none";
     document.body.appendChild(textarea);
-    textarea.focus();
+    textarea.focus({ preventScroll: true });
     textarea.select();
     textarea.setSelectionRange(0, text.length);
-    const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return ok;
+    return document.execCommand("copy");
   } catch {
     return false;
+  } finally {
+    textarea?.remove();
+    if (previousFocus && document.contains(previousFocus)) {
+      previousFocus.focus({ preventScroll: true });
+    }
+    if (selection) {
+      selection.removeAllRanges();
+      if (previousRange) {
+        try {
+          selection.addRange(previousRange);
+        } catch {
+          /* the saved range can be stale after a re-render */
+        }
+      }
+    }
   }
 }

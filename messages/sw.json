@@ -195,6 +195,7 @@
   "identity": "Utambulisho",
   "plan": "Mpango",
   "copy": "Nakili",
+  "copy_failed": "Imeshindwa kunakili kwenye ubao wa kunakili.",
   "workspace_name": "Jina la nafasi",
   "search_docs": "Tafuta nyaraka",
   "search_docs_hint": "Tafuta nyaraka…",

@@ -195,6 +195,7 @@
   "identity": "신원",
   "plan": "플랜",
   "copy": "복사",
+  "copy_failed": "클립보드에 복사하지 못했습니다.",
   "workspace_name": "워크스페이스 이름",
   "search_docs": "문서 검색",
   "search_docs_hint": "문서 검색…",

@@ -195,6 +195,7 @@
   "identity": "Céannacht",
   "plan": "Plean",
   "copy": "Cóipeáil",
+  "copy_failed": "Níorbh fhéidir é a chóipeáil chuig an ghearrthaisce.",
   "workspace_name": "Ainm an spáis",
   "search_docs": "Cuardaigh na doiciméid",
   "search_docs_hint": "Cuardaigh na doiciméid…",

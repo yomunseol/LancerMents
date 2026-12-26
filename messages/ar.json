@@ -195,6 +195,7 @@
   "identity": "الهوية",
   "plan": "الخطة",
   "copy": "نسخ",
+  "copy_failed": "تعذر النسخ إلى الحافظة.",
   "workspace_name": "اسم مساحة العمل",
   "search_docs": "ابحث في الوثائق",
   "search_docs_hint": "ابحث في الوثائق…",

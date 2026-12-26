@@ -195,6 +195,7 @@
   "identity": "Identidad",
   "plan": "Plan",
   "copy": "Copiar",
+  "copy_failed": "No se pudo copiar al portapapeles.",
   "workspace_name": "Nombre del espacio",
   "search_docs": "Buscar en la documentación",
   "search_docs_hint": "Buscar en la documentación…",
