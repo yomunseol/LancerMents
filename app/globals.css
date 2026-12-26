@@ -110,6 +110,76 @@ body {
   .print-sheet table td {
     font-variant-numeric: tabular-nums;
   }
+
+  /* LancerMents hover/focus hint. Replaces the native title tooltip. */
+  .lm-tooltip[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    z-index: 60;
+    width: max-content;
+    max-width: min(var(--lm-tooltip-max, 16rem), calc(100vw - 2rem));
+    padding: 6px 10px;
+    border: 1px solid color-mix(in srgb, var(--lm-primary-text) 16%, transparent);
+    border-radius: var(--lm-radius-control);
+    background: var(--lm-primary-text);
+    color: var(--lm-canvas);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    font-style: normal;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-align: center;
+    text-transform: none;
+    white-space: normal;
+    box-shadow: 0 10px 24px -14px rgb(21 17 21 / 0.55);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, 4px);
+    transition: opacity 150ms ease, transform 150ms ease, visibility 0s linear 150ms;
+  }
+
+  .lm-tooltip[data-tooltip][data-tooltip-pos="bottom"]::after {
+    top: calc(100% + 8px);
+    bottom: auto;
+    transform: translate(-50%, -4px);
+  }
+
+  .lm-tooltip[data-tooltip][data-tooltip-align="end"]::after {
+    left: auto;
+    inset-inline-end: 0;
+    transform: translateY(4px);
+  }
+
+  .lm-tooltip[data-tooltip][data-tooltip-pos="bottom"][data-tooltip-align="end"]::after {
+    transform: translateY(-4px);
+  }
+
+  .lm-tooltip[data-tooltip]:hover::after,
+  .lm-tooltip[data-tooltip]:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition-delay: 0s;
+  }
+
+  .lm-tooltip[data-tooltip][data-tooltip-pos="bottom"]:hover::after,
+  .lm-tooltip[data-tooltip][data-tooltip-pos="bottom"]:focus-visible::after {
+    transform: translate(-50%, 0);
+  }
+
+  .lm-tooltip[data-tooltip][data-tooltip-align="end"]:hover::after,
+  .lm-tooltip[data-tooltip][data-tooltip-align="end"]:focus-visible::after {
+    transform: translateY(0);
+  }
+
+  .lm-tooltip[data-tooltip][aria-expanded="true"]::after {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 .lm-zerogpt-badge--mauve,
@@ -200,6 +270,11 @@ h3 {
 
 /* Printable invoice: hide the app shell, print only the sheet (no blank page). */
 @media print {
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
   body::before {
     display: none !important;
   }
@@ -209,6 +284,7 @@ h3 {
   }
 
   .print-portal {
+    display: block !important;
     position: static !important;
     inset: auto !important;
     overflow: visible !important;
@@ -216,6 +292,13 @@ h3 {
     background: #ffffff !important;
     padding: 0 !important;
     margin: 0 !important;
+  }
+
+  .print-portal > * {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .print-toolbar {
@@ -239,9 +322,12 @@ h3 {
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
     background: #ffffff !important;
     color: #1a1318 !important;
     box-shadow: none !important;
+    overflow: visible !important;
     break-inside: avoid;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

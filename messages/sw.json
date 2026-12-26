@@ -256,6 +256,10 @@
     "start": "Anza kipima muda",
     "pause": "Simamisha kipima muda",
     "reset": "Weka upya",
+    "startHint": "Bofya kuanza kipima muda",
+    "pauseHint": "Bofya kusimamisha kipima muda",
+    "resetHint": "Weka upya kipima muda hadi sifuri",
+    "sidebarHint": "Fungua kipima muda kinachoendelea",
     "billable": "Kipima muda · {client}",
     "billable_idle": "Kipima muda"
   },

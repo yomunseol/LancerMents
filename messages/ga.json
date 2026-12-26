@@ -256,6 +256,10 @@
     "start": "Tosaigh an t-amadóir",
     "pause": "Cuir an t-amadóir ar sos",
     "reset": "Athshocraigh",
+    "startHint": "Cliceáil chun an t-amadóir a thosú",
+    "pauseHint": "Cliceáil chun an t-amadóir a chur ar sos",
+    "resetHint": "Athshocraigh an t-amadóir go nialas",
+    "sidebarHint": "Oscail an t-amadóir atá ag rith",
     "billable": "Amadóir · {client}",
     "billable_idle": "Amadóir"
   },

@@ -55,6 +55,7 @@ export default function SelectMenu({
   options,
   onChange,
   label,
+  tooltip,
   disabled,
 }: {
   id?: string;
@@ -62,6 +63,7 @@ export default function SelectMenu({
   options: SelectMenuOption[];
   onChange: (value: string) => void;
   label: string;
+  tooltip?: string;
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -185,8 +187,10 @@ export default function SelectMenu({
         aria-expanded={open}
         aria-controls={listboxId}
         aria-label={`${label}: ${selected?.label ?? ""}`}
+        data-tooltip={tooltip}
+        data-tooltip-pos="bottom"
         disabled={disabled}
-        className={`flex w-full items-center justify-between gap-3 rounded-control border border-hairline bg-surface px-4 py-3 text-left text-sm text-primary-text transition-colors duration-200 hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
+        className={`lm-tooltip relative flex w-full items-center justify-between gap-3 rounded-control border border-hairline bg-surface px-4 py-3 text-left text-sm text-primary-text transition-colors duration-200 hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
       >
         <span className="min-w-0 truncate">{selected?.label ?? ""}</span>
         <Chevron open={open} />

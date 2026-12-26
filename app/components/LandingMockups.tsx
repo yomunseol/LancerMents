@@ -111,8 +111,9 @@ export function DemoChatProvider({ children }: { children: ReactNode }) {
       const body = raw.trim();
       if (!body) return;
       const time = new Date().toLocaleTimeString(intlLocale(locale), {
-        hour: "numeric",
+        hour: "2-digit",
         minute: "2-digit",
+        hour12: false,
       });
       nextId.current += 1;
       const id = `m-${Date.now()}-${nextId.current}`;

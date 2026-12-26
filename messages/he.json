@@ -256,6 +256,10 @@
     "start": "התחל טיימר",
     "pause": "השהה טיימר",
     "reset": "איפוס",
+    "startHint": "לחץ להפעלת הטיימר",
+    "pauseHint": "לחץ להשהיית הטיימר",
+    "resetHint": "איפוס הטיימר לאפס",
+    "sidebarHint": "פתח את הטיימר הפעיל",
     "billable": "טיימר · {client}",
     "billable_idle": "טיימר"
   },

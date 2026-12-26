@@ -256,6 +256,10 @@
     "start": "타이머 시작",
     "pause": "타이머 일시정지",
     "reset": "초기화",
+    "startHint": "클릭하여 타이머 시작",
+    "pauseHint": "클릭하여 타이머 일시정지",
+    "resetHint": "타이머를 0으로 초기화",
+    "sidebarHint": "실행 중인 타이머 열기",
     "billable": "타이머 · {client}",
     "billable_idle": "타이머"
   },

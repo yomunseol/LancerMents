@@ -256,6 +256,10 @@
     "start": "Timer starten",
     "pause": "Timer pausieren",
     "reset": "Zurücksetzen",
+    "startHint": "Klicken, um den Timer zu starten",
+    "pauseHint": "Klicken, um den Timer zu pausieren",
+    "resetHint": "Timer auf null zurücksetzen",
+    "sidebarHint": "Laufenden Timer öffnen",
     "billable": "Timer · {client}",
     "billable_idle": "Timer"
   },

@@ -256,6 +256,10 @@
     "start": "开始计时",
     "pause": "暂停计时",
     "reset": "重置",
+    "startHint": "点击开始计时",
+    "pauseHint": "点击暂停计时",
+    "resetHint": "将计时器重置为零",
+    "sidebarHint": "打开运行中的计时器",
     "billable": "计时器 · {client}",
     "billable_idle": "计时器"
   },

@@ -256,6 +256,10 @@
     "start": "Iniciar temporizador",
     "pause": "Pausar temporizador",
     "reset": "Reiniciar",
+    "startHint": "Haz clic para iniciar el temporizador",
+    "pauseHint": "Haz clic para pausar el temporizador",
+    "resetHint": "Restablecer el temporizador a cero",
+    "sidebarHint": "Abrir el temporizador en marcha",
     "billable": "Temporizador · {client}",
     "billable_idle": "Temporizador"
   },

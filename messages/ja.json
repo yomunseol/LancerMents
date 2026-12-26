@@ -256,6 +256,10 @@
     "start": "タイマー開始",
     "pause": "一時停止",
     "reset": "リセット",
+    "startHint": "クリックしてタイマーを開始",
+    "pauseHint": "クリックしてタイマーを一時停止",
+    "resetHint": "タイマーをゼロにリセット",
+    "sidebarHint": "実行中のタイマーを開く",
     "billable": "タイマー · {client}",
     "billable_idle": "タイマー"
   },

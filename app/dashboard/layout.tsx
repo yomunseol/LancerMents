@@ -571,7 +571,8 @@ function SidebarNavLinks({
         <Link
           href="/dashboard/timer"
           onClick={() => onNavigate?.()}
-          className="mt-4 flex items-center justify-between gap-2 rounded-control bg-accent-soft px-3 py-2 text-xs font-semibold text-accent"
+          data-tooltip={t("time.sidebarHint")}
+          className="lm-tooltip relative mt-4 flex items-center justify-between gap-2 rounded-control bg-accent-soft px-3 py-2 text-xs font-semibold text-accent [--lm-tooltip-max:100%]"
         >
           <span className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />

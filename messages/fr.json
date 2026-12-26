@@ -256,6 +256,10 @@
     "start": "Démarrer le minuteur",
     "pause": "Mettre en pause",
     "reset": "Réinitialiser",
+    "startHint": "Cliquez pour démarrer le minuteur",
+    "pauseHint": "Cliquez pour mettre le minuteur en pause",
+    "resetHint": "Réinitialiser le minuteur à zéro",
+    "sidebarHint": "Ouvrir le minuteur en cours",
     "billable": "Minuteur · {client}",
     "billable_idle": "Minuteur"
   },

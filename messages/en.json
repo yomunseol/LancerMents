@@ -260,6 +260,10 @@
     "start": "Start timer",
     "pause": "Pause timer",
     "reset": "Reset",
+    "startHint": "Click to start timer",
+    "pauseHint": "Click to pause timer",
+    "resetHint": "Reset timer to zero",
+    "sidebarHint": "Open the running timer",
     "billable": "Timer · {client}",
     "billable_idle": "Timer"
   },

@@ -256,6 +256,10 @@
     "start": "Iniciar cronômetro",
     "pause": "Pausar cronômetro",
     "reset": "Redefinir",
+    "startHint": "Clique para iniciar o cronômetro",
+    "pauseHint": "Clique para pausar o cronômetro",
+    "resetHint": "Redefinir o cronômetro para zero",
+    "sidebarHint": "Abrir o cronômetro em execução",
     "billable": "Cronômetro · {client}",
     "billable_idle": "Cronômetro"
   },

@@ -256,6 +256,10 @@
     "start": "Begin timer",
     "pause": "Pouseer timer",
     "reset": "Herstel",
+    "startHint": "Klik om die tydhouer te begin",
+    "pauseHint": "Klik om die tydhouer te pouseer",
+    "resetHint": "Stel die tydhouer terug na nul",
+    "sidebarHint": "Maak die lopende tydhouer oop",
     "billable": "Tydhouer · {client}",
     "billable_idle": "Tydhouer"
   },

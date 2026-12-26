@@ -41,6 +41,7 @@ export default function TimerPage() {
   ];
 
   const toggleLabel = timer.running ? t("time.pause") : t("time.start");
+  const toggleHint = timer.running ? t("time.pauseHint") : t("time.startHint");
 
   function handleClientChange(nextId: string) {
     if (!nextId) {
@@ -83,6 +84,7 @@ export default function TimerPage() {
               options={clientOptions}
               onChange={handleClientChange}
               label={t("time.selectClient")}
+              tooltip={t("time.selectClient")}
             />
           </div>
 
@@ -93,15 +95,19 @@ export default function TimerPage() {
               onClick={timer.toggle}
               aria-label={toggleLabel}
               aria-pressed={timer.running}
-              title={toggleLabel}
-              className="lm-numeric -ms-3 inline-flex min-h-12 cursor-pointer items-center rounded-control px-3 py-2 font-mono text-5xl font-semibold leading-none tracking-[-0.02em] text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:text-6xl"
+              data-tooltip={toggleHint}
+              data-tooltip-pos="bottom"
+              className="lm-tooltip lm-numeric relative -ms-3 inline-flex min-h-12 cursor-pointer items-center rounded-control px-3 py-2 font-mono text-5xl font-semibold leading-none tracking-[-0.02em] text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:text-6xl"
             >
               <span aria-live="polite">{timer.formatted}</span>
             </button>
             <button
               type="button"
               onClick={timer.reset}
-              className="inline-flex min-h-11 items-center rounded-control px-4 py-2.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+              data-tooltip={t("time.resetHint")}
+              data-tooltip-pos="bottom"
+              data-tooltip-align="end"
+              className="lm-tooltip relative inline-flex min-h-11 items-center rounded-control px-4 py-2.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
             >
               {t("time.reset")}
             </button>
