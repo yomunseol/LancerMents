@@ -866,5 +866,9 @@
   "add_to_invoice": "添加",
   "time_entry_line": "计时 · {date} · {duration}",
   "billed": "已开票",
-  "unbilled": "未开票"
+  "unbilled": "未开票",
+  "timer_log_time": "记录时间",
+  "timer_log_time_hint": "打开计时器并选中此客户",
+  "timer_task": "任务",
+  "timer_view_client": "打开客户"
 }

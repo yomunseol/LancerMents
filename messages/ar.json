@@ -866,5 +866,9 @@
   "add_to_invoice": "إضافة",
   "time_entry_line": "الوقت · {date} · {duration}",
   "billed": "مفوتر",
-  "unbilled": "غير مفوتر"
+  "unbilled": "غير مفوتر",
+  "timer_log_time": "تسجيل الوقت",
+  "timer_log_time_hint": "فتح المؤقت مع تحديد هذا العميل",
+  "timer_task": "مهمة",
+  "timer_view_client": "فتح العميل"
 }

@@ -38,6 +38,7 @@ import CollabAttachmentCard from "@/app/components/CollabAttachmentCard";
 import GuestChatPanel from "@/app/components/GuestChatPanel";
 import MoreVerticalIcon from "@/app/components/MoreVerticalIcon";
 import NicknameModal from "@/app/components/NicknameModal";
+import SelectMenu from "@/app/components/SelectMenu";
 import {
   createGuestRoom,
   deleteGuestRoom,
@@ -123,7 +124,6 @@ export default function CollabChatPanel({
   const [clients, setClients] = useState<{ id: string; name: string }[]>([]);
   const [guestTitle, setGuestTitle] = useState("");
   const [guestClientId, setGuestClientId] = useState("");
-  const [guestClientOpen, setGuestClientOpen] = useState(false);
   const [guestCreating, setGuestCreating] = useState(false);
   const [guestError, setGuestError] = useState<string | null>(null);
   const [confirmDeleteGuestId, setConfirmDeleteGuestId] = useState<string | null>(null);
@@ -574,7 +574,6 @@ export default function CollabChatPanel({
       setGuestRooms((current) => [room, ...current]);
       setGuestTitle("");
       setGuestClientId("");
-      setGuestClientOpen(false);
       const copied = await copyText(
         `${window.location.origin}/c/${room.room_code}`,
       );
@@ -1257,52 +1256,18 @@ export default function CollabChatPanel({
                   aria-label={t("room_title")}
                   className={`${inputClass} mt-2 w-full`}
                 />
-                <div className="relative mt-2">
-                  <button
-                    type="button"
-                    onClick={() => setGuestClientOpen((current) => !current)}
-                    aria-haspopup="listbox"
-                    aria-expanded={guestClientOpen}
-                    className="flex h-9 w-full items-center justify-between gap-2 rounded-control border border-hairline bg-surface px-3 text-xs text-primary-text transition-colors duration-200 hover:border-accent"
-                  >
-                    <span className="truncate">
-                      {clients.find((client) => client.id === guestClientId)?.name ??
-                        t("no_client")}
-                    </span>
-                    <span aria-hidden="true" className="opacity-60">
-                      ▾
-                    </span>
-                  </button>
-                  {guestClientOpen && (
-                    <ul className="absolute inset-x-0 bottom-full z-50 mb-1.5 max-h-40 overflow-y-auto rounded-card border border-hairline bg-surface p-1">
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setGuestClientId("");
-                            setGuestClientOpen(false);
-                          }}
-                          className="block w-full truncate rounded-control px-2 py-1.5 text-left text-xs text-primary-text hover:bg-accent-soft"
-                        >
-                          {t("no_client")}
-                        </button>
-                      </li>
-                      {clients.map((client) => (
-                        <li key={client.id}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setGuestClientId(client.id);
-                              setGuestClientOpen(false);
-                            }}
-                            className="block w-full truncate rounded-control px-2 py-1.5 text-left text-xs text-primary-text hover:bg-accent-soft"
-                          >
-                            {client.name}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                <div className="mt-2">
+                  <SelectMenu
+                    size="sm"
+                    value={guestClientId}
+                    options={[
+                      { value: "", label: t("no_client") },
+                      ...clients.map((client) => ({ value: client.id, label: client.name })),
+                    ]}
+                    onChange={setGuestClientId}
+                    label={t("client_optional")}
+                    tooltip={t("client_optional")}
+                  />
                 </div>
                 {guestError && (
                   <p className="mt-2 break-all font-mono text-[10px] text-red-700 dark:text-red-400">

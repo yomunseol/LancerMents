@@ -866,5 +866,9 @@
   "add_to_invoice": "Ongeza",
   "time_entry_line": "Muda · {date} · {duration}",
   "billed": "Imetozwa",
-  "unbilled": "Haijatozwa"
+  "unbilled": "Haijatozwa",
+  "timer_log_time": "Rekodi muda",
+  "timer_log_time_hint": "Fungua kipima muda na mteja huyu amechaguliwa",
+  "timer_task": "Kazi",
+  "timer_view_client": "Fungua mteja"
 }

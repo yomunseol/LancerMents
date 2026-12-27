@@ -866,5 +866,9 @@
   "add_to_invoice": "Adicionar",
   "time_entry_line": "Tempo · {date} · {duration}",
   "billed": "Faturado",
-  "unbilled": "Não faturado"
+  "unbilled": "Não faturado",
+  "timer_log_time": "Registrar tempo",
+  "timer_log_time_hint": "Abrir o cronômetro com este cliente selecionado",
+  "timer_task": "Tarefa",
+  "timer_view_client": "Abrir cliente"
 }

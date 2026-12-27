@@ -13,9 +13,9 @@ import {
 } from "@/lib/time-entries";
 import DatePicker from "@/app/components/DatePicker";
 import FeedbackBanner, { rawReason } from "@/app/components/FeedbackBanner";
+import SelectMenu from "@/app/components/SelectMenu";
 import WindowFrame from "@/app/components/WindowFrame";
 import {
-  ACCENT_TEXT,
   FIELD,
   FOCUS_ROW,
   HAIRLINE,
@@ -83,108 +83,7 @@ function PlusIcon() {
   );
 }
 
-function ChevronDownIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="ml-2 shrink-0"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
-}
-
 type DropdownOption = { value: string; label: string };
-
-// Self-contained dropdown so the chevron never overflows the field border.
-function Dropdown({
-  value,
-  options,
-  onChange,
-  label,
-  buttonRef,
-}: {
-  value: string;
-  options: DropdownOption[];
-  onChange: (value: string) => void;
-  label: string;
-  buttonRef?: React.RefObject<HTMLButtonElement>;
-}) {
-  const [open, setOpen] = useState(false);
-  const wrapper = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: MouseEvent) {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  const selected = options.find((option) => option.value === value);
-
-  return (
-    <div ref={wrapper} className="relative w-full">
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setOpen((current) => !current)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={label}
-        className="flex w-full items-center justify-between gap-2 overflow-hidden rounded-control border border-hairline bg-surface px-3.5 py-2.5 text-sm text-primary-text transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-      >
-        <span className="min-w-0 truncate">{selected?.label ?? ""}</span>
-        <ChevronDownIcon />
-      </button>
-
-      {open && (
-        <ul
-          role="listbox"
-          aria-label={label}
-          className="lm-card absolute start-0 top-full z-30 mt-1 max-h-56 w-full overflow-y-auto border border-hairline bg-surface p-1"
-        >
-          {options.map((option) => (
-            <li key={option.value || "none"}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={option.value === value}
-                onClick={() => {
-                  setOpen(false);
-                  onChange(option.value);
-                }}
-                className={`block w-full truncate rounded-control px-2.5 py-1.5 text-left text-sm transition-colors duration-200 ${
-                  option.value === value
-                    ? "bg-accent-soft font-semibold text-accent"
-                    : "text-primary-text hover:bg-accent-soft"
-                }`}
-              >
-                {option.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 const ICON_BUTTON = `flex h-11 w-11 shrink-0 items-center justify-center rounded-control sm:h-7 sm:w-7 text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent ${FOCUS_ROW}`;
 
@@ -432,7 +331,8 @@ export default function InvoiceModal({
   }
 
   const lines = toLines(items);
-  const total = Math.round(lines.reduce((sum, line) => sum + line.amount, 0) * 100) / 100;
+  const rawTotal = Math.round(lines.reduce((sum, line) => sum + line.amount, 0) * 100) / 100;
+  const total = Number.isFinite(rawTotal) ? Math.max(0, rawTotal) : 0;
 
   async function persistPayload(payload: Record<string, unknown>): Promise<{
     error: { code?: string } | null;
@@ -532,7 +432,7 @@ export default function InvoiceModal({
     void save();
   }
 
-  const cancelClass = `rounded-control px-6 py-2.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`;
+  const cancelClass = `rounded-md px-6 py-2.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`;
 
   const clientOptions: DropdownOption[] = [
     {
@@ -580,12 +480,13 @@ export default function InvoiceModal({
                 <span className={`mb-2 block text-sm font-medium text-primary-text`}>
                   {t("inv.client")}
                 </span>
-                <Dropdown
+                <SelectMenu
                   value={clientId}
                   options={clientOptions}
                   onChange={setClientId}
                   label={t("inv.client")}
-                  buttonRef={clientRef}
+                  tooltip={t("inv.client")}
+                  triggerRef={clientRef}
                 />
               </div>
 
@@ -593,11 +494,12 @@ export default function InvoiceModal({
                 <span className={`mb-2 block text-sm font-medium text-primary-text`}>
                   {t("status")}
                 </span>
-                <Dropdown
+                <SelectMenu
                   value={status}
                   options={statusOptions}
                   onChange={setStatus}
                   label={t("status")}
+                  tooltip={t("status")}
                 />
               </div>
 
@@ -656,7 +558,7 @@ export default function InvoiceModal({
                             type="button"
                             onClick={() => addTimeEntryLine(entry)}
                             disabled={added}
-                            className={`shrink-0 rounded-control px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors duration-200 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
+                            className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
                           >
                             {added ? t("saved") : t("add_to_invoice")}
                           </button>
@@ -703,22 +605,25 @@ export default function InvoiceModal({
                       aria-label={t("inv_item_col")}
                       className={`${FIELD} min-w-0 basis-full flex-1 sm:basis-auto`}
                     />
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={item.qty}
-                      onChange={(event) =>
-                        updateLine(item.id, {
-                          qty: event.target.value.replace(/[^0-9]/g, ""),
-                        })
-                      }
-                      placeholder={"1"}
-                      aria-label={t("inv_qty")}
-                      className="lm-numeric h-11 w-16 shrink-0 rounded-control border border-hairline bg-surface px-1 text-center font-mono text-sm text-primary-text transition-colors duration-200 focus:border-accent focus:outline-none sm:h-10"
-                    />
-                    <span className="flex shrink-0">
+                    <span className={`inline-flex h-11 shrink-0 overflow-hidden rounded-md border border-hairline bg-surface transition-colors duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25 sm:h-10`}>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={item.qty}
+                        onChange={(event) =>
+                          updateLine(item.id, {
+                            qty: event.target.value.replace(/[^0-9]/g, ""),
+                          })
+                        }
+                        placeholder={"1"}
+                        aria-label={t("inv_qty")}
+                        className="lm-numeric h-full w-16 bg-transparent px-2 text-right font-mono text-sm tabular-nums text-primary-text placeholder:text-muted-text focus:outline-none"
+                      />
+                    </span>
+                    <span className="inline-flex h-11 shrink-0 overflow-hidden rounded-md border border-hairline bg-surface transition-colors duration-200 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25 sm:h-10">
                       <span
-                        className={`flex h-11 w-7 items-center justify-center rounded-l-control border sm:h-10 ${HAIRLINE} text-sm ${MUTED_TEXT}`}
+                        aria-hidden="true"
+                        className={`flex w-7 shrink-0 items-center justify-center border-e bg-canvas text-sm ${HAIRLINE} ${MUTED_TEXT}`}
                       >
                         $
                       </span>
@@ -733,7 +638,7 @@ export default function InvoiceModal({
                         }
                         placeholder="0.00"
                         aria-label={t("inv_unit_price")}
-                        className="lm-numeric -ml-px h-11 w-24 rounded-r-control border border-hairline bg-surface px-2 text-right font-mono text-sm text-primary-text transition-colors duration-200 focus:border-accent focus:outline-none sm:h-10"
+                        className="lm-numeric h-full w-24 bg-transparent px-2 text-right font-mono text-sm tabular-nums text-primary-text placeholder:text-muted-text focus:outline-none"
                       />
                     </span>
                     <span className="lm-amount w-24 shrink-0 text-right font-mono text-sm font-semibold text-primary-text">
@@ -759,7 +664,7 @@ export default function InvoiceModal({
               <button
                 type="button"
                 onClick={addLine}
-                className={`mt-3 inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-accent-soft ${ACCENT_TEXT} ${FOCUS_ROW}`}
+                className={`mt-3 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent ${FOCUS_ROW}`}
               >
                 <PlusIcon />
                 {t("inv.add_item")}
@@ -819,7 +724,7 @@ export default function InvoiceModal({
                     type="button"
                     onClick={onDelete}
                     disabled={saving}
-                    className="rounded-control px-4 py-2.5 text-sm font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
+                    className="rounded-md px-4 py-2.5 text-sm font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
                   >
                     {t("delete")}
                   </button>

@@ -866,5 +866,9 @@
   "add_to_invoice": "Cuir leis",
   "time_entry_line": "Am · {date} · {duration}",
   "billed": "Billeáilte",
-  "unbilled": "Neamhbhilleáilte"
+  "unbilled": "Neamhbhilleáilte",
+  "timer_log_time": "Taifead am",
+  "timer_log_time_hint": "Oscail an t-amadóir leis an gcliant seo roghnaithe",
+  "timer_task": "Tasc",
+  "timer_view_client": "Oscail cliant"
 }

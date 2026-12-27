@@ -15,6 +15,7 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
+import SelectMenu from "@/app/components/SelectMenu";
 import {
   createNote as createNoteRow,
   loadNotes,
@@ -69,7 +70,6 @@ function NotesInner() {
   const [fb, setFb] = useState<FeedbackState>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const [picker, setPicker] = useState<"client" | "invoice" | null>(null);
   const titleRef = useRef<HTMLInputElement | null>(null);
 
   const load = useCallback(async (workspaceId: string) => loadNotes(workspaceId), []);
@@ -268,13 +268,7 @@ function NotesInner() {
     "flex h-6 w-6 shrink-0 items-center justify-center rounded-control transition-colors duration-200 hover:bg-accent-soft hover:text-accent";
 
   const pillClass =
-    "inline-flex items-center gap-1.5 rounded-control bg-surface px-2.5 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft";
-
-  const menuClass =
-    "lm-card absolute z-20 mt-1 max-h-56 w-56 overflow-y-auto border border-hairline bg-surface p-1";
-
-  const optionClass =
-    "block w-full truncate rounded-control px-2 py-1.5 text-left text-xs text-primary-text transition-colors duration-200 hover:bg-accent-soft";
+    "inline-flex min-h-11 items-center gap-1.5 rounded-md bg-surface px-2.5 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:min-h-0";
 
   const selectedClientName = clientName(selected?.linked_client_id ?? null);
   const selectedInvoiceNumber = invoiceNumber(selected?.linked_invoice_id ?? null);
@@ -375,96 +369,42 @@ function NotesInner() {
             />
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setPicker((current) => (current === "client" ? null : "client"))}
-                  aria-expanded={picker === "client"}
-                  className={pillClass}
-                >
-                  {selectedClientName || t("link_client")}
-                </button>
-                {picker === "client" && (
-                  <>
-                    <button
-                      type="button"
-                      aria-label={t("cancel")}
-                      onClick={() => setPicker(null)}
-                      className="fixed inset-0 z-10 cursor-default"
-                    />
-                    <div className={menuClass}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void persist(selected, { linked_client_id: null });
-                          setPicker(null);
-                        }}
-                        className={optionClass}
-                      >
-                        {t("no_link")}
-                      </button>
-                      {clients.map((client) => (
-                        <button
-                          key={client.id}
-                          type="button"
-                          onClick={() => {
-                            void persist(selected, { linked_client_id: client.id });
-                            setPicker(null);
-                          }}
-                          className={optionClass}
-                        >
-                          {client.name}
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
+              <div className="w-44 min-w-0">
+                <SelectMenu
+                  size="sm"
+                  value={selected.linked_client_id ?? ""}
+                  options={[
+                    {
+                      value: "",
+                      label: selected.linked_client_id ? t("no_link") : t("link_client"),
+                    },
+                    ...clients.map((client) => ({ value: client.id, label: client.name })),
+                  ]}
+                  onChange={(value) =>
+                    void persist(selected, { linked_client_id: value || null })
+                  }
+                  label={t("link_client")}
+                  tooltip={t("link_client")}
+                />
               </div>
 
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setPicker((current) => (current === "invoice" ? null : "invoice"))}
-                  aria-expanded={picker === "invoice"}
-                  className={pillClass}
-                >
-                  {selectedInvoiceNumber || t("link_invoice")}
-                </button>
-                {picker === "invoice" && (
-                  <>
-                    <button
-                      type="button"
-                      aria-label={t("cancel")}
-                      onClick={() => setPicker(null)}
-                      className="fixed inset-0 z-10 cursor-default"
-                    />
-                    <div className={menuClass}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void persist(selected, { linked_invoice_id: null });
-                          setPicker(null);
-                        }}
-                        className={optionClass}
-                      >
-                        {t("no_link")}
-                      </button>
-                      {invoices.map((invoice) => (
-                        <button
-                          key={invoice.id}
-                          type="button"
-                          onClick={() => {
-                            void persist(selected, { linked_invoice_id: invoice.id });
-                            setPicker(null);
-                          }}
-                          className={optionClass}
-                        >
-                          {invoice.number}
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
+              <div className="w-44 min-w-0">
+                <SelectMenu
+                  size="sm"
+                  value={selected.linked_invoice_id ?? ""}
+                  options={[
+                    {
+                      value: "",
+                      label: selected.linked_invoice_id ? t("no_link") : t("link_invoice"),
+                    },
+                    ...invoices.map((invoice) => ({ value: invoice.id, label: invoice.number })),
+                  ]}
+                  onChange={(value) =>
+                    void persist(selected, { linked_invoice_id: value || null })
+                  }
+                  label={t("link_invoice")}
+                  tooltip={t("link_invoice")}
+                />
               </div>
 
               <button

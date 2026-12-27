@@ -16,6 +16,8 @@ import { saveTimeEntry } from "@/lib/time-entries";
 export type TimerState = {
   clientId: string | null;
   clientName: string | null;
+  taskId: string | null;
+  taskTitle: string | null;
   isRunning: boolean;
   startedAt: number | null;
   accumulatedMs: number;
@@ -30,6 +32,8 @@ type StoredTimerState = TimerState & {
 const EMPTY: TimerState = {
   clientId: null,
   clientName: null,
+  taskId: null,
+  taskTitle: null,
   isRunning: false,
   startedAt: null,
   accumulatedMs: 0,
@@ -67,6 +71,8 @@ function normalizeStored(raw: string): TimerState {
   return {
     clientId: typeof data.clientId === "string" ? data.clientId : null,
     clientName: typeof data.clientName === "string" ? data.clientName : null,
+    taskId: typeof data.taskId === "string" ? data.taskId : null,
+    taskTitle: typeof data.taskTitle === "string" ? data.taskTitle : null,
     isRunning: isRunning && startedAt !== null,
     startedAt: isRunning && startedAt !== null ? startedAt : null,
     accumulatedMs,
@@ -82,7 +88,12 @@ type TimerContextValue = TimerState & {
   formatted: string;
   toggle: () => void;
   reset: () => void;
-  selectClient: (clientId: string | null, clientName: string | null) => void;
+  selectClient: (
+    clientId: string | null,
+    clientName: string | null,
+    taskId?: string | null,
+    taskTitle?: string | null,
+  ) => void;
 };
 
 const TimerContext = createContext<TimerContextValue | null>(null);
@@ -124,6 +135,8 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
         JSON.stringify({
           clientId: state.clientId,
           clientName: state.clientName,
+          taskId: state.taskId,
+          taskTitle: state.taskTitle,
           isRunning: state.isRunning,
           startedAt: state.startedAt,
           accumulatedMs: state.accumulatedMs,
@@ -157,7 +170,11 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
   const elapsed = Math.max(0, Math.floor(elapsedMs / 1000));
 
   const persistElapsed = useCallback(
-    (accumulatedMsValue: number, clientId: string | null) => {
+    (
+      accumulatedMsValue: number,
+      clientId: string | null,
+      taskId: string | null,
+    ) => {
       if (!workspaceId || !clientId) return;
       const unsavedMs = accumulatedMsValue - savedMsRef.current;
       if (unsavedMs < 1000) return;
@@ -168,6 +185,7 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
       void saveTimeEntry({
         workspaceId,
         clientId,
+        taskId,
         startedAt: new Date(endedAtMs - durationSeconds * 1000).toISOString(),
         endedAt: new Date(endedAtMs).toISOString(),
         durationSeconds,
@@ -181,7 +199,7 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     if (state.isRunning && state.startedAt !== null) {
       const extra = Math.max(0, timeNow - state.startedAt);
       const totalMs = state.accumulatedMs + extra;
-      persistElapsed(totalMs, state.clientId);
+      persistElapsed(totalMs, state.clientId, state.taskId);
       setState({
         ...state,
         accumulatedMs: totalMs,
@@ -198,7 +216,7 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
   }, [state, persistElapsed]);
 
   const reset = useCallback(() => {
-    persistElapsed(elapsedMs, state.clientId);
+    persistElapsed(elapsedMs, state.clientId, state.taskId);
     savedMsRef.current = 0;
     setState((current) => ({
       ...current,
@@ -206,17 +224,24 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
       isRunning: false,
       startedAt: null,
     }));
-  }, [elapsedMs, state.clientId, persistElapsed]);
+  }, [elapsedMs, state.clientId, state.taskId, persistElapsed]);
 
   const selectClient = useCallback(
-    (clientId: string | null, clientName: string | null) => {
+    (
+      clientId: string | null,
+      clientName: string | null,
+      taskId: string | null = null,
+      taskTitle: string | null = null,
+    ) => {
       savedMsRef.current = 0;
       setState((current) =>
-        current.clientId === clientId
+        current.clientId === clientId && current.taskId === taskId
           ? current
           : {
               clientId,
               clientName,
+              taskId,
+              taskTitle,
               accumulatedMs: 0,
               isRunning: false,
               startedAt: null,

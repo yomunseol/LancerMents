@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -8,6 +9,12 @@ import { supabase } from "@/lib/supabase";
 import { saveProfile } from "@/lib/profile";
 import { LOCALE_LABELS, LOCALE_ORDER } from "@/lib/i18n/vocab";
 import SmartLink from "./SmartLink";
+import { FOCUS_ROW } from "@/app/components/dashboardStyles";
+import {
+  computeFixedPopover,
+  fixedPopoverStyle,
+  type FixedPopoverPosition,
+} from "@/app/components/popoverPosition";
 
 const NAV_LABEL = "Help, policies, and contact";
 const SUPPORT_EMAIL = "support@lancerments.online";
@@ -43,7 +50,7 @@ function renderBuilderNote(text: string) {
 }
 
 const pillClass =
-  "flex h-9 items-center gap-2 rounded-full bg-surface-raised px-3 text-xs font-medium text-primary-text transition-colors duration-150 hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+  `flex min-h-11 items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-3 text-xs font-medium text-primary-text transition-colors duration-150 hover:border-accent hover:bg-accent-soft hover:text-accent motion-reduce:transition-none sm:min-h-9 ${FOCUS_ROW}`;
 
 function GlobeIcon() {
   return (
@@ -71,25 +78,57 @@ export default function SiteFooter() {
     pathname === "/docs" || pathname.startsWith("/docs/");
   const activeLocale = useLocale();
   const [langOpen, setLangOpen] = useState(false);
+  const [langPosition, setLangPosition] = useState<FixedPopoverPosition | null>(null);
   const langRef = useRef<HTMLDivElement>(null);
+  const langTriggerRef = useRef<HTMLButtonElement>(null);
+  const langPanelRef = useRef<HTMLDivElement>(null);
   const linkClass =
     "rounded-control text-primary-text underline-offset-4 transition-colors duration-200 hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+
+  function measureLang() {
+    const trigger = langTriggerRef.current;
+    if (!trigger) return;
+    setLangPosition(
+      computeFixedPopover(trigger, {
+        matchWidth: false,
+        width: 176,
+        align: window.innerWidth >= 768 ? "end" : "start",
+        maxHeight: 320,
+      }),
+    );
+  }
 
   useEffect(() => {
     if (!langOpen) return;
 
     function onPointerDown(event: MouseEvent) {
-      if (!langRef.current?.contains(event.target as Node)) setLangOpen(false);
+      const target = event.target as Node;
+      if (
+        !langRef.current?.contains(target) &&
+        !langPanelRef.current?.contains(target)
+      ) {
+        setLangOpen(false);
+      }
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setLangOpen(false);
+      if (event.key === "Escape") {
+        setLangOpen(false);
+        langTriggerRef.current?.focus();
+      }
+    }
+    function onViewportChange() {
+      measureLang();
     }
 
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("scroll", onViewportChange, true);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("scroll", onViewportChange, true);
     };
   }, [langOpen]);
 
@@ -131,8 +170,17 @@ export default function SiteFooter() {
           <div className="flex flex-col items-start gap-4 md:items-end">
             <div ref={langRef} className="relative">
               <button
+                ref={langTriggerRef}
                 type="button"
-                onClick={() => setLangOpen((open) => !open)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (langOpen) {
+                    setLangOpen(false);
+                    return;
+                  }
+                  measureLang();
+                  setLangOpen(true);
+                }}
                 aria-expanded={langOpen}
                 aria-haspopup="listbox"
                 aria-label={`${t("language")}: ${activeLocale.toUpperCase()}`}
@@ -143,38 +191,46 @@ export default function SiteFooter() {
                 <ChevronDownIcon />
               </button>
 
-              {langOpen && (
-                <div
-                  role="listbox"
-                  aria-label={t("language")}
-                  className="lm-card absolute bottom-full left-0 z-50 mb-2 max-h-80 w-44 origin-bottom overflow-auto border border-hairline bg-surface p-1 transition-all duration-200 md:left-auto md:right-0"
-                >
-                  {LOCALE_ORDER.map((code) => {
-                    const active = code === activeLocale;
-                    return (
-                      <button
-                        key={code}
-                        type="button"
-                        role="option"
-                        aria-selected={active}
-                        onClick={() => chooseLocale(code)}
-                        className={`flex w-full items-center justify-between rounded-control px-3 py-2 text-left text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                          active
-                            ? "bg-accent-soft text-accent"
-                            : "text-primary-text hover:bg-accent-soft"
-                        }`}
-                      >
-                        <span className="truncate">{LOCALE_LABELS[code]}</span>
-                        {active && (
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M5 13l4 4L19 7" />
-                          </svg>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              {langOpen &&
+                langPosition &&
+                typeof document !== "undefined" &&
+                createPortal(
+                  <div
+                    ref={langPanelRef}
+                    role="listbox"
+                    aria-label={t("language")}
+                    onMouseDown={(event) => event.stopPropagation()}
+                    onClick={(event) => event.stopPropagation()}
+                    style={fixedPopoverStyle(langPosition)}
+                    className="lm-card fixed z-[70] origin-bottom overflow-y-auto rounded-md border border-hairline bg-surface p-1 transition-all duration-200 motion-reduce:transition-none"
+                  >
+                    {LOCALE_ORDER.map((code) => {
+                      const active = code === activeLocale;
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => chooseLocale(code)}
+                          className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors duration-200 hover:bg-accent-soft motion-reduce:transition-none sm:min-h-0 ${
+                            active
+                              ? "bg-accent-soft text-accent"
+                              : "text-primary-text"
+                          } ${FOCUS_ROW}`}
+                        >
+                          <span className="truncate">{LOCALE_LABELS[code]}</span>
+                          {active && (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M5 13l4 4L19 7" />
+                            </svg>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>,
+                  document.body,
+                )}
             </div>
 
             <nav

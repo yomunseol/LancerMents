@@ -866,5 +866,9 @@
   "add_to_invoice": "추가",
   "time_entry_line": "시간 · {date} · {duration}",
   "billed": "청구됨",
-  "unbilled": "미청구"
+  "unbilled": "미청구",
+  "timer_log_time": "시간 기록",
+  "timer_log_time_hint": "이 클라이언트를 선택한 상태로 타이머 열기",
+  "timer_task": "작업",
+  "timer_view_client": "클라이언트 열기"
 }

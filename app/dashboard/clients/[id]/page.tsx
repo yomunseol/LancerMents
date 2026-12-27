@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -15,6 +15,8 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
+import { useTimer } from "@/app/components/useClientTimer";
+import { FOCUS_ROW } from "@/app/components/dashboardStyles";
 import { useWorkspaceGate } from "../../useWorkspaceData";
 
 type Client = {
@@ -77,7 +79,9 @@ function StatusPill({ status }: { status: string | null }) {
 export default function ClientDetailPage() {
   const t = useTranslations();
   const locale = useLocale();
+  const router = useRouter();
   const ws = useWorkspaceGate();
+  const timer = useTimer();
   const params = useParams<{ id: string | string[] }>();
   const rawId = params?.id;
   const id = Array.isArray(rawId) ? rawId[0] : rawId ?? "";
@@ -189,6 +193,17 @@ export default function ClientDetailPage() {
     );
   }
 
+  function logTime(task?: TaskRow) {
+    if (!client) return;
+    timer.selectClient(
+      client.id,
+      client.name,
+      task?.id ?? null,
+      task?.title ?? null,
+    );
+    router.push("/dashboard/timer");
+  }
+
   if (!client) {
     if (fb) {
       return (
@@ -229,7 +244,17 @@ export default function ClientDetailPage() {
             {client.name}
           </h1>
         </div>
-        <StatusPill status={client.status} />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => logTime()}
+            title={t("timer_log_time_hint")}
+            className={`inline-flex items-center rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-primary-text transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent ${FOCUS_ROW}`}
+          >
+            {t("timer_log_time")}
+          </button>
+          <StatusPill status={client.status} />
+        </div>
       </div>
 
       {fb && (
@@ -309,6 +334,14 @@ export default function ClientDetailPage() {
               <span className="flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums text-muted-text">
                 {task.due_date && <span>{formatDate(task.due_date, locale)}</span>}
                 {task.is_completed && <span>✓</span>}
+                <button
+                  type="button"
+                  onClick={() => logTime(task)}
+                  title={t("timer_log_time_hint")}
+                  className={`rounded-md border border-hairline bg-surface px-2 py-0.5 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent ${FOCUS_ROW}`}
+                >
+                  {t("timer_log_time")}
+                </button>
               </span>
             </li>
           ))}

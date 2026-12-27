@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import SelectMenu from "@/app/components/SelectMenu";
 import { useClients } from "@/app/components/useClients";
@@ -50,7 +51,7 @@ export default function TimerPage() {
     }
     if (nextId === timer.clientId) return;
     const next = clients.find((client) => client.id === nextId) ?? null;
-    if (next) timer.selectClient(next.id, next.name);
+    if (next) timer.selectClient(next.id, next.name, null, null);
   }
 
   return (
@@ -87,6 +88,25 @@ export default function TimerPage() {
               tooltip={t("time.selectClient")}
             />
           </div>
+
+          {timer.clientId && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Link
+                href={`/dashboard/clients/${timer.clientId}`}
+                title={t("timer_view_client")}
+                className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-muted-text transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-primary-text"
+              >
+                {timer.clientName ?? t("time.client")}
+                <span aria-hidden="true">→</span>
+              </Link>
+              {timer.taskId && timer.taskTitle && (
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface-raised px-2.5 py-1 text-xs font-medium text-muted-text">
+                  <span>{t("timer_task")}:</span>
+                  <span className="text-primary-text">{timer.taskTitle}</span>
+                </span>
+              )}
+            </div>
+          )}
 
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
             <button

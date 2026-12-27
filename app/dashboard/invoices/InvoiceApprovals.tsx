@@ -301,7 +301,7 @@ export default function InvoiceApprovals({
 
   if (!mounted) return null;
 
-  const actionButton = `rounded-control px-2.5 py-1 text-[11px] font-semibold text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`;
+  const actionButton = `rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`;
 
   return createPortal(
     <div
@@ -608,7 +608,7 @@ export default function InvoiceApprovals({
                               );
                               setDecisionNote("");
                             }}
-                            className="rounded-control px-2.5 py-1 text-[11px] font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
+                            className="rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
                           >
                             {t("approval_disapprove")}
                           </button>

@@ -141,7 +141,9 @@ function SkeletonRows() {
 }
 
 const ACTION =
-  "inline-flex min-h-11 items-center rounded-control px-2.5 py-1 text-[11px] font-semibold text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent sm:min-h-0";
+  "inline-flex min-h-11 items-center justify-center rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0";
+const DANGER_ACTION =
+  "inline-flex min-h-11 items-center justify-center rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 dark:text-red-400";
 
 function InvoicesContent() {
   const t = useTranslations();
@@ -479,16 +481,16 @@ function InvoicesContent() {
                   type="button"
                   disabled={shareBusyId === row.id}
                   onClick={() => void generateTempLink(row)}
-                  className={`${ACTION} disabled:cursor-not-allowed disabled:opacity-50`}
+                  className={ACTION}
                 >
-                  {row.share_enabled ? t("temp_link") : t("temp_link")}
+                  {t("temp_link")}
                 </button>
                 {row.share_enabled && (
                   <button
                     type="button"
                     disabled={shareBusyId === row.id}
                     onClick={() => void disableTempLink(row)}
-                    className="rounded-control px-2.5 py-1 text-[11px] font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400"
+                    className={DANGER_ACTION}
                   >
                     {t("disable_link")}
                   </button>
@@ -497,7 +499,7 @@ function InvoicesContent() {
                   <button
                     type="button"
                     onClick={() => void remove(row)}
-                    className="rounded-control px-2.5 py-1 text-[11px] font-semibold text-red-700 transition-colors duration-200 hover:bg-red-500/10 dark:text-red-400"
+                    className={DANGER_ACTION}
                   >
                     {t("delete")}
                   </button>
@@ -583,7 +585,7 @@ function InvoicesContent() {
                 type="button"
                 disabled={shareBusyId === printing.id}
                 onClick={() => void generateTempLink(printing)}
-                className="inline-flex min-h-11 items-center rounded-control px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {printing.share_enabled
                   ? t("temp_link")
@@ -594,7 +596,7 @@ function InvoicesContent() {
                   type="button"
                   disabled={shareBusyId === printing.id}
                   onClick={() => void disableTempLink(printing)}
-                  className="rounded-control px-4 py-2 text-sm font-semibold text-red-200 transition-colors duration-200 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold text-red-200 transition-colors duration-200 hover:bg-red-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t("disable_link")}
                 </button>
@@ -602,14 +604,14 @@ function InvoicesContent() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
+                className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               >
                 {t("print_pdf")}
               </button>
               <button
                 type="button"
                 onClick={() => setPrinting(null)}
-                className="inline-flex min-h-11 items-center rounded-control px-4 py-2 text-sm font-semibold text-white"
+                className="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               >
                 {t("cancel")}
               </button>

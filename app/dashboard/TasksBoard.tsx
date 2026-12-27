@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import FeedbackBanner, {
@@ -24,6 +25,7 @@ import {
   WINDOW,
 } from "@/app/components/dashboardStyles";
 import { useTaskGroups, type TaskGroup } from "@/app/components/useTaskGroups";
+import { useTimer } from "@/app/components/useClientTimer";
 import { useWorkspaceGate } from "./useWorkspaceData";
 
 export type Task = {
@@ -101,6 +103,15 @@ function SearchIcon() {
   );
 }
 
+function TimerIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l2.5 1.5M9 2h6" />
+    </svg>
+  );
+}
+
 function ChevronIcon({ open }: { open: boolean }) {
   return (
     <svg
@@ -131,6 +142,7 @@ function TaskRow({
   onEdit,
   onClient,
   onDueDate,
+  onLogTime,
 }: {
   task: Task;
   clientLabel?: string;
@@ -142,6 +154,7 @@ function TaskRow({
   onEdit: (task: Task, title: string) => void;
   onClient: (task: Task, clientId: string | null) => void;
   onDueDate: (task: Task, due: string | null) => void;
+  onLogTime: (task: Task) => void;
 }) {
   const t = useTranslations();
   const checked = task.is_completed;
@@ -290,6 +303,17 @@ function TaskRow({
 
       <div className="flex shrink-0 items-center gap-2">
         <div className="flex items-center gap-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100">
+          {task.client_id && (
+            <button
+              type="button"
+              onClick={() => onLogTime(task)}
+              aria-label={t("timer_log_time")}
+              title={t("timer_log_time_hint")}
+              className={actionButtonClass}
+            >
+              <TimerIcon />
+            </button>
+          )}
           <TaskGroupMenu
             groups={groups}
             currentGroupId={task.group_id ?? null}
@@ -340,7 +364,9 @@ export default function TasksBoard({
   };
 }) {
   const t = useTranslations();
+  const router = useRouter();
   const ws = useWorkspaceGate();
+  const timer = useTimer();
   const titleInputRef = useRef<HTMLInputElement>(null);
   const undoTimerRef = useRef<number | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -647,6 +673,13 @@ export default function TasksBoard({
     void createTask(title, due, selectedGroupId, clientId);
   }
 
+  function handleLogTime(task: Task) {
+    if (!task.client_id) return;
+    const clientName = clientNames.get(task.client_id) ?? task.client_name ?? null;
+    timer.selectClient(task.client_id, clientName, task.id, task.title || null);
+    router.push("/dashboard/timer");
+  }
+
   async function handleClient(task: Task, clientId: string | null) {
     const previous = task.client_id ?? null;
     setTasks((current) =>
@@ -895,6 +928,7 @@ export default function TasksBoard({
       onEdit={handleEditTitle}
       onClient={handleClient}
       onDueDate={handleDueDate}
+      onLogTime={handleLogTime}
     />
   );
 

@@ -866,5 +866,9 @@
   "add_to_invoice": "Ajouter",
   "time_entry_line": "Temps · {date} · {duration}",
   "billed": "Facturé",
-  "unbilled": "Non facturé"
+  "unbilled": "Non facturé",
+  "timer_log_time": "Enregistrer du temps",
+  "timer_log_time_hint": "Ouvrir le minuteur avec ce client sélectionné",
+  "timer_task": "Tâche",
+  "timer_view_client": "Ouvrir le client"
 }

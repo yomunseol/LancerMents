@@ -866,5 +866,9 @@
   "add_to_invoice": "Добавить",
   "time_entry_line": "Время · {date} · {duration}",
   "billed": "Оплачено",
-  "unbilled": "Не оплачено"
+  "unbilled": "Не оплачено",
+  "timer_log_time": "Записать время",
+  "timer_log_time_hint": "Открыть таймер с выбранным клиентом",
+  "timer_task": "Задача",
+  "timer_view_client": "Открыть клиента"
 }

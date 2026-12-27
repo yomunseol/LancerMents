@@ -866,5 +866,9 @@
   "add_to_invoice": "הוספה",
   "time_entry_line": "זמן · {date} · {duration}",
   "billed": "חויב",
-  "unbilled": "לא חויב"
+  "unbilled": "לא חויב",
+  "timer_log_time": "רישום זמן",
+  "timer_log_time_hint": "פתיחת הטיימר עם הלקוח הזה נבחר",
+  "timer_task": "משימה",
+  "timer_view_client": "פתיחת הלקוח"
 }

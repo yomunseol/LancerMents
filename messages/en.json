@@ -866,5 +866,9 @@
   "add_to_invoice": "Add",
   "time_entry_line": "Time · {date} · {duration}",
   "billed": "Billed",
-  "unbilled": "Unbilled"
+  "unbilled": "Unbilled",
+  "timer_log_time": "Log time",
+  "timer_log_time_hint": "Open the timer with this client selected",
+  "timer_task": "Task",
+  "timer_view_client": "Open client"
 }

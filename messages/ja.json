@@ -866,5 +866,9 @@
   "add_to_invoice": "追加",
   "time_entry_line": "時間 · {date} · {duration}",
   "billed": "請求済み",
-  "unbilled": "未請求"
+  "unbilled": "未請求",
+  "timer_log_time": "時間を記録",
+  "timer_log_time_hint": "このクライアントを選択してタイマーを開く",
+  "timer_task": "タスク",
+  "timer_view_client": "クライアントを開く"
 }

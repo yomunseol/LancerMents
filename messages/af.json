@@ -866,5 +866,9 @@
   "add_to_invoice": "Voeg by",
   "time_entry_line": "Tyd · {date} · {duration}",
   "billed": "Gefaktureer",
-  "unbilled": "Ongefaktureer"
+  "unbilled": "Ongefaktureer",
+  "timer_log_time": "Tyd aanteken",
+  "timer_log_time_hint": "Maak die tydhouer oop met hierdie kliënt gekies",
+  "timer_task": "Taak",
+  "timer_view_client": "Maak kliënt oop"
 }

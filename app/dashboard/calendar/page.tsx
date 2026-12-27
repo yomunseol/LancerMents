@@ -8,6 +8,8 @@ import FeedbackBanner, {
   rawReason,
   type FeedbackState,
 } from "@/app/components/FeedbackBanner";
+import SelectMenu from "@/app/components/SelectMenu";
+import TimePicker from "@/app/components/TimePicker";
 import {
   FOCUS_ROW,
   HAIRLINE,
@@ -88,110 +90,6 @@ function invoiceNumber(invoice: Invoice): string {
 type ViewMode = "day" | "week" | "month";
 
 const HOURS = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, "0"));
-const TIME_SLOTS = Array.from({ length: 48 }, (_, index) => {
-  const hour = String(Math.floor(index / 2)).padStart(2, "0");
-  return `${hour}:${index % 2 === 0 ? "00" : "30"}`;
-});
-
-function ClockIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </svg>
-  );
-}
-
-// Mauve time picker: 30-minute slots in a scrollable popover (no native popup).
-function TimePicker({
-  value,
-  onChange,
-  placeholder,
-  clearLabel,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-  clearLabel: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const wrapper = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: MouseEvent) {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  return (
-    <div ref={wrapper} className="relative w-full">
-      <button
-        type="button"
-        onClick={() => setOpen((current) => !current)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        className={`lm-numeric flex h-9 w-full items-center justify-between gap-2 rounded-control bg-surface px-2.5 font-mono text-sm text-primary-text transition-colors duration-200 ${FOCUS_ROW}`}
-      >
-        <span className={value ? "" : "font-sans text-muted-text"}>
-          {value || placeholder}
-        </span>
-        <ClockIcon />
-      </button>
-
-      {open && (
-        <ul
-          role="listbox"
-          className="lm-card absolute start-0 top-full z-30 mt-1 max-h-56 w-full overflow-y-auto border border-hairline bg-surface p-1"
-        >
-          <li>
-            <button
-              type="button"
-              role="option"
-              aria-selected={!value}
-              onClick={() => {
-                setOpen(false);
-                onChange("");
-              }}
-              className="block w-full rounded-control px-2.5 py-1.5 text-left text-xs font-semibold text-accent hover:bg-accent-soft"
-            >
-              {clearLabel}
-            </button>
-          </li>
-          {TIME_SLOTS.map((slot) => (
-            <li key={slot}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={slot === value}
-                onClick={() => {
-                  setOpen(false);
-                  onChange(slot);
-                }}
-                className={`lm-numeric block w-full rounded-control px-2.5 py-1.5 text-left font-mono text-xs transition-colors duration-200 ${
-                  slot === value
-                    ? "bg-accent-soft font-semibold text-accent"
-                    : "text-primary-text hover:bg-accent-soft"
-                }`}
-              >
-                {slot}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 function Chevron({ dir }: { dir: "left" | "right" | "down" }) {
   const path =
@@ -227,96 +125,6 @@ function TrashIcon() {
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
     </svg>
-  );
-}
-
-// Compact mauve client picker (no native select).
-function ClientPicker({
-  clients,
-  value,
-  onChange,
-  placeholder,
-}: {
-  clients: Client[];
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const wrapper = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: MouseEvent) {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  const selected = clients.find((client) => client.id === value);
-
-  return (
-    <div ref={wrapper} className="relative w-full">
-      <button
-        type="button"
-        onClick={() => setOpen((current) => !current)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 rounded-control bg-surface px-3 py-2 text-sm text-primary-text"
-      >
-        <span className="min-w-0 truncate">{selected?.name ?? placeholder}</span>
-        <Chevron dir="down" />
-      </button>
-      {open && (
-        <ul
-          role="listbox"
-          className="lm-card absolute start-0 top-full z-30 mt-1 max-h-52 w-full overflow-y-auto border border-hairline bg-surface p-1"
-        >
-          <li>
-            <button
-              type="button"
-              role="option"
-              aria-selected={!value}
-              onClick={() => {
-                setOpen(false);
-                onChange("");
-              }}
-              className="block w-full truncate rounded-control px-2.5 py-1.5 text-left text-sm text-primary-text hover:bg-accent-soft"
-            >
-              {placeholder}
-            </button>
-          </li>
-          {clients.map((client) => (
-            <li key={client.id}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={client.id === value}
-                onClick={() => {
-                  setOpen(false);
-                  onChange(client.id);
-                }}
-                className={`block w-full truncate rounded-control px-2.5 py-1.5 text-left text-sm ${
-                  client.id === value
-                    ? "bg-accent-soft font-semibold text-accent"
-                    : "text-primary-text hover:bg-accent-soft"
-                }`}
-              >
-                {client.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }
 
@@ -1064,7 +872,7 @@ export default function CalendarPage() {
                   onChange={(event) => setEventTitle(event.target.value)}
                   placeholder={t("event_title")}
                   aria-label={t("event_title")}
-                  className="h-9 w-full rounded-control border border-hairline bg-surface px-3 text-sm text-primary-text placeholder:text-muted-text focus:border-accent focus:outline-none"
+                  className="min-h-11 w-full rounded-md border border-hairline bg-surface px-3 text-sm text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 sm:min-h-9"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <label className="block">
@@ -1074,22 +882,29 @@ export default function CalendarPage() {
                       onChange={setEventTime}
                       placeholder={t("event_time")}
                       clearLabel={t("clear")}
+                      label={t("event_time")}
+                      tooltip={t("event_time")}
                     />
                   </label>
                   <div>
                     <span className={`mb-1 block text-[11px] ${MUTED_TEXT}`}>{t("client_optional")}</span>
-                    <ClientPicker
-                      clients={clients}
+                    <SelectMenu
                       value={eventClient}
+                      options={[
+                        { value: "", label: t("client_optional") },
+                        ...clients.map((client) => ({ value: client.id, label: client.name })),
+                      ]}
                       onChange={setEventClient}
-                      placeholder={t("client_optional")}
+                      label={t("client_optional")}
+                      tooltip={t("client_optional")}
+                      size="sm"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={savingEvent || !eventTitle.trim()}
-                  className={`mt-1 rounded-control bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
+                  className={`mt-1 min-h-11 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 ${FOCUS_ROW}`}
                 >
                   {t("save_event")}
                 </button>

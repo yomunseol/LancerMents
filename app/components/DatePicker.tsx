@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
+import { FOCUS_ROW } from "@/app/components/dashboardStyles";
+import {
+  computeFixedPopover,
+  fixedPopoverStyle,
+  type FixedPopoverPosition,
+} from "@/app/components/popoverPosition";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const MONTHS = [
@@ -69,6 +76,7 @@ function Chevron({ dir }: { dir: "left" | "right" }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      className="shrink-0"
     >
       <path d={dir === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
     </svg>
@@ -91,7 +99,10 @@ export default function DatePicker({
   const t = useTranslations();
   const placeholderText = placeholder ?? t("select_date");
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<FixedPopoverPosition | null>(null);
   const wrapper = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const selected = value ? value.slice(0, 10) : null;
 
   const initial = selected ?? todayIso();
@@ -100,21 +111,50 @@ export default function DatePicker({
     return { year, month: month - 1 };
   });
 
+  function measure() {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    setPosition(
+      computeFixedPopover(trigger, {
+        matchWidth: false,
+        width: 288,
+        maxHeight: 420,
+        align: variant === "pill" ? "end" : "start",
+      }),
+    );
+  }
+
   useEffect(() => {
     if (!open) return;
 
     function onPointerDown(event: MouseEvent) {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (
+        !wrapper.current?.contains(target) &&
+        !panelRef.current?.contains(target)
+      ) {
+        setOpen(false);
+      }
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+    function onViewportChange() {
+      measure();
     }
 
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("scroll", onViewportChange, true);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("scroll", onViewportChange, true);
     };
   }, [open]);
 
@@ -134,127 +174,161 @@ export default function DatePicker({
 
   const triggerClass =
     variant === "pill"
-      ? `inline-flex items-center rounded-control border px-2.5 py-1 text-[11px] font-semibold tracking-widest transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-accent/30 ${
+      ? `inline-flex min-h-11 items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold tracking-widest transition-colors duration-200 motion-reduce:transition-none sm:min-h-0 ${
           selected
             ? "border-accent/40 text-accent hover:border-accent"
             : "border-hairline text-muted-text hover:border-accent hover:text-primary-text"
-        }`
-      : "flex h-10 w-full items-center gap-2 rounded-control border border-hairline bg-surface px-3 text-left text-sm text-primary-text transition-colors duration-200 hover:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30";
+        } ${FOCUS_ROW}`
+      : `flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-3 text-left text-sm text-primary-text transition-colors duration-200 hover:border-accent motion-reduce:transition-none sm:min-h-10 ${FOCUS_ROW}`;
 
   return (
     <div ref={wrapper} className="relative">
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (open) {
+            setOpen(false);
+            return;
+          }
+          measure();
+          setOpen(true);
+        }}
+        aria-haspopup="dialog"
         aria-expanded={open}
         className={triggerClass}
       >
-        {variant === "field" && <CalendarIcon />}
-        <span className={selected ? "" : "text-muted-text"}>
-          {selected ? formatLabel(selected) : placeholderText}
+        <span className="flex min-w-0 items-center gap-2">
+          {variant === "field" && <CalendarIcon />}
+          <span className={selected ? "" : "text-muted-text"}>
+            {selected ? formatLabel(selected) : placeholderText}
+          </span>
         </span>
+        {variant === "field" && (
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={`shrink-0 opacity-70 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        )}
       </button>
 
-      {open && (
-        <div
-          className={`lm-card absolute z-50 mt-2 w-72 origin-top border border-hairline bg-surface p-4 transition-all duration-200 ${
-            variant === "pill" ? "end-0" : "start-0"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() =>
-                setCursor((current) =>
-                  current.month === 0
-                    ? { year: current.year - 1, month: 11 }
-                    : { ...current, month: current.month - 1 },
-                )
-              }
-              aria-label={t("prev_month")}
-              className="flex h-8 w-8 items-center justify-center rounded-control text-primary-text transition-colors duration-200 hover:bg-accent-soft"
-            >
-              <Chevron dir="left" />
-            </button>
-            <span className="text-sm font-semibold text-primary-text">
-              {MONTHS[cursor.month]} {cursor.year}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setCursor((current) =>
-                  current.month === 11
-                    ? { year: current.year + 1, month: 0 }
-                    : { ...current, month: current.month + 1 },
-                )
-              }
-              aria-label={t("next_month")}
-              className="flex h-8 w-8 items-center justify-center rounded-control text-primary-text transition-colors duration-200 hover:bg-accent-soft"
-            >
-              <Chevron dir="right" />
-            </button>
-          </div>
-
-          <div className="mt-3 grid grid-cols-7 gap-1">
-            {WEEKDAYS.map((day, index) => (
-              <span
-                key={`${day}-${index}`}
-                className="flex h-8 items-center justify-center text-xs text-muted-text"
+      {open &&
+        position &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={panelRef}
+            onMouseDown={(event) => event.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
+            style={fixedPopoverStyle(position)}
+            className="lm-card fixed z-[70] origin-top overflow-y-auto rounded-md border border-hairline bg-surface p-4 transition-all duration-200 motion-reduce:transition-none"
+          >
+            <div className="flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() =>
+                  setCursor((current) =>
+                    current.month === 0
+                      ? { year: current.year - 1, month: 11 }
+                      : { ...current, month: current.month - 1 },
+                  )
+                }
+                aria-label={t("prev_month")}
+                className={`flex h-11 w-11 items-center justify-center rounded-md text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:h-8 sm:w-8 ${FOCUS_ROW}`}
               >
-                {day}
+                <Chevron dir="left" />
+              </button>
+              <span className="text-sm font-semibold text-primary-text">
+                {MONTHS[cursor.month]} {cursor.year}
               </span>
-            ))}
-            {grid.map((cell, index) => {
-              if (!cell) return <span key={`empty-${index}`} className="h-9 w-9" />;
-              const isSelected = cell === selected;
-              const isToday = cell === today;
-              return (
-                <button
-                  key={cell}
-                  type="button"
-                  onClick={() => {
-                    onChange(cell);
-                    setOpen(false);
-                    onPick?.();
-                  }}
-                  className={`flex h-9 w-9 items-center justify-center rounded-control text-sm transition-colors duration-200 ${
-                    isSelected
-                      ? "bg-accent font-semibold text-accent-foreground"
-                      : "text-primary-text hover:bg-accent-soft"
-                  } ${isToday && !isSelected ? "ring-1 ring-accent" : ""}`}
-                >
-                  {Number(cell.slice(8, 10))}
-                </button>
-              );
-            })}
-          </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setCursor((current) =>
+                    current.month === 11
+                      ? { year: current.year + 1, month: 0 }
+                      : { ...current, month: current.month + 1 },
+                  )
+                }
+                aria-label={t("next_month")}
+                className={`flex h-11 w-11 items-center justify-center rounded-md text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:h-8 sm:w-8 ${FOCUS_ROW}`}
+              >
+                <Chevron dir="right" />
+              </button>
+            </div>
 
-          <div className="mt-3 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => {
-                onChange(null);
-                setOpen(false);
-                onPick?.();
-              }}
-              className="rounded-control px-3 py-1.5 text-sm font-medium text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text"
-            >
-              {t("clear")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onChange(today);
-                setOpen(false);
-                onPick?.();
-              }}
-              className="rounded-control px-3 py-1.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft"
-            >
-              {t("today")}
-            </button>
-          </div>
-        </div>
-      )}
+            <div className="mt-3 grid grid-cols-7 gap-1">
+              {WEEKDAYS.map((day, index) => (
+                <span
+                  key={`${day}-${index}`}
+                  className="flex h-8 items-center justify-center text-xs text-muted-text"
+                >
+                  {day}
+                </span>
+              ))}
+              {grid.map((cell, index) => {
+                if (!cell) return <span key={`empty-${index}`} className="h-11 w-11 sm:h-9 sm:w-9" />;
+                const isSelected = cell === selected;
+                const isToday = cell === today;
+                return (
+                  <button
+                    key={cell}
+                    type="button"
+                    onClick={() => {
+                      onChange(cell);
+                      setOpen(false);
+                      onPick?.();
+                    }}
+                    className={`flex h-11 w-11 items-center justify-center rounded-md text-sm transition-colors duration-200 motion-reduce:transition-none sm:h-9 sm:w-9 ${
+                      isSelected
+                        ? "bg-accent font-semibold text-accent-foreground"
+                        : "text-primary-text hover:bg-accent-soft"
+                    } ${isToday && !isSelected ? "ring-1 ring-accent" : ""} ${FOCUS_ROW}`}
+                  >
+                    {Number(cell.slice(8, 10))}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-3 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(null);
+                  setOpen(false);
+                  onPick?.();
+                }}
+                className={`min-h-11 rounded-md px-3 py-1.5 text-sm font-medium text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text sm:min-h-0 ${FOCUS_ROW}`}
+              >
+                {t("clear")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(today);
+                  setOpen(false);
+                  onPick?.();
+                }}
+                className={`min-h-11 rounded-md px-3 py-1.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:min-h-0 ${FOCUS_ROW}`}
+              >
+                {t("today")}
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

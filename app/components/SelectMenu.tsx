@@ -7,7 +7,13 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
+import { createPortal } from "react-dom";
 import { FOCUS_ROW, POPOVER } from "@/app/components/dashboardStyles";
+import {
+  computeFixedPopover,
+  fixedPopoverStyle,
+  type FixedPopoverPosition,
+} from "@/app/components/popoverPosition";
 
 export type SelectMenuOption = { value: string; label: string };
 
@@ -23,7 +29,7 @@ function Chevron({ open }: { open: boolean }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={`shrink-0 opacity-70 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+      className={`shrink-0 opacity-70 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
     >
       <path d="M6 9l6 6 6-6" />
     </svg>
@@ -57,6 +63,8 @@ export default function SelectMenu({
   label,
   tooltip,
   disabled,
+  size = "md",
+  triggerRef: externalTriggerRef,
 }: {
   id?: string;
   value: string;
@@ -65,18 +73,34 @@ export default function SelectMenu({
   label: string;
   tooltip?: string;
   disabled?: boolean;
+  size?: "md" | "sm";
+  triggerRef?: { current: HTMLButtonElement | null };
 }) {
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<FixedPopoverPosition | null>(null);
   const wrapper = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
   const focusOnOpen = useRef<"selected" | "first" | "last" | null>(null);
+
+  function measure() {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    setPosition(computeFixedPopover(trigger, { matchWidth: true, minWidth: 160 }));
+  }
 
   useEffect(() => {
     if (!open) return;
 
     function onPointerDown(event: MouseEvent) {
-      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (
+        !wrapper.current?.contains(target) &&
+        !panelRef.current?.contains(target)
+      ) {
+        setOpen(false);
+      }
     }
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -84,20 +108,28 @@ export default function SelectMenu({
         triggerRef.current?.focus();
       }
     }
+    function onViewportChange() {
+      measure();
+    }
 
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("scroll", onViewportChange, true);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("scroll", onViewportChange, true);
     };
   }, [open]);
 
   useEffect(() => {
     if (!open) return;
+    const panel = panelRef.current;
+    if (!panel) return;
     const buttons = Array.from(
-      wrapper.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ??
-        [],
+      panel.querySelectorAll<HTMLButtonElement>('[role="option"]'),
     );
     if (buttons.length === 0) return;
     const requested = focusOnOpen.current;
@@ -116,6 +148,16 @@ export default function SelectMenu({
     buttons[selectedIndex >= 0 ? selectedIndex : 0]?.focus();
   }, [open]);
 
+  function toggleOpen() {
+    if (disabled) return;
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    measure();
+    setOpen(true);
+  }
+
   function handleTriggerKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
     if (disabled) return;
     if (
@@ -127,11 +169,12 @@ export default function SelectMenu({
       event.preventDefault();
       focusOnOpen.current =
         event.key === "ArrowUp" || event.key === "End" ? "last" : "selected";
+      measure();
       setOpen(true);
     }
   }
 
-  function handleWrapperKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+  function handleListKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     if (!open) return;
     if (event.key === "Tab") {
       setOpen(false);
@@ -147,8 +190,7 @@ export default function SelectMenu({
       return;
     }
     const buttons = Array.from(
-      wrapper.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ??
-        [],
+      panelRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [],
     );
     if (buttons.length === 0) return;
     event.preventDefault();
@@ -171,66 +213,92 @@ export default function SelectMenu({
   const selected =
     options.find((option) => option.value === value) ?? options[0];
 
+  const triggerSize =
+    size === "sm"
+      ? "min-h-11 gap-2 rounded-md px-3 py-2 text-xs sm:min-h-9"
+      : "gap-3 rounded-md px-4 py-3 text-sm";
+  const optionSize =
+    size === "sm"
+      ? "min-h-11 gap-2 px-2.5 py-2 text-xs sm:min-h-0 sm:py-1.5"
+      : "min-h-11 gap-3 px-3 py-2 text-sm sm:min-h-0";
+
   return (
-    <div
-      ref={wrapper}
-      onKeyDown={handleWrapperKeyDown}
-      className="relative w-full"
-    >
+    <div ref={wrapper} className="relative w-full">
       <button
-        ref={triggerRef}
+        ref={(node) => {
+          triggerRef.current = node;
+          if (externalTriggerRef) externalTriggerRef.current = node;
+        }}
         id={id}
         type="button"
-        onClick={() => setOpen((next) => !next)}
+        onClick={(event) => {
+          event.stopPropagation();
+          toggleOpen();
+        }}
         onKeyDown={handleTriggerKeyDown}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listboxId}
         aria-label={`${label}: ${selected?.label ?? ""}`}
         data-tooltip={tooltip}
+        title={tooltip}
         data-tooltip-pos="bottom"
         disabled={disabled}
-        className={`lm-tooltip relative flex w-full items-center justify-between gap-3 rounded-control border border-hairline bg-surface px-4 py-3 text-left text-sm text-primary-text transition-colors duration-200 hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
+        className={`lm-tooltip relative flex w-full items-center justify-between border border-hairline bg-surface text-left text-primary-text transition-colors duration-200 hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 ${triggerSize} ${FOCUS_ROW}`}
       >
         <span className="min-w-0 truncate">{selected?.label ?? ""}</span>
         <Chevron open={open} />
       </button>
 
-      {open && (
-        <ul
-          id={listboxId}
-          role="listbox"
-          aria-label={label}
-          className={`absolute start-0 top-full z-50 mt-2 max-h-64 w-full overflow-y-auto ${POPOVER}`}
-        >
-          {options.map((option) => {
-            const active = option.value === value;
-            return (
-              <li key={option.value || "empty"}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  tabIndex={-1}
-                  onClick={() => {
-                    setOpen(false);
-                    onChange(option.value);
-                    triggerRef.current?.focus();
-                  }}
-                  className={`flex w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left text-sm transition-colors duration-200 hover:bg-accent-soft ${FOCUS_ROW} ${
-                    active
-                      ? "font-semibold text-accent"
-                      : "text-muted-text hover:text-primary-text"
-                  }`}
-                >
-                  <span className="min-w-0 truncate">{option.label}</span>
-                  {active && <CheckIcon />}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {open &&
+        position &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={panelRef}
+            onKeyDown={handleListKeyDown}
+            onMouseDown={(event) => event.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
+            className={`fixed z-[70] overflow-y-auto ${POPOVER}`}
+            style={fixedPopoverStyle(position)}
+          >
+            <ul
+              id={listboxId}
+              role="listbox"
+              aria-label={label}
+              className="w-full"
+            >
+              {options.map((option) => {
+                const active = option.value === value;
+                return (
+                  <li key={option.value || "empty"}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      tabIndex={-1}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setOpen(false);
+                        onChange(option.value);
+                        triggerRef.current?.focus();
+                      }}
+                      className={`flex w-full items-center justify-between rounded-md text-left transition-colors duration-200 hover:bg-accent-soft motion-reduce:transition-none ${FOCUS_ROW} ${optionSize} ${
+                        active
+                          ? "font-semibold text-accent"
+                          : "text-muted-text hover:text-primary-text"
+                      }`}
+                    >
+                      <span className="min-w-0 truncate">{option.label}</span>
+                      {active && <CheckIcon />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

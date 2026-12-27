@@ -866,5 +866,9 @@
   "add_to_invoice": "Hinzufügen",
   "time_entry_line": "Zeit · {date} · {duration}",
   "billed": "Abgerechnet",
-  "unbilled": "Nicht abgerechnet"
+  "unbilled": "Nicht abgerechnet",
+  "timer_log_time": "Zeit erfassen",
+  "timer_log_time_hint": "Timer mit ausgewähltem Kunden öffnen",
+  "timer_task": "Aufgabe",
+  "timer_view_client": "Kunden öffnen"
 }

@@ -17,7 +17,7 @@ export const PANE_LABEL = `text-xs tracking-normal tabular-nums ${MUTED_TEXT}`;
 export const ACCENT_TEXT = "text-primary-text";
 
 export const FIELD =
-  "h-11 w-full rounded-control border border-hairline bg-surface px-3 text-sm text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 sm:h-10";
+  "h-11 w-full rounded-md border border-hairline bg-surface px-3 text-sm text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 sm:h-10";
 
 export const POPOVER =
   "lm-card border border-hairline bg-surface p-1";
