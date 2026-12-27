@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS:",
   "rel_verify_linux": "Linux:",
   "rel_verify_cmp": "Valideer dat hierdie hash ooreenstem met die SHA-256-hash wat in die relevante v1.1.0 GitHub Release uiteengesit word. As daar ’n verskil is, verwyder en laai die lêer weer vanaf die amptelike Vrystellingsbladsy af.",
-  "zerogpt_badge": "Nagegaan deur ZeroGPT AI Detector"
+  "zerogpt_badge": "Nagegaan deur ZeroGPT AI Detector",
+  "linked_tasks": "Gekoppelde take",
+  "no_linked_tasks": "Geen gekoppelde take nie.",
+  "time_entries": "Tydinskrywings",
+  "no_time_entries": "Nog geen tydinskrywings nie.",
+  "guest_rooms": "Gastekamers",
+  "no_guest_rooms": "Nog geen gastekamers nie.",
+  "unbilled_time": "Ongefaktureerde tyd",
+  "no_unbilled_time": "Geen ongefaktureerde tyd nie.",
+  "add_to_invoice": "Voeg by",
+  "time_entry_line": "Tyd · {date} · {duration}",
+  "billed": "Gefaktureer",
+  "unbilled": "Ongefaktureer"
 }

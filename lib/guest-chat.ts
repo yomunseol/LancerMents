@@ -15,6 +15,7 @@ export type GuestRoom = {
   created_at: string;
   last_message_at: string | null;
   last_message_text: string | null;
+  owner_last_read_at: string | null;
 };
 
 export type GuestMessage = {
@@ -28,7 +29,7 @@ export type GuestMessage = {
 };
 
 const ROOM_COLUMNS =
-  "id,workspace_id,owner_id,client_id,title,room_code,is_active,created_at,last_message_at,last_message_text";
+  "id,workspace_id,owner_id,client_id,title,room_code,is_active,created_at,last_message_at,last_message_text,owner_last_read_at";
 const MESSAGE_COLUMNS =
   "id,room_id,sender_name,sender_role,body,attachment,created_at";
 
@@ -71,6 +72,7 @@ function normalizeRoom(raw: unknown): GuestRoom | null {
     created_at: asText(row.created_at) ?? new Date().toISOString(),
     last_message_at: asText(row.last_message_at),
     last_message_text: asText(row.last_message_text),
+    owner_last_read_at: asText(row.owner_last_read_at),
   };
 }
 
@@ -196,6 +198,7 @@ export async function sendGuestRoomMessage(input: {
       .update({
         last_message_at: message.created_at,
         last_message_text: preview,
+        owner_last_read_at: message.created_at,
       })
       .eq("id", input.roomId);
     if (roomError) console.error("[guest-chat] room preview update failed", roomError);
@@ -203,6 +206,41 @@ export async function sendGuestRoomMessage(input: {
     console.error("[guest-chat] room preview update threw", roomError);
   }
   return message;
+}
+
+/** Mark a guest room as read by its host. */
+export async function markGuestRoomRead(roomId: string): Promise<void> {
+  const { error } = await supabase
+    .from("guest_chat_rooms")
+    .update({ owner_last_read_at: new Date().toISOString() })
+    .eq("id", roomId);
+  if (error) throw error;
+}
+
+/** Count active guest rooms with guest activity newer than the host's last read. */
+export async function countUnreadGuestRooms(
+  workspaceId: string,
+): Promise<number> {
+  if (!workspaceId) return 0;
+  const { data, error } = await supabase
+    .from("guest_chat_rooms")
+    .select("id,last_message_at,owner_last_read_at,is_active")
+    .eq("workspace_id", workspaceId)
+    .eq("is_active", true);
+  if (error) throw error;
+  let count = 0;
+  for (const row of (data ?? []) as {
+    last_message_at: string | null;
+    owner_last_read_at: string | null;
+  }[]) {
+    if (!row.last_message_at) continue;
+    const lastMs = new Date(row.last_message_at).getTime();
+    const readMs = row.owner_last_read_at
+      ? new Date(row.owner_last_read_at).getTime()
+      : 0;
+    if (Number.isFinite(lastMs) && lastMs > readMs) count += 1;
+  }
+  return count;
 }
 
 export async function fetchPublicGuestRoom(

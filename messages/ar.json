@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS:",
   "rel_verify_linux": "Linux:",
   "rel_verify_cmp": "تحقّق من أن هذه التجزئة تطابق تجزئة SHA-256 المفصّلة في GitHub Release ذي الصلة للإصدار v1.1.0. إذا كان هناك اختلاف، فاحذف الملف وأعد تنزيله من صفحة الإصدار الرسمية.",
-  "zerogpt_badge": "تم الفحص بواسطة كاشف الذكاء الاصطناعي ZeroGPT"
+  "zerogpt_badge": "تم الفحص بواسطة كاشف الذكاء الاصطناعي ZeroGPT",
+  "linked_tasks": "المهام المرتبطة",
+  "no_linked_tasks": "لا توجد مهام مرتبطة.",
+  "time_entries": "سجلات الوقت",
+  "no_time_entries": "لا توجد سجلات وقت بعد.",
+  "guest_rooms": "غرف الضيوف",
+  "no_guest_rooms": "لا توجد غرف ضيوف بعد.",
+  "unbilled_time": "وقت غير مفوتر",
+  "no_unbilled_time": "لا يوجد وقت غير مفوتر.",
+  "add_to_invoice": "إضافة",
+  "time_entry_line": "الوقت · {date} · {duration}",
+  "billed": "مفوتر",
+  "unbilled": "غير مفوتر"
 }

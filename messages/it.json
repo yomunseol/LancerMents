@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS:",
   "rel_verify_linux": "Linux:",
   "rel_verify_cmp": "Convalida che questo hash corrisponda all’hash SHA-256 dettagliato nel relativo GitHub Release di v1.1.0. In caso di discrepanza, rimuovi il file e scaricalo di nuovo dalla pagina ufficiale della versione.",
-  "zerogpt_badge": "Verificato da ZeroGPT AI Detector"
+  "zerogpt_badge": "Verificato da ZeroGPT AI Detector",
+  "linked_tasks": "Attività collegate",
+  "no_linked_tasks": "Nessuna attività collegata.",
+  "time_entries": "Voci di tempo",
+  "no_time_entries": "Nessuna voce di tempo ancora.",
+  "guest_rooms": "Stanze ospiti",
+  "no_guest_rooms": "Nessuna stanza ospiti ancora.",
+  "unbilled_time": "Tempo non fatturato",
+  "no_unbilled_time": "Nessun tempo non fatturato.",
+  "add_to_invoice": "Aggiungi",
+  "time_entry_line": "Tempo · {date} · {duration}",
+  "billed": "Fatturato",
+  "unbilled": "Non fatturato"
 }

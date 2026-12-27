@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS:",
   "rel_verify_linux": "Linux:",
   "rel_verify_cmp": "이 해시가 해당 v1.1.0 GitHub Release에 자세히 안내된 SHA-256 해시와 일치하는지 검증하세요. 차이가 있으면 파일을 삭제하고 공식 릴리스 페이지에서 다시 다운로드하세요.",
-  "zerogpt_badge": "ZeroGPT AI 검사기에 의해 판정되었습니다"
+  "zerogpt_badge": "ZeroGPT AI 검사기에 의해 판정되었습니다",
+  "linked_tasks": "연결된 작업",
+  "no_linked_tasks": "연결된 작업이 없습니다.",
+  "time_entries": "시간 기록",
+  "no_time_entries": "아직 시간 기록이 없습니다.",
+  "guest_rooms": "게스트 채팅방",
+  "no_guest_rooms": "아직 게스트 채팅방이 없습니다.",
+  "unbilled_time": "청구되지 않은 시간",
+  "no_unbilled_time": "청구되지 않은 시간이 없습니다.",
+  "add_to_invoice": "추가",
+  "time_entry_line": "시간 · {date} · {duration}",
+  "billed": "청구됨",
+  "unbilled": "미청구"
 }

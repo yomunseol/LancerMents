@@ -15,6 +15,7 @@ import {
 import {
   deleteGuestRoom,
   loadGuestMessages,
+  markGuestRoomRead,
   sendGuestRoomMessage,
   setGuestRoomActive,
   type GuestMessage,
@@ -65,6 +66,7 @@ export default function GuestChatPanel({
   room,
   meName,
   workspaceId,
+  clientName,
   onBack,
   onRoomChange,
   onToast,
@@ -73,6 +75,7 @@ export default function GuestChatPanel({
   room: GuestRoom;
   meName: string;
   workspaceId: string;
+  clientName?: string | null;
   onBack: () => void;
   onRoomChange: (room: GuestRoom) => void;
   onToast: (message: string) => void;
@@ -105,6 +108,9 @@ export default function GuestChatPanel({
       const rows = await loadGuestMessages(room.id);
       setMessages(rows);
       setError(null);
+      void markGuestRoomRead(room.id)
+        .then(() => window.dispatchEvent(new Event("guest-chat-updated")))
+        .catch(() => undefined);
     } catch (loadError) {
       setError(rawReason(loadError));
     } finally {
@@ -329,8 +335,15 @@ export default function GuestChatPanel({
           <p className="truncate text-xs font-semibold text-primary-text">
             {room.title || room.room_code}
           </p>
-          <span className="mt-0.5 inline-flex rounded-full border border-hairline bg-accent-soft px-1.5 py-0.5 text-[10px] text-accent">
-            {t("temp_chat_pill", { code: room.room_code })}
+          <span className="mt-0.5 flex flex-wrap items-center gap-1">
+            <span className="inline-flex rounded-full border border-hairline bg-accent-soft px-1.5 py-0.5 text-[10px] text-accent">
+              {t("temp_chat_pill", { code: room.room_code })}
+            </span>
+            {clientName && (
+              <span className="inline-flex max-w-full truncate rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-muted-text">
+                {t("badge_client", { name: clientName })}
+              </span>
+            )}
           </span>
         </div>
         <button
@@ -430,6 +443,7 @@ export default function GuestChatPanel({
                       attachment={message.attachment}
                       received={!mine}
                       workspaceId={workspaceId}
+                      clientId={room.client_id}
                       onToast={onToast}
                     />
                   </div>

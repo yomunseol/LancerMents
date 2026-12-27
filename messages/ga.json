@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS:",
   "rel_verify_linux": "Linux:",
   "rel_verify_cmp": "Bailíochtaigh go bhfreagraíonn an t-aisc seo don aisc SHA-256 atá sonraithe sa GitHub Release ábhartha v1.1.0. Má tá neamhréireacht ann, bain agus íoslódáil an comhad arís ó leathanach oifigiúil na hEisiúna.",
-  "zerogpt_badge": "Seiceáilte ag ZeroGPT AI Detector"
+  "zerogpt_badge": "Seiceáilte ag ZeroGPT AI Detector",
+  "linked_tasks": "Tascanna nasctha",
+  "no_linked_tasks": "Níl aon tascanna nasctha.",
+  "time_entries": "Iontrálacha ama",
+  "no_time_entries": "Níl aon iontrálacha ama fós.",
+  "guest_rooms": "Seomraí aíonna",
+  "no_guest_rooms": "Níl aon seomraí aíonna fós.",
+  "unbilled_time": "Am neamhbhilleáilte",
+  "no_unbilled_time": "Níl aon am neamhbhilleáilte.",
+  "add_to_invoice": "Cuir leis",
+  "time_entry_line": "Am · {date} · {duration}",
+  "billed": "Billeáilte",
+  "unbilled": "Neamhbhilleáilte"
 }

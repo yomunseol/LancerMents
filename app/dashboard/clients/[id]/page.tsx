@@ -5,7 +5,12 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDate } from "@/lib/format";
+import {
+  formatTimeDuration,
+  loadTimeEntries,
+  type TimeEntry,
+} from "@/lib/time-entries";
 import FeedbackBanner, {
   rawReason,
   type FeedbackState,
@@ -27,6 +32,18 @@ type Client = {
 type Note = { id: string; title: string | null };
 type Deal = { id: string; title: string; value: number | null; stage: string | null };
 type Invoice = { id: string; amount: number | null; status: string | null };
+type TaskRow = {
+  id: string;
+  title: string;
+  due_date: string | null;
+  is_completed: boolean;
+};
+type GuestRoomRow = {
+  id: string;
+  title: string;
+  room_code: string;
+  is_active: boolean;
+};
 
 const BORDER = "border-hairline";
 const CARD = `lm-card border bg-surface p-6 ${BORDER}`;
@@ -69,6 +86,9 @@ export default function ClientDetailPage() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [tasks, setTasks] = useState<TaskRow[]>([]);
+  const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([]);
+  const [guestRooms, setGuestRooms] = useState<GuestRoomRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [fb, setFb] = useState<FeedbackState>(null);
 
@@ -92,26 +112,55 @@ export default function ClientDetailPage() {
         setClient(row);
 
         if (row) {
-          const [notesResult, dealsResult, invoicesResult] = await Promise.all([
-            supabase
-              .from("notes")
-              .select("id,title")
-              .eq("linked_client_id", clientId)
-              .limit(20),
-            supabase
-              .from("deals")
-              .select("id,title,value,stage")
+          const tasksPromise = (async (): Promise<TaskRow[]> => {
+            const { data: taskData, error: taskError } = await supabase
+              .from("tasks")
+              .select("id,title,due_date,is_completed")
+              .eq("workspace_id", workspaceId)
               .eq("client_id", clientId)
-              .limit(20),
-            supabase
-              .from("invoices")
-              .select("id,amount,status")
-              .eq("client_id", clientId)
-              .limit(20),
-          ]);
+              .order("created_at", { ascending: false })
+              .limit(30);
+            if (taskError) {
+              const code = (taskError as { code?: string }).code ?? "";
+              if (code === "42703" || code === "PGRST204") return [];
+              throw taskError;
+            }
+            return (taskData ?? []) as TaskRow[];
+          })();
+
+          const [notesResult, dealsResult, invoicesResult, taskRows, timeRows, roomsResult] =
+            await Promise.all([
+              supabase
+                .from("notes")
+                .select("id,title")
+                .eq("linked_client_id", clientId)
+                .limit(20),
+              supabase
+                .from("deals")
+                .select("id,title,value,stage")
+                .eq("client_id", clientId)
+                .limit(20),
+              supabase
+                .from("invoices")
+                .select("id,amount,status")
+                .eq("client_id", clientId)
+                .limit(20),
+              tasksPromise,
+              loadTimeEntries(workspaceId, { clientId, limit: 50 }),
+              supabase
+                .from("guest_chat_rooms")
+                .select("id,title,room_code,is_active")
+                .eq("workspace_id", workspaceId)
+                .eq("client_id", clientId)
+                .order("created_at", { ascending: false })
+                .limit(20),
+            ]);
           setNotes((notesResult.data ?? []) as Note[]);
           setDeals((dealsResult.data ?? []) as Deal[]);
           setInvoices((invoicesResult.data ?? []) as Invoice[]);
+          setTasks(taskRows);
+          setTimeEntries(timeRows);
+          setGuestRooms((roomsResult.data ?? []) as GuestRoomRow[]);
         }
       } catch (loadError) {
         setFb({
@@ -241,6 +290,82 @@ export default function ClientDetailPage() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section className={`mt-6 ${CARD}`}>
+        <h2 className={sectionLabelClass}>{t("linked_tasks")}</h2>
+        <ul className="mt-2 flex flex-col gap-2">
+          {tasks.length === 0 && (
+            <li className="text-sm text-muted-text">{t("no_linked_tasks")}</li>
+          )}
+          {tasks.map((task) => (
+            <li
+              key={task.id}
+              className={`flex items-center justify-between gap-3 rounded-control border px-3 py-2 text-sm ${BORDER}`}
+            >
+              <span className="min-w-0 truncate text-primary-text">
+                {task.title}
+              </span>
+              <span className="flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums text-muted-text">
+                {task.due_date && <span>{formatDate(task.due_date, locale)}</span>}
+                {task.is_completed && <span>✓</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={`mt-6 ${CARD}`}>
+        <h2 className={sectionLabelClass}>{t("time_entries")}</h2>
+        <ul className="mt-2 flex flex-col gap-2">
+          {timeEntries.length === 0 && (
+            <li className="text-sm text-muted-text">{t("no_time_entries")}</li>
+          )}
+          {timeEntries.map((entry) => (
+            <li
+              key={entry.id}
+              className={`flex items-center justify-between gap-3 rounded-control border px-3 py-2 text-sm ${BORDER}`}
+            >
+              <span className="min-w-0 flex-1 truncate text-primary-text">
+                {formatDate(entry.started_at, locale)}
+                {entry.note ? ` · ${entry.note}` : ""}
+              </span>
+              <span className="flex shrink-0 items-center gap-2 font-mono text-xs tabular-nums text-muted-text">
+                <span>{formatTimeDuration(entry.duration_seconds)}</span>
+                <span className="rounded-full border border-hairline px-1.5 py-0.5 text-[10px]">
+                  {entry.invoice_id ? t("billed") : t("unbilled")}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={`mt-6 ${CARD}`}>
+        <h2 className={sectionLabelClass}>{t("guest_rooms")}</h2>
+        <ul className="mt-2 flex flex-col gap-2">
+          {guestRooms.length === 0 && (
+            <li className="text-sm text-muted-text">{t("no_guest_rooms")}</li>
+          )}
+          {guestRooms.map((room) => (
+            <li
+              key={room.id}
+              className={`flex items-center justify-between gap-3 rounded-control border px-3 py-2 text-sm ${BORDER}`}
+            >
+              <a
+                href={`/c/${room.room_code}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-w-0 truncate font-semibold text-accent hover:text-accent-hover hover:underline"
+              >
+                {room.title || room.room_code}
+              </a>
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-text">
+                {room.is_active ? t("status_active") : t("room_closed")}
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className={`mt-6 ${CARD}`}>

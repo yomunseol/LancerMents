@@ -690,6 +690,12 @@ export default function CollabChatPanel({
           room={guestRoom}
           meName={myName}
           workspaceId={workspaceId}
+          clientName={
+            guestRoom.client_id
+              ? clients.find((client) => client.id === guestRoom.client_id)
+                  ?.name ?? null
+              : null
+          }
           onBack={() => {
             setGuestRoom(null);
             void refreshThreads();
@@ -1036,6 +1042,15 @@ export default function CollabChatPanel({
                               </span>
                             </span>
                             <span className="mt-0.5 block truncate text-[11px] text-muted-text">
+                              {room.client_id &&
+                                (() => {
+                                  const name = clients.find(
+                                    (client) => client.id === room.client_id,
+                                  )?.name;
+                                  return name
+                                    ? `${t("badge_client", { name })} · `
+                                    : "";
+                                })()}
                               {room.is_active
                                 ? room.last_message_text || t("dock_no_messages")
                                 : t("room_closed")}

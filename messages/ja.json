@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS：",
   "rel_verify_linux": "Linux：",
   "rel_verify_cmp": "このハッシュが該当する v1.1.0 GitHub Release に記載された SHA-256 ハッシュと一致することを確認してください。相違がある場合は、ファイルを削除して公式リリースページから再ダウンロードしてください。",
-  "zerogpt_badge": "ZeroGPT AI Detector で確認済み"
+  "zerogpt_badge": "ZeroGPT AI Detector で確認済み",
+  "linked_tasks": "関連タスク",
+  "no_linked_tasks": "関連タスクはありません。",
+  "time_entries": "時間記録",
+  "no_time_entries": "時間記録はまだありません。",
+  "guest_rooms": "ゲストルーム",
+  "no_guest_rooms": "ゲストルームはまだありません。",
+  "unbilled_time": "未請求の時間",
+  "no_unbilled_time": "未請求の時間はありません。",
+  "add_to_invoice": "追加",
+  "time_entry_line": "時間 · {date} · {duration}",
+  "billed": "請求済み",
+  "unbilled": "未請求"
 }

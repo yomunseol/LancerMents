@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
+import { formatDate } from "@/lib/format";
 import { logInvoiceAmendment } from "@/lib/sharing";
+import {
+  formatTimeDuration,
+  loadTimeEntries,
+  markTimeEntriesInvoiced,
+  type TimeEntry,
+} from "@/lib/time-entries";
 import DatePicker from "@/app/components/DatePicker";
 import FeedbackBanner, { rawReason } from "@/app/components/FeedbackBanner";
 import WindowFrame from "@/app/components/WindowFrame";
@@ -307,8 +314,13 @@ export default function InvoiceModal({
   onDelete?: () => void;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
   const editing = Boolean(invoice);
   const [clients, setClients] = useState<ClientOption[]>([]);
+  const [unbilledTime, setUnbilledTime] = useState<TimeEntry[]>([]);
+  const [timeLoading, setTimeLoading] = useState(false);
+  const [timeError, setTimeError] = useState<string | null>(null);
+  const [addedEntryIds, setAddedEntryIds] = useState<string[]>([]);
   const [clientId, setClientId] = useState(invoice?.client_id ?? defaultClientId ?? "");
   const [status, setStatus] = useState(invoice?.status ?? "draft");
   const [issueDate, setIssueDate] = useState<string | null>(invoice?.issue_date ?? null);
@@ -341,6 +353,45 @@ export default function InvoiceModal({
       active = false;
     };
   }, [workspaceId]);
+
+  useEffect(() => {
+    let active = true;
+    if (!workspaceId || !clientId) {
+      setUnbilledTime([]);
+      setTimeLoading(false);
+      setTimeError(null);
+      return;
+    }
+    setTimeLoading(true);
+    setTimeError(null);
+    loadTimeEntries(workspaceId, { clientId, unbilled: true, limit: 50 })
+      .then((rows) => {
+        if (active) setUnbilledTime(rows);
+      })
+      .catch((error) => {
+        if (active) setTimeError(rawReason(error));
+      })
+      .finally(() => {
+        if (active) setTimeLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspaceId, clientId]);
+
+  function addTimeEntryLine(entry: TimeEntry) {
+    if (addedEntryIds.includes(entry.id)) return;
+    nextLineId.current += 1;
+    const label = t("time_entry_line", {
+      date: formatDate(entry.started_at, locale),
+      duration: formatTimeDuration(entry.duration_seconds),
+    });
+    setItems((current) => [
+      ...current,
+      { id: String(nextLineId.current), label, qty: "1", unit_price: "" },
+    ]);
+    setAddedEntryIds((current) => [...current, entry.id]);
+  }
 
   // Held in a ref so the effect below runs once; otherwise every keystroke in a
   // line item would re-run it and pull focus back to the client selector.
@@ -383,21 +434,34 @@ export default function InvoiceModal({
   const lines = toLines(items);
   const total = Math.round(lines.reduce((sum, line) => sum + line.amount, 0) * 100) / 100;
 
-  async function persistPayload(payload: Record<string, unknown>) {
+  async function persistPayload(payload: Record<string, unknown>): Promise<{
+    error: { code?: string } | null;
+    id: string | null;
+  }> {
     if (invoice) {
       const { error } = await supabase.from("invoices").update(payload).eq("id", invoice.id);
-      if (!error) return null;
-      return error;
+      if (!error) return { error: null, id: invoice.id };
+      return { error, id: null };
     }
 
     let lastError: { code?: string } | null = null;
     for (let attempt = 0; attempt < NUMBER_RETRIES; attempt += 1) {
-      const { error } = await supabase.from("invoices").insert(payload);
-      if (!error) return null;
+      const { data, error } = await supabase
+        .from("invoices")
+        .insert(payload)
+        .select("id")
+        .single();
+      if (!error) {
+        const insertedId =
+          data && typeof (data as { id?: unknown }).id === "string"
+            ? (data as { id: string }).id
+            : null;
+        return { error: null, id: insertedId };
+      }
       lastError = error;
-      if (error.code !== "23505") return error;
+      if (error.code !== "23505") return { error, id: null };
     }
-    return lastError;
+    return { error: lastError, id: null };
   }
 
   async function save() {
@@ -436,15 +500,22 @@ export default function InvoiceModal({
       };
 
       const payload = invoice ? extended : { ...extended, workspace_id: workspaceId };
-      let error = await persistPayload(payload);
+      let result = await persistPayload(payload);
 
       // Tolerate a database without the optional columns.
-      if (error && MISSING_COLUMN_CODES.includes(error.code ?? "")) {
+      if (result.error && MISSING_COLUMN_CODES.includes(result.error.code ?? "")) {
         const fallback = invoice ? base : { ...base, workspace_id: workspaceId };
-        error = await persistPayload(fallback);
+        result = await persistPayload(fallback);
       }
 
-      if (error) throw error;
+      if (result.error) throw result.error;
+      if (addedEntryIds.length > 0 && result.id) {
+        try {
+          await markTimeEntriesInvoiced(addedEntryIds, workspaceId, result.id);
+        } catch {
+          /* the invoice is saved even if entries could not be linked */
+        }
+      }
       if (invoice && amendmentMode && materialChanged) {
         await logInvoiceAmendment(invoice.id, amendmentNote.trim() || null);
       }
@@ -544,6 +615,58 @@ export default function InvoiceModal({
                 <DatePicker variant="field" value={due} onChange={setDue} />
               </div>
             </div>
+
+            {clientId && (
+              <div className="rounded-control border border-hairline bg-canvas p-3">
+                <p className="text-sm font-medium text-primary-text">
+                  {t("unbilled_time")}
+                </p>
+                {timeLoading ? (
+                  <div className="mt-2 space-y-1.5">
+                    <div className="h-8 animate-pulse rounded-control bg-accent-soft" />
+                    <div className="h-8 animate-pulse rounded-control bg-accent-soft" />
+                  </div>
+                ) : timeError ? (
+                  <p className="mt-2 break-all font-mono text-[10px] text-red-700 dark:text-red-400">
+                    {timeError}
+                  </p>
+                ) : unbilledTime.length === 0 ? (
+                  <p className={`mt-2 text-xs leading-5 ${MUTED_TEXT}`}>
+                    {t("no_unbilled_time")}
+                  </p>
+                ) : (
+                  <ul className="mt-2 flex max-h-40 flex-col gap-1.5 overflow-y-auto">
+                    {unbilledTime.map((entry) => {
+                      const added = addedEntryIds.includes(entry.id);
+                      return (
+                        <li
+                          key={entry.id}
+                          className="flex items-center justify-between gap-2 rounded-control border border-hairline bg-surface px-2.5 py-1.5"
+                        >
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-xs font-semibold text-primary-text">
+                              {formatDate(entry.started_at, locale)}
+                            </span>
+                            <span className="block truncate font-mono text-[10px] tabular-nums text-muted-text">
+                              {formatTimeDuration(entry.duration_seconds)}
+                              {entry.note ? ` · ${entry.note}` : ""}
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => addTimeEntryLine(entry)}
+                            disabled={added}
+                            className={`shrink-0 rounded-control px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors duration-200 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_ROW}`}
+                          >
+                            {added ? t("saved") : t("add_to_invoice")}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
 
             <label className="block">
               <span className={`mb-2 block text-sm font-medium text-primary-text`}>

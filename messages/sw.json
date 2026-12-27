@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS:",
   "rel_verify_linux": "Linux:",
   "rel_verify_cmp": "Thibitisha kuwa hashi hii inalingana na hashi ya SHA-256 iliyoelezwa katika GitHub Release husika ya v1.1.0. Ikiwa kuna tofauti, ondoa faili na uipakue tena kutoka ukurasa rasmi wa Toleo.",
-  "zerogpt_badge": "Imekaguliwa na ZeroGPT AI Detector"
+  "zerogpt_badge": "Imekaguliwa na ZeroGPT AI Detector",
+  "linked_tasks": "Kazi zilizounganishwa",
+  "no_linked_tasks": "Hakuna kazi zilizounganishwa.",
+  "time_entries": "Rekodi za muda",
+  "no_time_entries": "Hakuna rekodi za muda bado.",
+  "guest_rooms": "Vyumba vya wageni",
+  "no_guest_rooms": "Hakuna vyumba vya wageni bado.",
+  "unbilled_time": "Muda ambao haujatozwa",
+  "no_unbilled_time": "Hakuna muda ambao haujatozwa.",
+  "add_to_invoice": "Ongeza",
+  "time_entry_line": "Muda · {date} · {duration}",
+  "billed": "Imetozwa",
+  "unbilled": "Haijatozwa"
 }

@@ -54,11 +54,13 @@ export default function CollabAttachmentCard({
   attachment,
   received,
   workspaceId,
+  clientId,
   onToast,
 }: {
   attachment: CollabAttachment;
   received: boolean;
   workspaceId: string;
+  clientId?: string | null;
   onToast: (message: string) => void;
 }) {
   const t = useTranslations();
@@ -68,6 +70,7 @@ export default function CollabAttachmentCard({
   const [folderTask, setFolderTask] = useState<{
     title: string;
     dueDate: string | null;
+    clientId: string | null;
   } | null>(null);
 
   const card =
@@ -95,6 +98,7 @@ export default function CollabAttachmentCard({
       workspaceId={workspaceId}
       title={folderTask.title}
       dueDate={folderTask.dueDate}
+      clientId={folderTask.clientId ?? clientId ?? null}
       onClose={() => setFolderTask(null)}
       onSaved={(folderName) => {
         onToast(
@@ -227,6 +231,7 @@ export default function CollabAttachmentCard({
                 setFolderTask({
                   title: attachment.title,
                   dueDate: attachment.due_date,
+                  clientId: attachment.client_id ?? clientId ?? null,
                 })
               }
               className={ACTION}

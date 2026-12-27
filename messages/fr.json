@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS :",
   "rel_verify_linux": "Linux :",
   "rel_verify_cmp": "Validez que ce hachage correspond au hachage SHA-256 détaillé dans le GitHub Release pertinent de v1.1.0. S’il y a une différence, supprimez et retéléchargez le fichier depuis la page officielle de la version.",
-  "zerogpt_badge": "Vérifié par le détecteur d’IA ZeroGPT"
+  "zerogpt_badge": "Vérifié par le détecteur d’IA ZeroGPT",
+  "linked_tasks": "Tâches liées",
+  "no_linked_tasks": "Aucune tâche liée.",
+  "time_entries": "Entrées de temps",
+  "no_time_entries": "Aucune entrée de temps pour l'instant.",
+  "guest_rooms": "Salons invités",
+  "no_guest_rooms": "Aucun salon invité pour l'instant.",
+  "unbilled_time": "Temps non facturé",
+  "no_unbilled_time": "Aucun temps non facturé.",
+  "add_to_invoice": "Ajouter",
+  "time_entry_line": "Temps · {date} · {duration}",
+  "billed": "Facturé",
+  "unbilled": "Non facturé"
 }

@@ -11,6 +11,7 @@ import {
   type NoteRow,
 } from "@/lib/notes";
 import { countUnreadCollabByThread } from "@/lib/collab";
+import { countUnreadGuestRooms } from "@/lib/guest-chat";
 import { useWorkspaceGate } from "@/app/dashboard/useWorkspaceData";
 import { useCollabDock } from "@/app/dashboard/CollabDockContext";
 import CollabChatPanel from "@/app/components/CollabChatPanel";
@@ -67,6 +68,7 @@ export default function CornerDock() {
   const [chatOpen, setChatOpen] = useState(false);
   const [meId, setMeId] = useState("");
   const [unreadByThread, setUnreadByThread] = useState<Record<string, number>>({});
+  const [guestUnread, setGuestUnread] = useState(0);
   const unreadSeq = useRef(0);
   const clearedUnreadAt = useRef<Record<string, number>>({});
 
@@ -139,9 +141,22 @@ export default function CornerDock() {
     });
   }, []);
 
+  const refreshGuestUnread = useCallback(async () => {
+    if (!workspaceId) {
+      setGuestUnread(0);
+      return;
+    }
+    try {
+      setGuestUnread(await countUnreadGuestRooms(workspaceId));
+    } catch {
+      /* keep the last known count */
+    }
+  }, [workspaceId]);
+
   const handleUnreadRefresh = useCallback(() => {
     void refreshUnread();
-  }, [refreshUnread]);
+    void refreshGuestUnread();
+  }, [refreshUnread, refreshGuestUnread]);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -179,6 +194,29 @@ export default function CornerDock() {
     window.addEventListener("notes-updated", onNotesUpdated);
     return () => window.removeEventListener("notes-updated", onNotesUpdated);
   }, [workspaceId, refreshNotes]);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    void refreshGuestUnread();
+    function onGuestChatUpdated() {
+      void refreshGuestUnread();
+    }
+    window.addEventListener("guest-chat-updated", onGuestChatUpdated);
+    const channel = supabase
+      .channel(`guest-rooms-${workspaceId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "guest_chat_messages" },
+        () => {
+          void refreshGuestUnread();
+        },
+      )
+      .subscribe();
+    return () => {
+      window.removeEventListener("guest-chat-updated", onGuestChatUpdated);
+      void supabase.removeChannel(channel);
+    };
+  }, [workspaceId, refreshGuestUnread]);
 
   useEffect(() => {
     if (!threadRequest) return;
@@ -230,10 +268,9 @@ export default function CornerDock() {
 
   if (!workspaceId) return null;
 
-  const unreadTotal = Object.values(unreadByThread).reduce(
-    (sum, count) => sum + count,
-    0,
-  );
+  const unreadTotal =
+    Object.values(unreadByThread).reduce((sum, count) => sum + count, 0) +
+    guestUnread;
 
   const triggerClass =
     "relative flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:translate-y-px";

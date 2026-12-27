@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS:",
   "rel_verify_linux": "Linux:",
   "rel_verify_cmp": "אמתו שגיבוב זה תואם לגיבוב ה-SHA-256 המפורט ב-GitHub Release הרלוונטי של v1.1.0. אם קיימת אי התאמה, מחקו את הקובץ והורידו אותו מחדש מדף הגרסה הרשמי.",
-  "zerogpt_badge": "נבדק על ידי ZeroGPT AI Detector"
+  "zerogpt_badge": "נבדק על ידי ZeroGPT AI Detector",
+  "linked_tasks": "משימות מקושרות",
+  "no_linked_tasks": "אין משימות מקושרות.",
+  "time_entries": "רישומי זמן",
+  "no_time_entries": "אין רישומי זמן עדיין.",
+  "guest_rooms": "חדרי אורחים",
+  "no_guest_rooms": "אין חדרי אורחים עדיין.",
+  "unbilled_time": "זמן שלא חויב",
+  "no_unbilled_time": "אין זמן שלא חויב.",
+  "add_to_invoice": "הוספה",
+  "time_entry_line": "זמן · {date} · {duration}",
+  "billed": "חויב",
+  "unbilled": "לא חויב"
 }

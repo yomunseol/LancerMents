@@ -59,6 +59,7 @@ export type TaskAttachment = {
   title: string;
   due_date: string | null;
   completed: boolean;
+  client_id?: string | null;
 };
 
 export type NoteAttachment = {
@@ -139,6 +140,7 @@ export function normalizeCollabAttachment(value: unknown): CollabAttachment | nu
       title: typeof row.title === "string" ? row.title : "",
       due_date: asTextOrNull(row.due_date),
       completed: Boolean(row.completed),
+      client_id: asTextOrNull(row.client_id),
     };
   }
   if (row.type === "note") {
@@ -907,19 +909,35 @@ export async function listAttachableInvoices(
 export async function listAttachableTasks(
   workspaceId: string,
 ): Promise<TaskAttachment[]> {
-  const { data, error } = await supabase
-    .from("tasks")
-    .select("id,title,due_date,is_completed")
-    .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false })
-    .limit(40);
-  if (error) throw error;
-  return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+  const base = () =>
+    supabase
+      .from("tasks")
+      .select("id,title,due_date,is_completed,client_id")
+      .eq("workspace_id", workspaceId)
+      .order("created_at", { ascending: false })
+      .limit(40);
+  let result = await base();
+  if (
+    result.error &&
+    ["42703", "PGRST204"].includes(
+      (result.error as { code?: string }).code ?? "",
+    )
+  ) {
+    result = (await supabase
+      .from("tasks")
+      .select("id,title,due_date,is_completed")
+      .eq("workspace_id", workspaceId)
+      .order("created_at", { ascending: false })
+      .limit(40)) as unknown as typeof result;
+  }
+  if (result.error) throw result.error;
+  return ((result.data ?? []) as Record<string, unknown>[]).map((row) => ({
     type: "task",
     id: String(row.id),
     title: String(row.title ?? ""),
     due_date: typeof row.due_date === "string" ? row.due_date : null,
     completed: Boolean(row.is_completed),
+    client_id: typeof row.client_id === "string" ? row.client_id : null,
   }));
 }
 

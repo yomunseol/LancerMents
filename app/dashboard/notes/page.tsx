@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { supabase } from "@/lib/supabase";
 import FeedbackBanner, {
@@ -48,9 +56,11 @@ function notifyNotesUpdated() {
   window.dispatchEvent(new Event("notes-updated"));
 }
 
-export default function NotesPage() {
+function NotesInner() {
   const t = useTranslations();
   const ws = useWorkspaceGate();
+  const searchParams = useSearchParams();
+  const requestedNoteId = searchParams.get("note");
   const [notes, setNotes] = useState<NoteRow[]>([]);
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [invoices, setInvoices] = useState<InvoiceOption[]>([]);
@@ -98,7 +108,19 @@ export default function NotesPage() {
       .then(([rows]) => {
         if (!active) return;
         setNotes(rows);
-        setSelectedId((prev) => prev ?? rows[0]?.id ?? null);
+        const requested = requestedNoteId
+          ? rows.find((row) => row.id === requestedNoteId)
+          : undefined;
+        if (requested) {
+          setSelectedId(requested.id);
+          setActiveFilter("all");
+        } else {
+          setSelectedId((prev) =>
+            prev && rows.some((row) => row.id === prev)
+              ? prev
+              : rows[0]?.id ?? null,
+          );
+        }
       })
       .catch((loadError) => {
         if (active) {
@@ -112,7 +134,14 @@ export default function NotesPage() {
     return () => {
       active = false;
     };
-  }, [ws?.id, load, loadContext, t]);
+  }, [ws?.id, load, loadContext, t, requestedNoteId]);
+
+  useEffect(() => {
+    if (!requestedNoteId) return;
+    if (!notes.some((note) => note.id === requestedNoteId)) return;
+    setSelectedId(requestedNoteId);
+    setActiveFilter("all");
+  }, [requestedNoteId, notes]);
 
   const selected = notes.find((note) => note.id === selectedId) ?? null;
 
@@ -477,5 +506,13 @@ export default function NotesPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function NotesPage() {
+  return (
+    <Suspense fallback={null}>
+      <NotesInner />
+    </Suspense>
   );
 }

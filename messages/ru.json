@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS:",
   "rel_verify_linux": "Linux:",
   "rel_verify_cmp": "Убедитесь, что этот хеш соответствует хешу SHA-256, указанному в соответствующем GitHub Release для v1.1.0. При несоответствии удалите файл и скачайте его заново с официальной страницы выпуска.",
-  "zerogpt_badge": "Проверено с помощью ZeroGPT AI Detector"
+  "zerogpt_badge": "Проверено с помощью ZeroGPT AI Detector",
+  "linked_tasks": "Связанные задачи",
+  "no_linked_tasks": "Связанных задач нет.",
+  "time_entries": "Записи времени",
+  "no_time_entries": "Записей времени пока нет.",
+  "guest_rooms": "Гостевые комнаты",
+  "no_guest_rooms": "Гостевых комнат пока нет.",
+  "unbilled_time": "Неоплаченное время",
+  "no_unbilled_time": "Неоплаченного времени нет.",
+  "add_to_invoice": "Добавить",
+  "time_entry_line": "Время · {date} · {duration}",
+  "billed": "Оплачено",
+  "unbilled": "Не оплачено"
 }

@@ -854,5 +854,17 @@
   "rel_verify_mac": "macOS：",
   "rel_verify_linux": "Linux：",
   "rel_verify_cmp": "验证该哈希是否与相关 v1.1.0 GitHub Release 中列出的 SHA-256 哈希一致。如有不符，请删除文件并从官方 Release 页面重新下载。",
-  "zerogpt_badge": "已通过 ZeroGPT AI 检测器检查"
+  "zerogpt_badge": "已通过 ZeroGPT AI 检测器检查",
+  "linked_tasks": "关联任务",
+  "no_linked_tasks": "暂无关联任务。",
+  "time_entries": "计时记录",
+  "no_time_entries": "暂无计时记录。",
+  "guest_rooms": "访客聊天室",
+  "no_guest_rooms": "暂无访客聊天室。",
+  "unbilled_time": "未开票时间",
+  "no_unbilled_time": "暂无未开票时间。",
+  "add_to_invoice": "添加",
+  "time_entry_line": "计时 · {date} · {duration}",
+  "billed": "已开票",
+  "unbilled": "未开票"
 }

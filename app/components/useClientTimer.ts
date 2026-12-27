@@ -7,9 +7,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useWorkspace } from "@/app/dashboard/WorkspaceContext";
+import { saveTimeEntry } from "@/lib/time-entries";
 
 export type TimerState = {
   clientId: string | null;
@@ -91,19 +93,25 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<TimerState>(EMPTY);
   const [hydratedFor, setHydratedFor] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  // Accumulated ms already written to time_entries for this timer session.
+  const savedMsRef = useRef(0);
 
   useEffect(() => {
     if (!workspaceId) {
       setState(EMPTY);
+      savedMsRef.current = 0;
       setHydratedFor("");
       return;
     }
 
     try {
       const raw = window.localStorage.getItem(storageKey(workspaceId));
-      setState(raw ? normalizeStored(raw) : EMPTY);
+      const stored = raw ? normalizeStored(raw) : EMPTY;
+      setState(stored);
+      savedMsRef.current = stored.accumulatedMs;
     } catch {
       setState(EMPTY);
+      savedMsRef.current = 0;
     }
     setHydratedFor(workspaceId);
   }, [workspaceId]);
@@ -148,37 +156,61 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
       : state.accumulatedMs;
   const elapsed = Math.max(0, Math.floor(elapsedMs / 1000));
 
+  const persistElapsed = useCallback(
+    (accumulatedMsValue: number, clientId: string | null) => {
+      if (!workspaceId || !clientId) return;
+      const unsavedMs = accumulatedMsValue - savedMsRef.current;
+      if (unsavedMs < 1000) return;
+      const durationSeconds = Math.round(unsavedMs / 1000);
+      if (durationSeconds <= 0) return;
+      const endedAtMs = Date.now();
+      savedMsRef.current = accumulatedMsValue;
+      void saveTimeEntry({
+        workspaceId,
+        clientId,
+        startedAt: new Date(endedAtMs - durationSeconds * 1000).toISOString(),
+        endedAt: new Date(endedAtMs).toISOString(),
+        durationSeconds,
+      }).catch(() => undefined);
+    },
+    [workspaceId],
+  );
+
   const toggle = useCallback(() => {
-    setState((current) => {
-      const timeNow = Date.now();
-      if (current.isRunning && current.startedAt !== null) {
-        const extra = Math.max(0, timeNow - current.startedAt);
-        return {
-          ...current,
-          accumulatedMs: current.accumulatedMs + extra,
-          isRunning: false,
-          startedAt: null,
-        };
-      }
-      return {
-        ...current,
-        isRunning: true,
-        startedAt: timeNow,
-      };
+    const timeNow = Date.now();
+    if (state.isRunning && state.startedAt !== null) {
+      const extra = Math.max(0, timeNow - state.startedAt);
+      const totalMs = state.accumulatedMs + extra;
+      persistElapsed(totalMs, state.clientId);
+      setState({
+        ...state,
+        accumulatedMs: totalMs,
+        isRunning: false,
+        startedAt: null,
+      });
+      return;
+    }
+    setState({
+      ...state,
+      isRunning: true,
+      startedAt: timeNow,
     });
-  }, []);
+  }, [state, persistElapsed]);
 
   const reset = useCallback(() => {
+    persistElapsed(elapsedMs, state.clientId);
+    savedMsRef.current = 0;
     setState((current) => ({
       ...current,
       accumulatedMs: 0,
       isRunning: false,
       startedAt: null,
     }));
-  }, []);
+  }, [elapsedMs, state.clientId, persistElapsed]);
 
   const selectClient = useCallback(
     (clientId: string | null, clientName: string | null) => {
+      savedMsRef.current = 0;
       setState((current) =>
         current.clientId === clientId
           ? current

@@ -11,7 +11,9 @@ import DatePicker from "@/app/components/DatePicker";
 import FolderIcon from "@/app/components/FolderIcon";
 import GroupSelect from "@/app/components/GroupSelect";
 import TaskGroupMenu from "@/app/components/TaskGroupMenu";
+import SelectMenu from "@/app/components/SelectMenu";
 import WindowFrame from "@/app/components/WindowFrame";
+import { useClients } from "@/app/components/useClients";
 import {
   ACCENT_TEXT,
   FIELD,
@@ -31,12 +33,21 @@ export type Task = {
   due_date: string | null;
   created_at: string;
   is_completed: boolean;
+  client_id?: string | null;
   client_name?: string | null;
   group_id?: string | null;
 };
 
 const TASK_COLUMNS = "id,workspace_id,title,due_date,created_at,is_completed";
 const TASK_COLUMNS_GROUP = `${TASK_COLUMNS},group_id`;
+const TASK_COLUMNS_GROUP_CLIENT = `${TASK_COLUMNS_GROUP},client_id`;
+const MISSING_COLUMN_CODES = ["42703", "PGRST204"];
+
+function isMissingColumn(error: unknown): boolean {
+  return MISSING_COLUMN_CODES.includes(
+    (error as { code?: string } | null)?.code ?? "",
+  );
+}
 
 const ROW = "flex items-center justify-between gap-3 py-2";
 const ROW_HOVER =
@@ -112,20 +123,24 @@ function ChevronIcon({ open }: { open: boolean }) {
 function TaskRow({
   task,
   clientLabel,
+  clientOptions,
   groups,
   onToggle,
   onDelete,
   onMove,
   onEdit,
+  onClient,
   onDueDate,
 }: {
   task: Task;
   clientLabel?: string;
+  clientOptions: { value: string; label: string }[];
   groups: TaskGroup[];
   onToggle: (task: Task) => void;
   onDelete: (task: Task) => void;
   onMove: (task: Task, groupId: string | null) => void;
   onEdit: (task: Task, title: string) => void;
+  onClient: (task: Task, clientId: string | null) => void;
   onDueDate: (task: Task, due: string | null) => void;
 }) {
   const t = useTranslations();
@@ -233,11 +248,15 @@ function TaskRow({
             aria-label={t("tasks.edit")}
             className="block w-full bg-transparent text-sm font-semibold text-primary-text focus:outline-none"
           />
-          {subLabel && (
-            <span className={`mt-0.5 block truncate text-xs ${MUTED_TEXT}`}>
-              {subLabel}
-            </span>
-          )}
+          <div className="mt-1.5 max-w-[14rem] min-w-0">
+            <SelectMenu
+              value={task.client_id ?? ""}
+              options={clientOptions}
+              onChange={(value) => onClient(task, value || null)}
+              label={t("grid.client")}
+              tooltip={t("grid.client")}
+            />
+          </div>
         </div>
       ) : (
         <label htmlFor={`task-${task.id}`} className="min-w-0 flex-1 cursor-pointer">
@@ -336,6 +355,7 @@ export default function TasksBoard({
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [undoTask, setUndoTask] = useState<{ task: Task; index: number } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [newClientId, setNewClientId] = useState("");
   const [query, setQuery] = useState("");
   const [confirmDeleteGroupId, setConfirmDeleteGroupId] = useState<string | null>(
     null,
@@ -345,6 +365,12 @@ export default function TasksBoard({
   const folderToastTimerRef = useRef<number | null>(null);
 
   const workspaceId = ws?.id ?? "";
+  const clients = useClients(workspaceId);
+  const clientNames = new Map(clients.map((client) => [client.id, client.name]));
+  const clientOptions = [
+    { value: "", label: t("no_client") },
+    ...clients.map((client) => ({ value: client.id, label: client.name })),
+  ];
   const {
     groups,
     loaded: groupsLoaded,
@@ -373,8 +399,11 @@ export default function TasksBoard({
             .eq("workspace_id", activeWorkspaceId)
             .order("created_at", { ascending: true });
 
-        let result = await query(TASK_COLUMNS_GROUP);
-        if (result.error && (result.error as { code?: string }).code === "42703") {
+        let result = await query(TASK_COLUMNS_GROUP_CLIENT);
+        if (result.error && isMissingColumn(result.error)) {
+          result = await query(TASK_COLUMNS_GROUP);
+        }
+        if (result.error && isMissingColumn(result.error)) {
           result = await query(TASK_COLUMNS);
         }
 
@@ -513,6 +542,7 @@ export default function TasksBoard({
     title: string,
     due: string | null,
     groupId: string | null,
+    clientId: string | null,
   ) {
     if (!workspaceId) return;
 
@@ -525,6 +555,7 @@ export default function TasksBoard({
       created_at: new Date().toISOString(),
       is_completed: false,
       group_id: groupId,
+      client_id: clientId,
     };
 
     setFb(null);
@@ -534,19 +565,54 @@ export default function TasksBoard({
     }
 
     try {
-      const payload: Record<string, unknown> = {
+      const basePayload: Record<string, unknown> = {
         workspace_id: workspaceId,
         title,
         due_date: due,
       };
-      if (groupId) payload.group_id = groupId;
+      if (groupId) basePayload.group_id = groupId;
+      const withClient = { ...basePayload, client_id: clientId };
 
-      const { data, error: insertError } = await supabase
+      const columnsFor = (client: boolean, group: boolean) =>
+        client
+          ? TASK_COLUMNS_GROUP_CLIENT
+          : group
+            ? TASK_COLUMNS_GROUP
+            : TASK_COLUMNS;
+
+      let includeClient = true;
+      let includeGroup = Boolean(groupId);
+      let result = await supabase
         .from("tasks")
-        .insert(payload)
-        .select(groupId ? TASK_COLUMNS_GROUP : TASK_COLUMNS)
+        .insert(withClient)
+        .select(columnsFor(true, includeGroup))
         .single();
+      if (result.error && isMissingColumn(result.error)) {
+        includeClient = false;
+        const retryPayload = includeGroup
+          ? basePayload
+          : { workspace_id: workspaceId, title, due_date: due };
+        result = await supabase
+          .from("tasks")
+          .insert(retryPayload)
+          .select(columnsFor(false, includeGroup))
+          .single();
+      }
+      if (result.error && isMissingColumn(result.error) && includeGroup) {
+        includeGroup = false;
+        result = await supabase
+          .from("tasks")
+          .insert({
+            workspace_id: workspaceId,
+            title,
+            due_date: due,
+            ...(includeClient ? { client_id: clientId } : {}),
+          })
+          .select(columnsFor(includeClient, false))
+          .single();
+      }
 
+      const { data, error: insertError } = result;
       if (insertError) throw insertError;
 
       setTasks((current) =>
@@ -562,7 +628,7 @@ export default function TasksBoard({
         label: t("err_save"),
         raw: rawReason(insertError),
         onRetry: () => {
-          void createTask(title, due, groupId);
+          void createTask(title, due, groupId, clientId);
         },
       });
     }
@@ -573,10 +639,40 @@ export default function TasksBoard({
     if (!title || !workspaceId) return;
 
     const due = newDue;
+    const clientId = newClientId || null;
     setNewTitle("");
     setNewDue(null);
+    setNewClientId("");
     titleInputRef.current?.focus();
-    void createTask(title, due, selectedGroupId);
+    void createTask(title, due, selectedGroupId, clientId);
+  }
+
+  async function handleClient(task: Task, clientId: string | null) {
+    const previous = task.client_id ?? null;
+    setTasks((current) =>
+      current.map((item) =>
+        item.id === task.id ? { ...item, client_id: clientId } : item,
+      ),
+    );
+
+    try {
+      const { error } = await supabase
+        .from("tasks")
+        .update({ client_id: clientId })
+        .eq("id", task.id);
+      if (error) throw error;
+    } catch (updateError) {
+      setTasks((current) =>
+        current.map((item) =>
+          item.id === task.id ? { ...item, client_id: previous } : item,
+        ),
+      );
+      setFb({
+        kind: "error",
+        label: t("err_save"),
+        raw: rawReason(updateError),
+      });
+    }
   }
 
   async function handleCreateGroup() {
@@ -740,7 +836,13 @@ export default function TasksBoard({
         is_completed: task.is_completed,
       };
       if (task.group_id) payload.group_id = task.group_id;
-      const { error } = await supabase.from("tasks").insert(payload);
+      if (task.client_id) payload.client_id = task.client_id;
+      let { error } = await supabase.from("tasks").insert(payload);
+      if (error && isMissingColumn(error) && task.client_id) {
+        const withoutClient = { ...payload };
+        delete withoutClient.client_id;
+        ({ error } = await supabase.from("tasks").insert(withoutClient));
+      }
       if (error) throw error;
     } catch (undoError) {
       setTasks((current) => current.filter((item) => item.id !== task.id));
@@ -780,12 +882,18 @@ export default function TasksBoard({
     <TaskRow
       key={task.id}
       task={task}
-      clientLabel={task.client_name ?? undefined}
+      clientLabel={
+        (task.client_id ? clientNames.get(task.client_id) : null) ??
+        task.client_name ??
+        undefined
+      }
+      clientOptions={clientOptions}
       groups={validGroups}
       onToggle={handleToggle}
       onDelete={handleDelete}
       onMove={handleMoveTask}
       onEdit={handleEditTitle}
+      onClient={handleClient}
       onDueDate={handleDueDate}
     />
   );
@@ -986,6 +1094,15 @@ export default function TasksBoard({
               value={selectedGroupId}
               onChange={setSelectedGroupId}
             />
+            <div className="min-w-[9rem] max-w-[14rem] flex-1 sm:flex-none">
+              <SelectMenu
+                value={newClientId}
+                options={clientOptions}
+                onChange={setNewClientId}
+                label={t("grid.client")}
+                tooltip={t("grid.client")}
+              />
+            </div>
             <div className="font-mono tabular-nums">
               <DatePicker
                 value={newDue}
