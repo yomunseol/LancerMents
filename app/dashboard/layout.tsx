@@ -18,6 +18,7 @@ import CornerDock from "@/app/components/CornerDock";
 import ClientsSubNav from "@/app/components/ClientsSubNav";
 import LancerMentsLogoMark from "@/app/components/LancerMentsLogoMark";
 import { PLAN_TIERS } from "@/lib/plans";
+import { isCommandK, isEditableTarget } from "@/lib/shortcuts";
 
 const isDesktop = process.env.NEXT_PUBLIC_APP_TARGET === "desktop";
 
@@ -857,22 +858,6 @@ const NAV_SHORTCUTS: { code: string; href: string }[] = [
   { code: "Digit7", href: "/dashboard/hub" },
 ];
 
-function isEditableElement(element: Element | null): boolean {
-  if (!element) return false;
-  if (element.closest("input, textarea, select")) return true;
-  const editable = element.closest("[contenteditable]");
-  if (!editable) return false;
-  const value = editable.getAttribute("contenteditable");
-  return value === "" || value === "true" || value === "plaintext-only";
-}
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  const targetElement = target instanceof Element ? target : null;
-  const activeElement =
-    typeof document !== "undefined" ? document.activeElement : null;
-  return isEditableElement(targetElement) || isEditableElement(activeElement);
-}
-
 function WorkspaceShortcuts() {
   const router = useRouter();
   const { toggle, hydrated } = useTimer();
@@ -881,11 +866,18 @@ function WorkspaceShortcuts() {
     if (!isDesktop) return;
 
     function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || event.isComposing) return;
+      if (isEditableTarget(event.target)) return;
+
+      if (isCommandK(event)) {
+        event.preventDefault();
+        router.push("/docs?focus=search");
+        return;
+      }
+
       if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
         return;
       }
-      if (event.defaultPrevented || event.repeat || event.isComposing) return;
-      if (isEditableTarget(event.target)) return;
 
       if (event.code === "KeyT") {
         event.preventDefault();

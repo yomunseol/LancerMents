@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, HELP_MAP } from "./docs-nav";
 import type { DocMeta } from "./lib/loader";
+import { isCommandK, isEditableTarget } from "@/lib/shortcuts";
 
 type IndexEntry = {
   slug: string;
@@ -15,17 +16,6 @@ type IndexEntry = {
 };
 
 const SEARCH_SHORTCUT = "⌘K";
-
-function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return (
-    tag === "INPUT" ||
-    tag === "TEXTAREA" ||
-    tag === "SELECT" ||
-    target.isContentEditable
-  );
-}
 
 function Highlight({ text, query }: { text: string; query: string }) {
   if (!query) return <>{text}</>;
@@ -59,18 +49,24 @@ export default function DocsSidebar({ docs }: { docs: DocMeta[] }) {
 
   // ?from=/dashboard/tasks → pre-expand the matching category
   useEffect(() => {
-    const from = new URLSearchParams(window.location.search).get("from");
-    if (!from) return;
-    const last = from.split("/").filter(Boolean).pop() ?? "";
-    const category = HELP_MAP[last];
-    if (category) setOpenCategory(category);
+    const params = new URLSearchParams(window.location.search);
+    const from = params.get("from");
+    if (from) {
+      const last = from.split("/").filter(Boolean).pop() ?? "";
+      const category = HELP_MAP[last];
+      if (category) setOpenCategory(category);
+    }
+    if (params.get("focus") === "search") {
+      inputRef.current?.focus();
+    }
   }, []);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      const commandK =
-        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
-      const slash = event.key === "/" && !isTypingTarget(event.target);
+      if (event.defaultPrevented || event.repeat || event.isComposing) return;
+      if (isEditableTarget(event.target)) return;
+      const commandK = isCommandK(event);
+      const slash = event.key === "/";
       if (!commandK && !slash) return;
       event.preventDefault();
       inputRef.current?.focus();
