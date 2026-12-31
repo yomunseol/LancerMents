@@ -36,6 +36,13 @@ export type SaveResult =
   | { ok: true; row: Record<string, unknown> }
   | { ok: false; error: string };
 
+const DIRECT_PROFILE_COLUMNS = new Set([
+  "business_type",
+  "display_name",
+  "locale",
+  "available_for_chat",
+]);
+
 export async function saveProfile(
   id: string,
   patch: Record<string, unknown>,
@@ -63,15 +70,42 @@ export async function saveProfile(
     }
   }
 
-  const { error: writeError } = await supabase
-    .from("profiles")
-    .upsert({ id, ...fields }, { onConflict: "id" });
+  const directFields: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(fields)) {
+    if (key === "plan_type" || key === "mfa_method") continue;
+    if (!DIRECT_PROFILE_COLUMNS.has(key)) {
+      return { ok: false, error: `${key}: column is not user-editable` };
+    }
+    directFields[key] = value;
+  }
 
-  if (writeError) return { ok: false, error: writeError.message };
+  if ("plan_type" in fields) {
+    const { error } = await supabase.rpc("set_my_plan_type", {
+      p_plan: fields.plan_type as string,
+    });
+    if (error) return { ok: false, error: error.message };
+  }
+
+  if ("mfa_method" in fields) {
+    const { error } = await supabase.rpc("set_my_mfa_method", {
+      p_method: fields.mfa_method as string,
+    });
+    if (error) return { ok: false, error: error.message };
+  }
+
+  if (Object.keys(directFields).length > 0) {
+    const { error: writeError } = await supabase
+      .from("profiles")
+      .update(directFields)
+      .eq("id", id);
+    if (writeError) return { ok: false, error: writeError.message };
+  }
 
   const { data, error: readError } = await supabase
     .from("profiles")
-    .select("*")
+    .select(
+      "id,email,business_type,plan_type,created_at,display_name,mfa_method,locale,available_for_chat,collab_code",
+    )
     .eq("id", id)
     .maybeSingle();
 

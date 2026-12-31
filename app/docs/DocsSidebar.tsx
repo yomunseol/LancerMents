@@ -34,7 +34,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <mark className="rounded-control bg-accent-soft px-0.5 font-medium text-accent">
+      <mark className="rounded-control bg-accent-soft px-0.5 font-medium text-accent-text">
         {text.slice(at, at + query.length)}
       </mark>
       {text.slice(at + query.length)}
@@ -172,7 +172,7 @@ export default function DocsSidebar({ docs }: { docs: DocMeta[] }) {
                             href={`/docs/${doc.slug}`}
                             className={`block rounded-control px-3 py-2 text-sm transition-colors duration-200 ${
                               active
-                                ? "bg-accent-soft font-semibold text-accent"
+                                ? "bg-accent-soft font-semibold text-accent-text"
                                 : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
                             }`}
                           >

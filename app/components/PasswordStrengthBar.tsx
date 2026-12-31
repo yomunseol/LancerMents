@@ -49,7 +49,7 @@ const TIERS = [
   { color: "bg-orange-500", width: "40%", textColor: "text-orange-700 dark:text-orange-400", key: "strength_common" },
   { color: "bg-amber-500", width: "60%", textColor: "text-amber-700 dark:text-amber-400", key: "strength_moderate" },
   { color: "bg-emerald-500", width: "80%", textColor: "text-emerald-700 dark:text-emerald-400", key: "strength_strong" },
-  { color: "bg-accent", width: "100%", textColor: "text-accent", key: "strength_resilient" },
+  { color: "bg-accent", width: "100%", textColor: "text-accent-text", key: "strength_resilient" },
 ] as const;
 
 export default function PasswordStrengthBar({ password }: { password: string }) {

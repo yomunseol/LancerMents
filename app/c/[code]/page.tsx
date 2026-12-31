@@ -33,7 +33,7 @@ function AttachmentView({
     const lines = parseInvoiceLines(attachment.line_items);
     return (
       <div className={box}>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-accent-text">
           {invoiceLinkLabel} · {attachment.number ?? "—"}
         </p>
         {lines.length > 0 && (
@@ -47,7 +47,7 @@ function AttachmentView({
           </span>
           <Link
             href={`/i/${attachment.token}`}
-            className="text-[11px] font-semibold text-accent underline-offset-4 hover:text-accent-hover hover:underline"
+            className="text-[11px] font-semibold text-accent-text underline-offset-4 hover:text-accent-hover hover:underline"
           >
             {viewLabel} →
           </Link>
@@ -58,7 +58,7 @@ function AttachmentView({
   if (attachment.type === "invoice") {
     return (
       <div className={box}>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-accent-text">
           {invoiceLinkLabel} · {attachment.number ?? "—"}
         </p>
         <p className="mt-1 font-mono text-sm font-bold tabular-nums">
@@ -70,7 +70,7 @@ function AttachmentView({
   if (attachment.type === "task") {
     return (
       <div className={box}>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-accent-text">
           {attachment.completed ? "✓" : "•"}
         </p>
         <p className="mt-0.5 text-xs font-semibold">{attachment.title || "—"}</p>
@@ -180,7 +180,7 @@ export default function GuestChatPage() {
       <main className="mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-8">
         <header className="mb-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-text">
               {t("temp_chat")}
             </p>
             <h1 className="truncate text-xl font-semibold tracking-tight">

@@ -214,7 +214,7 @@ function TypePill({ isPartner }: { isPartner: boolean }) {
     <span
       className={`inline-flex items-center whitespace-nowrap rounded-control px-2.5 py-1 text-[11px] font-semibold ${
         isPartner
-          ? "bg-accent-soft text-accent"
+          ? "bg-accent-soft text-accent-text"
           : "bg-accent-soft text-muted-text"
       }`}
     >
@@ -870,7 +870,7 @@ function ClientsInner() {
                             href={`/dashboard/clients/${client.id}`}
                             onClick={(event) => event.stopPropagation()}
                             onKeyDown={(event) => event.stopPropagation()}
-                            className="text-primary-text transition-colors duration-200 hover:text-accent hover:underline"
+                            className="text-primary-text transition-colors duration-200 hover:text-accent-text hover:underline"
                           >
                             {client.name}
                           </Link>

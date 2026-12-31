@@ -121,7 +121,7 @@ export default function AttachedNotes({
           type="submit"
           disabled={saving || !draft.trim()}
           aria-label={t("attached_notes")}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent disabled:opacity-40"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent-text disabled:opacity-40"
         >
           <PlusIcon />
         </button>

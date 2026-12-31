@@ -205,7 +205,7 @@ export default function TimePicker({
                     onChange("");
                     triggerRef.current?.focus();
                   }}
-                  className={`flex min-h-11 w-full items-center rounded-md px-3 py-2 text-left text-xs font-semibold text-accent transition-colors duration-200 hover:bg-accent-soft motion-reduce:transition-none sm:min-h-0 sm:py-1.5 ${FOCUS_ROW}`}
+                  className={`flex min-h-11 w-full items-center rounded-md px-3 py-2 text-left text-xs font-semibold text-accent-text transition-colors duration-200 hover:bg-accent-soft motion-reduce:transition-none sm:min-h-0 sm:py-1.5 ${FOCUS_ROW}`}
                 >
                   {clearLabel}
                 </button>
@@ -226,7 +226,7 @@ export default function TimePicker({
                       }}
                       className={`lm-numeric flex min-h-11 w-full items-center justify-between rounded-md px-3 py-2 text-left font-mono text-xs tabular-nums transition-colors duration-200 hover:bg-accent-soft motion-reduce:transition-none sm:min-h-0 sm:py-1.5 ${FOCUS_ROW} ${
                         active
-                          ? "bg-accent-soft font-semibold text-accent"
+                          ? "bg-accent-soft font-semibold text-accent-text"
                           : "text-primary-text"
                       }`}
                     >

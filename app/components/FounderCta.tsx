@@ -21,12 +21,12 @@ export default function FounderCta() {
       <p className="mt-4 text-base leading-[1.6] text-muted-text">
         {t("founder.paragraph2")}
       </p>
-      <p className="mt-6 text-sm font-semibold text-accent">
+      <p className="mt-6 text-sm font-semibold text-accent-text">
         {t("founder.signature")}
       </p>
       <Link
         href={signedIn ? "/dashboard" : "/signup"}
-        className={`mt-4 inline-flex items-center rounded-control text-sm font-semibold text-accent underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline ${FOCUS_RING}`}
+        className={`mt-4 inline-flex items-center rounded-control text-sm font-semibold text-accent-text underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline ${FOCUS_RING}`}
       >
         {signedIn ? t("go_to_dashboard") : t("founder.cta")} →
       </Link>

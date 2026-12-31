@@ -127,7 +127,7 @@ export default function GroupSelect({
         className={`flex min-h-11 max-w-[11rem] items-center justify-between gap-1.5 rounded-md border border-hairline bg-surface px-2.5 text-sm text-primary-text transition-colors duration-200 hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 ${FOCUS_ROW}`}
       >
         <span className="flex min-w-0 items-center gap-1.5">
-          <FolderIcon className="h-4 w-4 shrink-0 text-accent" />
+          <FolderIcon className="h-4 w-4 shrink-0 text-accent-text" />
           <span className="truncate">{current?.name ?? t("groups.noGroup")}</span>
         </span>
         <Chevron />

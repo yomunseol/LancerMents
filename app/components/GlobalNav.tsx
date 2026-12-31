@@ -80,7 +80,7 @@ export default function GlobalNav() {
             aria-label={t("docs")}
             className={`flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-sm font-semibold transition-colors duration-200 sm:gap-2 sm:px-3 ${FOCUS_LINK} ${
               docsActive
-                ? "bg-accent-soft text-accent"
+                ? "bg-accent-soft text-accent-text"
                 : "text-primary-text hover:bg-accent-soft"
             }`}
           >
@@ -99,7 +99,7 @@ export default function GlobalNav() {
             <>
               <Link
                 href="/login"
-                className={`flex h-10 shrink-0 items-center whitespace-nowrap rounded-control px-2.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:text-accent sm:px-3 ${FOCUS_LINK}`}
+                className={`flex h-10 shrink-0 items-center whitespace-nowrap rounded-control px-2.5 text-sm font-semibold text-primary-text transition-colors duration-200 hover:text-accent-text sm:px-3 ${FOCUS_LINK}`}
               >
                 {t("login")}
               </Link>
@@ -125,7 +125,7 @@ export default function GlobalNav() {
             LancerMents
           </span>
           {pathname.startsWith("/docs") && (
-            <span className="hidden rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent sm:inline">
+            <span className="hidden rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text sm:inline">
               {t("docs")}
             </span>
           )}
@@ -137,7 +137,7 @@ export default function GlobalNav() {
             aria-label={t("docs")}
             className={`flex h-10 w-10 items-center justify-center gap-2 rounded-control px-0 transition-colors duration-200 hover:bg-accent-soft sm:w-auto sm:px-3 ${FOCUS_LINK} ${
               pathname.startsWith("/docs")
-                ? "bg-accent-soft text-accent"
+                ? "bg-accent-soft text-accent-text"
                 : "text-primary-text"
             }`}
           >
@@ -194,7 +194,7 @@ export default function GlobalNav() {
             <>
               <Link
                 href="/login"
-                className={`hidden h-10 items-center whitespace-nowrap rounded-control px-3 text-sm font-semibold text-primary-text transition-colors duration-200 hover:text-accent sm:inline-flex ${FOCUS_LINK}`}
+                className={`hidden h-10 items-center whitespace-nowrap rounded-control px-3 text-sm font-semibold text-primary-text transition-colors duration-200 hover:text-accent-text sm:inline-flex ${FOCUS_LINK}`}
               >
                 {t("login")}
               </Link>

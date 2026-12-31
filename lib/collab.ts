@@ -233,28 +233,14 @@ export async function loadMyCollabProfile(meId: string): Promise<CollabMe> {
   };
 }
 
-function generateCode(): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = new Uint8Array(8);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
-}
-
 export async function ensureCollabCode(me: CollabMe): Promise<string> {
   if (me.collab_code) return me.collab_code;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const code = generateCode();
-    const { data, error } = await supabase
-      .from("profiles")
-      .update({ collab_code: code })
-      .eq("id", me.id)
-      .select("collab_code")
-      .single();
-    if (!error && data && typeof data.collab_code === "string") {
-      return data.collab_code;
-    }
+  const { data, error } = await supabase.rpc("ensure_my_collab_code");
+  if (error) throw error;
+  if (typeof data !== "string" || !data) {
+    throw new Error("Could not generate a collab code");
   }
-  throw new Error("Could not generate a collab code");
+  return data;
 }
 
 export async function setAvailableForChat(
@@ -376,13 +362,12 @@ export async function loadCollabThreadMeta(
   if (!data) return null;
   const row = data as { id: string; user_a: string; user_b: string };
   const partnerId = row.user_a === meId ? row.user_b : row.user_a;
-  const { data: partnerData, error: partnerError } = await supabase
-    .from("profiles")
-    .select("id,display_name,business_type")
-    .eq("id", partnerId)
-    .maybeSingle();
+  const { data: partnerRows, error: partnerError } = await supabase.rpc(
+    "get_collab_profiles",
+    { p_ids: [partnerId] },
+  );
   if (partnerError) throw partnerError;
-  const partner = partnerData as CollabPartner | null;
+  const partner = ((partnerRows ?? []) as CollabPartner[])[0] ?? null;
   return {
     id: row.id,
     partner: partner
@@ -410,10 +395,9 @@ export async function loadCollabThreads(meId: string): Promise<CollabThread[]> {
   const partnerIds = Array.from(
     new Set(threads.map((thread) => (thread.user_a === meId ? thread.user_b : thread.user_a))),
   );
-  const partnerResult = await supabase
-    .from("profiles")
-    .select("id,display_name,business_type")
-    .in("id", partnerIds);
+  const partnerResult = await supabase.rpc("get_collab_profiles", {
+    p_ids: partnerIds,
+  });
   if (partnerResult.error) throw partnerResult.error;
   const partners = new Map<string, CollabPartner>();
   for (const partner of (partnerResult.data ?? []) as CollabPartner[]) {
@@ -590,20 +574,17 @@ export async function countUnreadCollabByThread(
 export async function loadCollabDirectory(
   meId: string,
 ): Promise<CollabDirectoryProfile[]> {
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id,display_name,business_type,available_for_chat,collab_code")
-    .eq("available_for_chat", true)
-    .neq("id", meId)
-    .order("display_name", { ascending: true });
+  const { data, error } = await supabase.rpc("list_collab_directory");
   if (error) throw error;
-  return ((data ?? []) as CollabDirectoryProfile[]).map((profile) => ({
-    id: profile.id,
-    display_name: profile.display_name ?? null,
-    business_type: profile.business_type ?? null,
-    available_for_chat: Boolean(profile.available_for_chat),
-    collab_code: profile.collab_code ?? null,
-  }));
+  return ((data ?? []) as Partial<CollabDirectoryProfile>[])
+    .filter((profile) => typeof profile.id === "string" && profile.id !== meId)
+    .map((profile) => ({
+      id: profile.id as string,
+      display_name: profile.display_name ?? null,
+      business_type: profile.business_type ?? null,
+      available_for_chat: Boolean(profile.available_for_chat),
+      collab_code: null,
+    }));
 }
 
 export async function loadSavedCollaborators(meId: string): Promise<string[]> {

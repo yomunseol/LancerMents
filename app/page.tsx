@@ -52,7 +52,7 @@ export default async function Home() {
                 <span className="block text-primary-text">
                   {t("hero_line1")}
                 </span>
-                <span className="block text-accent">
+                <span className="block text-accent-text">
                   {t("hero_line2")}
                 </span>
               </h1>

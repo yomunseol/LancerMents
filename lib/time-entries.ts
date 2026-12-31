@@ -74,6 +74,8 @@ export type TimeEntryFilter = {
   clientId?: string | null;
   unbilled?: boolean;
   limit?: number;
+  // Surface missing-table errors instead of returning an empty list.
+  throwOnMissing?: boolean;
 };
 
 /** Workspace-scoped time entries; returns [] when the table is not migrated yet. */
@@ -89,7 +91,7 @@ export async function loadTimeEntries(
     .order("started_at", { ascending: false })
     .limit(filter.limit ?? 200);
   if (error) {
-    if (isMissingTimeEntriesError(error)) return [];
+    if (isMissingTimeEntriesError(error) && !filter.throwOnMissing) return [];
     throw error;
   }
   let rows = ((data ?? []) as unknown[])
@@ -129,10 +131,7 @@ export async function saveTimeEntry(input: {
     })
     .select(TIME_ENTRY_COLUMNS)
     .single();
-  if (error) {
-    if (isMissingTimeEntriesError(error)) return null;
-    throw error;
-  }
+  if (error) throw error;
   return normalizeTimeEntry(data);
 }
 

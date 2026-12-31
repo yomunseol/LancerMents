@@ -68,7 +68,7 @@ function statusClass(status: string | null): string {
     case "paid":
       return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
     case "sent":
-      return "bg-accent-soft text-accent";
+      return "bg-accent-soft text-accent-text";
     case "overdue":
       return "bg-red-500/15 text-red-700 dark:text-red-400";
     default:
@@ -102,7 +102,7 @@ function approvalStateClass(state: ApprovalState): string {
     return "bg-red-500/15 text-red-700 dark:text-red-400";
   }
   if (state === "pending_verification") {
-    return "bg-accent-soft text-accent";
+    return "bg-accent-soft text-accent-text";
   }
   return "bg-accent-soft text-muted-text";
 }

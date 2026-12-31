@@ -17,7 +17,7 @@ function CheckIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="mt-0.5 shrink-0 text-accent"
+      className="mt-0.5 shrink-0 text-accent-text"
     >
       <path d="M5 12l4 4L19 6" />
     </svg>
@@ -84,7 +84,7 @@ export default function PlanCard({
       {(current || unavailable) && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {current && (
-            <span className="inline-flex w-fit items-center whitespace-nowrap rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-accent">
+            <span className="inline-flex w-fit items-center whitespace-nowrap rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-accent-text">
               {t("current_plan")}
             </span>
           )}

@@ -260,12 +260,12 @@ function NotesInner() {
   const noteItemClass = (active: boolean) =>
     `w-full truncate rounded-lg px-3 py-2 text-left text-sm transition-colors duration-200 ${
       active
-        ? "bg-accent-soft text-accent"
+        ? "bg-accent-soft text-accent-text"
         : "text-muted-text hover:bg-accent-soft hover:text-primary-text"
     }`;
 
   const iconButtonClass =
-    "flex h-6 w-6 shrink-0 items-center justify-center rounded-control transition-colors duration-200 hover:bg-accent-soft hover:text-accent";
+    "flex h-6 w-6 shrink-0 items-center justify-center rounded-control transition-colors duration-200 hover:bg-accent-soft hover:text-accent-text";
 
   const pillClass =
     "inline-flex min-h-11 items-center gap-1.5 rounded-md bg-surface px-2.5 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft sm:min-h-0";

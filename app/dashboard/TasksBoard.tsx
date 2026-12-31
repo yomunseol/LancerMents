@@ -276,7 +276,7 @@ function TaskRow({
           <span
             className={`relative block w-fit max-w-full truncate text-sm font-semibold transition-colors duration-300 ${
               checked
-                ? "text-accent"
+                ? "text-accent-text"
                 : "text-primary-text"
             }`}
           >

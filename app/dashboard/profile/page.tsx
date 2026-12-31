@@ -204,12 +204,12 @@ export default function ProfilePage() {
         </SectionCard>
 
         <SectionCard title={t("plan")}>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-hairline p-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-hairline p-4 sm:p-5">
             <div className="min-w-0">
               <p className="break-words text-base font-semibold text-primary-text">
                 {plan?.name ?? "No plan selected"}
               </p>
-              <p className="break-words text-sm text-muted-text">
+              <p className="mt-0.5 break-words text-sm text-muted-text">
                 {plan
                   ? canonical === "starter"
                     ? t("sidebar_plan_free")
@@ -219,51 +219,53 @@ export default function ProfilePage() {
             </div>
             <Link
               href="/onboarding?edit=1&from=%2Fdashboard%2Fprofile"
-              className={`inline-flex shrink-0 items-center justify-center rounded-control bg-accent px-4 py-2 text-center text-sm font-semibold leading-5 text-accent-foreground transition-colors duration-200 hover:bg-accent-hover ${FOCUS_ROW}`}
+              className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-control bg-accent px-5 py-2.5 text-center text-sm font-semibold leading-5 text-accent-foreground transition-colors duration-200 hover:bg-accent-hover ${FOCUS_ROW}`}
             >
               {t("change_plan")}
             </Link>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {PLAN_TIERS.map((tier) => (
               <div
                 key={tier.slug}
-                className={`flex min-w-0 flex-col rounded-xl border p-4 transition-colors duration-200 ${
+                className={`flex h-full min-w-0 flex-col rounded-xl border p-5 transition-colors duration-200 ${
                   plan?.name === tier.name
-                    ? "border-accent"
+                    ? "border-accent bg-accent-soft/30"
                     : tier.comingSoon
                       ? "border-dashed border-hairline"
                       : "border-hairline"
                 }`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
-                  <p className="min-w-0 break-words text-sm font-semibold text-primary-text">
-                    {tier.name}
-                  </p>
-                  <span className="lm-numeric shrink-0 whitespace-nowrap font-mono text-xs text-accent">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <p className="min-w-0 break-words text-sm font-semibold text-primary-text">
+                      {tier.name}
+                    </p>
+                    {tier.popular && (
+                      <span className="inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full border border-accent/40 px-2 py-0.5 text-[10px] font-semibold leading-4 text-accent-text">
+                        {t("best_for_solo")}
+                      </span>
+                    )}
+                    {tier.comingSoon && (
+                      <span className="inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full border border-hairline bg-surface-raised px-2 py-0.5 text-[10px] font-semibold leading-4 text-muted-text">
+                        {t("coming_soon")}
+                      </span>
+                    )}
+                  </div>
+                  <span className="lm-numeric shrink-0 whitespace-nowrap font-mono text-xs leading-5 text-accent-text">
                     {tier.slug === "starter"
                       ? t("sidebar_plan_free")
                       : `$${tier.monthly}${t("per_month")}`}
                   </span>
                 </div>
-                <p className="mt-1 break-words text-xs leading-5 text-muted-text">
+                <p className="mt-2 break-words text-xs leading-5 text-muted-text">
                   {t(tier.positionKey)}
                 </p>
-                {tier.popular && (
-                  <span className="mt-2 inline-flex w-fit items-center rounded-full border border-accent/40 px-2.5 py-0.5 text-[10px] font-semibold text-accent">
-                    {t("best_for_solo")}
-                  </span>
-                )}
-                {tier.comingSoon && (
-                  <span className="mt-2 inline-flex w-fit items-center rounded-full border border-hairline bg-surface-raised px-2.5 py-0.5 text-[10px] font-semibold text-muted-text">
-                    {t("coming_soon")}
-                  </span>
-                )}
-                <ul className="mt-3 flex flex-col gap-1.5 text-xs leading-5 text-muted-text">
+                <ul className="mt-4 flex flex-col gap-2 text-xs leading-5 text-muted-text">
                   {tier.features.map((key) => (
-                    <li key={key} className="flex items-start gap-1.5">
-                      <span className="mt-[3px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                    <li key={key} className="flex items-start gap-2">
+                      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                       <span className="min-w-0 break-words">{t(key)}</span>
                     </li>
                   ))}

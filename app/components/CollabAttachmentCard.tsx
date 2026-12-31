@@ -28,7 +28,7 @@ function CircleIcon() {
   );
 }
 
-const KICKER = "text-[10px] font-semibold uppercase tracking-wider text-accent";
+const KICKER = "text-[10px] font-semibold uppercase tracking-wider text-accent-text";
 const MUTED = "text-[11px] leading-5 text-muted-text";
 const ACTION =
   "mt-2 inline-flex w-fit items-center gap-1 rounded-control bg-accent px-2.5 py-1 text-[11px] font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
@@ -47,7 +47,7 @@ function invoiceStatusKey(
 function statusClass(status: string | null): string {
   if (status === "paid") return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
   if (status === "overdue") return "bg-red-500/15 text-red-700 dark:text-red-400";
-  return "bg-accent-soft text-accent";
+  return "bg-accent-soft text-accent-text";
 }
 
 export default function CollabAttachmentCard({
@@ -145,7 +145,7 @@ export default function CollabAttachmentCard({
             href={`/i/${attachment.token}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[11px] font-semibold text-accent underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline"
+            className="text-[11px] font-semibold text-accent-text underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline"
           >
             {t("att_view_pdf")} →
           </a>
@@ -184,7 +184,7 @@ export default function CollabAttachmentCard({
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
-            className="text-[11px] font-semibold text-accent underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline"
+            className="text-[11px] font-semibold text-accent-text underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:underline"
           >
             {t("att_view_pdf")} →
           </button>

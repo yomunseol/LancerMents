@@ -327,7 +327,7 @@ export default function CalendarPage() {
       return {
         text: t("task_badge", { title: item.task.title }),
         className:
-          "bg-accent-soft text-accent",
+          "bg-accent-soft text-accent-text",
       };
     }
     if (item.kind === "issued") {
@@ -347,7 +347,7 @@ export default function CalendarPage() {
           })}`,
         }),
         className:
-          "bg-accent/15 text-accent",
+          "bg-accent/15 text-accent-text",
       };
     }
     return {
@@ -508,7 +508,7 @@ export default function CalendarPage() {
           <button
             type="button"
             onClick={jumpToToday}
-            className={`ms-1 inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent sm:min-h-0 ${FOCUS_ROW}`}
+            className={`ms-1 inline-flex min-h-11 items-center rounded-control px-3 py-1.5 text-xs font-semibold text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent-text sm:min-h-0 ${FOCUS_ROW}`}
           >
             {t("today")}
           </button>
@@ -589,7 +589,7 @@ export default function CalendarPage() {
                     <span
                       className={`lm-numeric font-mono text-xs ${
                         isToday
-                          ? "font-bold text-accent"
+                          ? "font-bold text-accent-text"
                           : "text-primary-text"
                       }`}
                     >
@@ -646,7 +646,7 @@ export default function CalendarPage() {
                         <span
                           className={`lm-numeric font-mono text-xs ${
                             isToday
-                              ? "font-bold text-accent"
+                              ? "font-bold text-accent-text"
                               : "text-primary-text"
                           }`}
                         >
@@ -717,7 +717,7 @@ export default function CalendarPage() {
                           setEventTime(`${hour}:00`);
                           requestAnimationFrame(() => eventTitleRef.current?.focus());
                         }}
-                        className={`lm-numeric w-14 shrink-0 self-start rounded-control px-1 text-left font-mono text-[11px] text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent ${FOCUS_ROW}`}
+                        className={`lm-numeric w-14 shrink-0 self-start rounded-control px-1 text-left font-mono text-[11px] text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent-text ${FOCUS_ROW}`}
                       >
                         {hour}:00
                       </button>
@@ -810,7 +810,7 @@ export default function CalendarPage() {
                       href="/dashboard/invoices"
                       className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-control border border-hairline px-3 py-2.5 transition-colors duration-200 hover:bg-accent-soft"
                     >
-                      <span className="lm-numeric font-mono text-xs font-semibold text-accent">
+                      <span className="lm-numeric font-mono text-xs font-semibold text-accent-text">
                         {invoiceNumber(invoice)}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm text-primary-text">
@@ -833,7 +833,7 @@ export default function CalendarPage() {
                   key={`e-${event.id}`}
                   className="flex items-start gap-3 rounded-control border border-hairline bg-accent-soft px-3 py-2.5"
                 >
-                  <span className="lm-numeric font-mono text-xs text-accent">
+                  <span className="lm-numeric font-mono text-xs text-accent-text">
                     {event.start_time || "—"}
                   </span>
                   <div className="min-w-0 flex-1">

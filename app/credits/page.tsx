@@ -50,7 +50,7 @@ export default async function CreditsPage() {
                   <p className="truncate text-base font-semibold text-primary-text">
                     {tester.name}
                   </p>
-                  <span className="mt-1 inline-flex rounded-full border border-hairline px-2.5 py-0.5 text-xs font-medium text-accent">
+                  <span className="mt-1 inline-flex rounded-full border border-hairline px-2.5 py-0.5 text-xs font-medium text-accent-text">
                     {t("credits_early_tester_role")}
                   </span>
                 </div>

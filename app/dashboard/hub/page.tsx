@@ -252,11 +252,11 @@ export default function HubPage() {
     `inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-200 sm:min-h-0 ${
       active
         ? "bg-accent text-accent-foreground"
-        : "text-muted-text hover:bg-accent-soft hover:text-accent"
+        : "text-muted-text hover:bg-accent-soft hover:text-accent-text"
     }`;
 
   const iconButton =
-    "flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 sm:h-8 sm:w-8";
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent-text disabled:cursor-not-allowed disabled:opacity-50 sm:h-8 sm:w-8";
 
   return (
     <>
@@ -376,7 +376,7 @@ export default function HubPage() {
                       aria-pressed={isSaved}
                       className={`${iconButton} ${
  isSaved
- ? "bg-accent-soft text-accent"
+ ? "bg-accent-soft text-accent-text"
  : ""
  }`}
                     >

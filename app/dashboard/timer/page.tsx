@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import FeedbackBanner from "@/app/components/FeedbackBanner";
 import SelectMenu from "@/app/components/SelectMenu";
 import { useClients } from "@/app/components/useClients";
 import { useTimer } from "@/app/components/useClientTimer";
+import { formatTimeDuration } from "@/lib/time-entries";
 import { useWorkspaceGate } from "../useWorkspaceData";
 
 const CARD = "lm-card bg-surface";
@@ -117,7 +119,7 @@ export default function TimerPage() {
               aria-pressed={timer.running}
               data-tooltip={toggleHint}
               data-tooltip-pos="bottom"
-              className="lm-tooltip lm-numeric relative -ms-3 inline-flex min-h-12 cursor-pointer items-center rounded-control px-3 py-2 font-mono text-5xl font-semibold leading-none tracking-[-0.02em] text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:text-6xl"
+              className="lm-tooltip lm-numeric relative -ms-3 inline-flex min-h-12 cursor-pointer items-center rounded-control px-3 py-2 font-mono text-5xl font-semibold leading-none tracking-[-0.02em] text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:text-6xl"
             >
               <span aria-live="polite">{timer.formatted}</span>
             </button>
@@ -132,6 +134,25 @@ export default function TimerPage() {
               {t("time.reset")}
             </button>
           </div>
+
+          {timer.saveFeedback && (
+            <div className="mt-4">
+              <FeedbackBanner
+                key={timer.saveFeedback.at}
+                kind={timer.saveFeedback.kind}
+                label={
+                  timer.saveFeedback.kind === "success"
+                    ? t("timer_saved")
+                    : t("timer_save_failed")
+                }
+                raw={
+                  timer.saveFeedback.kind === "success"
+                    ? formatTimeDuration(timer.saveFeedback.durationSeconds)
+                    : timer.saveFeedback.raw
+                }
+              />
+            </div>
+          )}
         </div>
       </section>
     </>

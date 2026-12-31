@@ -41,13 +41,13 @@ export const mdxComponents: Record<string, ComponentType<Record<string, unknown>
   ),
   ul: (props) => (
     <ul
-      className="mt-4 list-disc space-y-2.5 pl-6 leading-[1.75] text-primary-text/85 marker:text-accent"
+      className="mt-4 list-disc space-y-2.5 pl-6 leading-[1.75] text-primary-text/85 marker:text-accent-text"
       {...props}
     />
   ),
   ol: (props) => (
     <ol
-      className="mt-4 list-decimal space-y-2.5 pl-6 leading-[1.75] text-primary-text/85 marker:text-accent"
+      className="mt-4 list-decimal space-y-2.5 pl-6 leading-[1.75] text-primary-text/85 marker:text-accent-text"
       {...props}
     />
   ),
@@ -65,7 +65,7 @@ export const mdxComponents: Record<string, ComponentType<Record<string, unknown>
         className={
           external
             ? "mt-5 inline-flex items-center justify-center gap-2 rounded-control bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-            : "font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:decoration-accent"
+            : "font-medium text-accent-text underline decoration-accent/40 underline-offset-4 transition-colors duration-200 hover:text-accent-hover hover:decoration-accent"
         }
       />
     );

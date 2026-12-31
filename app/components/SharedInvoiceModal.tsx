@@ -26,7 +26,7 @@ function statusKey(
 function statusClass(status: string | null): string {
   if (status === "paid") return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
   if (status === "overdue") return "bg-red-500/15 text-red-700 dark:text-red-400";
-  return "bg-accent-soft text-accent";
+  return "bg-accent-soft text-accent-text";
 }
 
 // Self-contained shared-invoice preview + print sheet (rendered from msg.attachment).
@@ -90,7 +90,7 @@ export default function SharedInvoiceModal({
         >
           <header className="flex items-start justify-between gap-6 border-b border-hairline pb-5">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-text">
                 {t("invoice")}
               </p>
               <p className="mt-1 font-mono text-lg font-bold tabular-nums">{number}</p>
@@ -102,7 +102,7 @@ export default function SharedInvoiceModal({
             </div>
             <dl className="shrink-0 text-right text-xs">
               <div>
-                <dt className="font-semibold uppercase tracking-[0.14em] text-accent">
+                <dt className="font-semibold uppercase tracking-[0.14em] text-accent-text">
                   {t("issue_date")}
                 </dt>
                 <dd className="mt-0.5 font-mono tabular-nums">
@@ -110,7 +110,7 @@ export default function SharedInvoiceModal({
                 </dd>
               </div>
               <div className="mt-2">
-                <dt className="font-semibold uppercase tracking-[0.14em] text-accent">
+                <dt className="font-semibold uppercase tracking-[0.14em] text-accent-text">
                   {t("due_date")}
                 </dt>
                 <dd className="mt-0.5 font-mono tabular-nums">
@@ -121,7 +121,7 @@ export default function SharedInvoiceModal({
           </header>
 
           <section className="mt-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
               {t("att_from")}
             </p>
             <p className="mt-1 text-base font-semibold">
@@ -131,7 +131,7 @@ export default function SharedInvoiceModal({
 
           <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[420px] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-hairline text-left text-[11px] uppercase tracking-[0.14em] text-accent">
+              <tr className="border-b border-hairline text-left text-[11px] uppercase tracking-[0.14em] text-accent-text">
                 <th className="py-2 font-semibold">{t("item")}</th>
                 <th className="w-16 py-2 text-right font-semibold">{t("inv_qty")}</th>
                 <th className="w-28 py-2 text-right font-semibold">{t("inv_unit_price")}</th>
@@ -180,7 +180,7 @@ export default function SharedInvoiceModal({
 
           {attachment.notes && (
             <section className="mt-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+              <p className="text-xs font-semibold uppercase tracking-wider text-accent-text">
                 {t("additional_information")}
               </p>
               <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-primary-text">

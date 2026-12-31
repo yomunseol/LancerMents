@@ -33,7 +33,7 @@ function statusKey(
 function statusClass(status: string | null): string {
   if (status === "paid") return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
   if (status === "overdue") return "bg-red-500/15 text-red-700 dark:text-red-400";
-  return "bg-accent-soft text-accent";
+  return "bg-accent-soft text-accent-text";
 }
 
 function approvalStateKey(state: string | null): string {
@@ -194,7 +194,7 @@ export default function SharedInvoicePage() {
         <div className="print-toolbar mx-auto mb-4 max-w-[820px] lm-card border border-hairline bg-surface p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs text-accent">
+              <p className="text-xs text-accent-text">
                 {t("approval_status_label")}
               </p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -205,7 +205,7 @@ export default function SharedInvoicePage() {
                 </span>
               </div>
               {invoice.billing_contact_email && (
-                <p className="mt-1 text-xs text-accent">
+                <p className="mt-1 text-xs text-accent-text">
                   {t("approval_requested_from", {
                     email: invoice.billing_contact_email,
                   })}
@@ -327,7 +327,7 @@ export default function SharedInvoicePage() {
         >
           <header className="flex flex-col gap-4 border-b border-hairline pb-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-text">
                 {t("invoice")}
               </p>
               <p className="mt-1 font-mono text-lg font-bold tabular-nums">{number}</p>
@@ -348,7 +348,7 @@ export default function SharedInvoicePage() {
             </div>
             <dl className="shrink-0 text-left text-xs sm:text-right">
               <div>
-                <dt className="font-semibold uppercase tracking-[0.14em] text-accent">
+                <dt className="font-semibold uppercase tracking-[0.14em] text-accent-text">
                   {t("issue_date")}
                 </dt>
                 <dd className="mt-0.5 font-mono tabular-nums">
@@ -356,7 +356,7 @@ export default function SharedInvoicePage() {
                 </dd>
               </div>
               <div className="mt-2">
-                <dt className="font-semibold uppercase tracking-[0.14em] text-accent">
+                <dt className="font-semibold uppercase tracking-[0.14em] text-accent-text">
                   {t("due_date")}
                 </dt>
                 <dd className="mt-0.5 font-mono tabular-nums">
@@ -368,7 +368,7 @@ export default function SharedInvoicePage() {
 
           <div className="mt-6 flex flex-wrap items-start gap-x-12 gap-y-4">
             <section>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
                 {t("att_from")}
               </p>
               <p className="mt-1 text-base font-semibold">
@@ -376,7 +376,7 @@ export default function SharedInvoicePage() {
               </p>
             </section>
             <section>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
                 {t("bill_to")}
               </p>
               <p className="mt-1 text-base font-semibold">
@@ -387,7 +387,7 @@ export default function SharedInvoicePage() {
 
           <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[420px] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-hairline text-left text-[11px] uppercase tracking-[0.14em] text-accent">
+              <tr className="border-b border-hairline text-left text-[11px] uppercase tracking-[0.14em] text-accent-text">
                 <th className="py-2 font-semibold">{t("item")}</th>
                 <th className="w-16 py-2 text-right font-semibold">{t("inv_qty")}</th>
                 <th className="w-28 py-2 text-right font-semibold">{t("inv_unit_price")}</th>
@@ -426,7 +426,7 @@ export default function SharedInvoicePage() {
           </table></div>
 
           <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-text">
               {t("inv.total")}
             </span>
             <span className="font-mono text-2xl font-bold tabular-nums">
@@ -435,7 +435,7 @@ export default function SharedInvoicePage() {
           </div>
 
           <section className="mt-4 flex items-center justify-between gap-3 border-t border-hairline pt-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
               {t("approval_status")}
             </span>
             <span className="font-mono text-xs tabular-nums text-primary-text">
@@ -445,7 +445,7 @@ export default function SharedInvoicePage() {
 
           {invoice.notes && (
             <section className="mt-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+              <p className="text-xs font-semibold uppercase tracking-wider text-accent-text">
                 {t("additional_information")}
               </p>
               <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-primary-text">
@@ -456,14 +456,14 @@ export default function SharedInvoicePage() {
 
           <footer className="mt-10 border-t border-hairline pt-4">
             <div className="inline-flex items-center gap-1.5 text-xs">
-              <span className="text-accent">{t("made_with")}</span>
+              <span className="text-accent-text">{t("made_with")}</span>
               <img
                 src={LANCERMENTS_ICON_DATA_URI}
                 alt=""
                 className="h-4 w-4 rounded-sm object-contain"
               />
               <span className="font-semibold text-primary-text">LancerMents</span>
-              <span className="font-mono text-accent">· {number}</span>
+              <span className="font-mono text-accent-text">· {number}</span>
             </div>
           </footer>
         </div>

@@ -285,7 +285,7 @@ export default function SelectMenu({
                       }}
                       className={`flex w-full items-center justify-between rounded-md text-left transition-colors duration-200 hover:bg-accent-soft motion-reduce:transition-none ${FOCUS_ROW} ${optionSize} ${
                         active
-                          ? "font-semibold text-accent"
+                          ? "font-semibold text-accent-text"
                           : "text-muted-text hover:text-primary-text"
                       }`}
                     >

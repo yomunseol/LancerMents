@@ -1,0 +1,14 @@
+{
+  "tasteLearning": false,
+  "permissions": {
+    "allow": [
+      "Shell(shopt:*)",
+      "Shell(python3 - <<'PY' def rgb(h): h=h.lstrip('#'); return tuple(int(h[i:i+2],16)/255 for i in (0,2,4)) def lum(h): return sum(c*(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4) for c,v in zip((.2126,.7152,.0722),rgb(h))) def ratio(a,b): x,y=sorted((lum(a),lum(b)),reverse=True); return (x+.05)/(y+.05) pairs=[ ('light ink/canvas','#151115','#f8f2f6'),('light muted/surface','#5e4d57','#fdf9fc'), ('light white/accent','#ffffff','#85587d'),('light accent text/surface','#85587d','#fdf9fc'), ('light control border/surface','#6d6068','#fdf9fc'),('light hairline/surface','#d7c1d0','#fdf9fc'), ('dark ink/canvas','#f8f4f7','#120d11'),('dark muted/surface','#dfd8dd','#1a1318'), ('dark accent fg/accent','#151115','#d8a8d3'),('dark accent text/surface','#d8a8d3','#1a1318'), ('dark control border/surface','#8a7c86','#1a1318')] for name,a,b in pairs: print(f'{name}: {ratio(a,b):.2f}:1') PY)",
+      "Shell(while:*)",
+      "Shell(do:*)",
+      "Shell(done:*)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

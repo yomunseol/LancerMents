@@ -90,7 +90,7 @@ export default async function DocPage({ params }: Params) {
                 <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-text">
                   {t("docs_previous")}
                 </span>
-                <span className="mt-1 block text-sm font-medium text-primary-text transition-colors group-hover:text-accent">
+                <span className="mt-1 block text-sm font-medium text-primary-text transition-colors group-hover:text-accent-text">
                   ← {docTitle(prev, t)}
                 </span>
               </Link>
@@ -105,7 +105,7 @@ export default async function DocPage({ params }: Params) {
                 <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-text">
                   {t("docs_next")}
                 </span>
-                <span className="mt-1 block text-sm font-medium text-primary-text transition-colors group-hover:text-accent">
+                <span className="mt-1 block text-sm font-medium text-primary-text transition-colors group-hover:text-accent-text">
                   {docTitle(next, t)} →
                 </span>
               </Link>
@@ -116,7 +116,7 @@ export default async function DocPage({ params }: Params) {
             {t("docs_need_help")}{" "}
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
-              className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent-hover"
+              className="font-medium text-accent-text underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent-hover"
             >
               {SUPPORT_EMAIL}
             </a>
@@ -134,7 +134,7 @@ export default async function DocPage({ params }: Params) {
                   <li key={heading.id} className={heading.depth === 3 ? "pl-3" : ""}>
                     <a
                       href={`#${heading.id}`}
-                      className="block text-xs leading-5 text-muted-text transition-colors duration-200 hover:text-accent"
+                      className="block text-xs leading-5 text-muted-text transition-colors duration-200 hover:text-accent-text"
                     >
                       {heading.text}
                     </a>

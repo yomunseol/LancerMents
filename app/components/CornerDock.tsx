@@ -273,7 +273,7 @@ export default function CornerDock() {
     guestUnread;
 
   const triggerClass =
-    "relative flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:translate-y-px";
+    "relative flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent-text transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:translate-y-px";
 
   const badgeClass =
     "absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold tabular-nums text-accent-foreground";
@@ -294,7 +294,7 @@ export default function CornerDock() {
                 type="button"
                 onClick={() => void quickPin()}
                 disabled={busy}
-                className="inline-flex items-center gap-1 rounded-control px-2 py-1 text-[11px] font-semibold text-accent transition-colors duration-200 hover:bg-accent-soft disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-control px-2 py-1 text-[11px] font-semibold text-accent-text transition-colors duration-200 hover:bg-accent-soft disabled:opacity-50"
               >
                 <PlusIcon />
                 {t("dock.quick_pin")}

@@ -327,7 +327,7 @@ export default function GuestChatPanel({
           type="button"
           onClick={onBack}
           aria-label={t("back")}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-accent transition-colors duration-200 hover:bg-accent-soft"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-accent-text transition-colors duration-200 hover:bg-accent-soft"
         >
           ←
         </button>
@@ -336,7 +336,7 @@ export default function GuestChatPanel({
             {room.title || room.room_code}
           </p>
           <span className="mt-0.5 flex flex-wrap items-center gap-1">
-            <span className="inline-flex rounded-full border border-hairline bg-accent-soft px-1.5 py-0.5 text-[10px] text-accent">
+            <span className="inline-flex rounded-full border border-hairline bg-accent-soft px-1.5 py-0.5 text-[10px] text-accent-text">
               {t("temp_chat_pill", { code: room.room_code })}
             </span>
             {clientName && (
@@ -559,7 +559,7 @@ export default function GuestChatPanel({
               }}
               aria-label={t("att_attach")}
               aria-expanded={pickerOpen}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-surface text-accent transition-colors duration-200 hover:bg-accent-soft"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-surface text-accent-text transition-colors duration-200 hover:bg-accent-soft"
             >
               <PlusIcon />
             </button>

@@ -3,13 +3,26 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase";
 
+function sanitizeNextPath(raw: string | null, origin: string): string | null {
+  if (!raw) return null;
+  if (!raw.startsWith("/") || raw.startsWith("//")) return null;
+  if (raw.includes("\\") || raw.includes("@")) return null;
+  try {
+    const resolved = new URL(raw, origin);
+    if (resolved.origin !== origin) return null;
+    return `${resolved.pathname}${resolved.search}${resolved.hash}`;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next");
+  const safeNext = sanitizeNextPath(searchParams.get("next"), origin);
 
   if (!code) {
-    return NextResponse.redirect(`${origin}/login?error=missing-code`);
+    return NextResponse.redirect(new URL("/login?error=missing-code", origin));
   }
 
   const cookieStore = await cookies();
@@ -29,7 +42,7 @@ export async function GET(request: Request) {
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
-    return NextResponse.redirect(`${origin}/login?error=auth-code-error`);
+    return NextResponse.redirect(new URL("/login?error=auth-code-error", origin));
   }
 
   const user = data.user;
@@ -42,20 +55,21 @@ export async function GET(request: Request) {
 
     const mfaMethod = !profileError ? profile?.mfa_method : null;
     if (mfaMethod === "email") {
-      const nextParam = next ? `?next=${encodeURIComponent(next)}` : "";
-      return NextResponse.redirect(`${origin}/verify-2fa${nextParam}`);
+      const target = new URL("/verify-2fa", origin);
+      if (safeNext) target.searchParams.set("next", safeNext);
+      return NextResponse.redirect(target);
     }
 
-    if (next) {
-      return NextResponse.redirect(`${origin}${next}`);
+    if (safeNext) {
+      return NextResponse.redirect(new URL(safeNext, origin));
     }
 
     if (!profileError && !profile?.business_type) {
-      return NextResponse.redirect(`${origin}/onboarding`);
+      return NextResponse.redirect(new URL("/onboarding", origin));
     }
-  } else if (next) {
-    return NextResponse.redirect(`${origin}${next}`);
+  } else if (safeNext) {
+    return NextResponse.redirect(new URL(safeNext, origin));
   }
 
-  return NextResponse.redirect(`${origin}/dashboard`);
+  return NextResponse.redirect(new URL("/dashboard", origin));
 }

@@ -68,7 +68,7 @@ function StatusPill({ status }: { status: string | null }) {
       className={`rounded-control border px-2.5 py-1 text-[11px] font-semibold tracking-normal ${
         value === "blocked"
           ? "border-red-500/40 text-red-700 dark:text-red-400"
-          : "border-accent/40 text-accent"
+          : "border-accent/40 text-accent-text"
       }`}
     >
       {t(`status_${value}`)}
@@ -220,7 +220,7 @@ export default function ClientDetailPage() {
         <p className="text-sm text-muted-text">{t("empty_clients")}</p>
         <Link
           href="/dashboard/clients"
-          className="mt-4 inline-block text-sm font-semibold text-accent hover:text-accent-hover hover:underline"
+          className="mt-4 inline-block text-sm font-semibold text-accent-text hover:text-accent-hover hover:underline"
         >
           {t("back")}
         </Link>
@@ -232,7 +232,7 @@ export default function ClientDetailPage() {
     <>
       <Link
         href="/dashboard/clients"
-        className="text-sm font-semibold text-accent transition-colors duration-200 hover:text-accent-hover hover:underline"
+        className="text-sm font-semibold text-accent-text transition-colors duration-200 hover:text-accent-hover hover:underline"
       >
         {t("back")}
       </Link>
@@ -249,7 +249,7 @@ export default function ClientDetailPage() {
             type="button"
             onClick={() => logTime()}
             title={t("timer_log_time_hint")}
-            className={`inline-flex items-center rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-primary-text transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent ${FOCUS_ROW}`}
+            className={`inline-flex items-center rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-primary-text transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent-text ${FOCUS_ROW}`}
           >
             {t("timer_log_time")}
           </button>
@@ -338,7 +338,7 @@ export default function ClientDetailPage() {
                   type="button"
                   onClick={() => logTime(task)}
                   title={t("timer_log_time_hint")}
-                  className={`rounded-md border border-hairline bg-surface px-2 py-0.5 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent ${FOCUS_ROW}`}
+                  className={`rounded-md border border-hairline bg-surface px-2 py-0.5 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:border-accent hover:bg-accent-soft hover:text-accent-text ${FOCUS_ROW}`}
                 >
                   {t("timer_log_time")}
                 </button>
@@ -389,7 +389,7 @@ export default function ClientDetailPage() {
                 href={`/c/${room.room_code}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-w-0 truncate font-semibold text-accent hover:text-accent-hover hover:underline"
+                className="min-w-0 truncate font-semibold text-accent-text hover:text-accent-hover hover:underline"
               >
                 {room.title || room.room_code}
               </a>

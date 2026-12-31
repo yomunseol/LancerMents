@@ -178,7 +178,7 @@ export default function WorkspaceSwitcher() {
                       }}
                       className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-4 py-2.5 text-left text-sm transition-colors duration-200 hover:bg-accent-soft motion-reduce:transition-none sm:min-h-0 ${
                         active
-                          ? "font-semibold text-accent"
+                          ? "font-semibold text-accent-text"
                           : "text-primary-text"
                       } ${FOCUS_ROW}`}
                     >

@@ -47,7 +47,7 @@ function statusBadgeClass(status: ApprovalStatus): string {
   if (status === "superseded") {
     return "bg-accent-soft text-muted-text";
   }
-  return "bg-accent-soft text-accent";
+  return "bg-accent-soft text-accent-text";
 }
 
 function formatTimestamp(value: string | null, locale: string): string {

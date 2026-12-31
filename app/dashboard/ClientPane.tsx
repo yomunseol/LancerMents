@@ -161,7 +161,7 @@ export default function ClientPane({
           </p>
           <Link
             href="/dashboard/clients"
-            className={`mt-2 inline-block text-sm font-semibold text-accent hover:underline ${FOCUS_ROW}`}
+            className={`mt-2 inline-block text-sm font-semibold text-accent-text hover:underline ${FOCUS_ROW}`}
           >
             {t("add_client")} →
           </Link>
@@ -204,7 +204,7 @@ export default function ClientPane({
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-accent-soft text-xs font-bold text-accent"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-accent-soft text-xs font-bold text-accent-text"
                   >
                     {initials(client.name)}
                   </span>
@@ -261,7 +261,7 @@ export default function ClientPane({
           <span
             role="timer"
             aria-live="off"
-            className="lm-numeric whitespace-nowrap font-mono text-lg font-semibold text-accent"
+            className="lm-numeric whitespace-nowrap font-mono text-lg font-semibold text-accent-text"
           >
             {timer.formatted}
           </span>
@@ -277,7 +277,7 @@ export default function ClientPane({
           </button>
           <Link
             href="/dashboard/timer"
-            className={`text-xs tracking-normal text-muted-text transition-colors duration-200 hover:text-accent ${FOCUS_ROW} rounded-control`}
+            className={`text-xs tracking-normal text-muted-text transition-colors duration-200 hover:text-accent-text ${FOCUS_ROW} rounded-control`}
           >
             {t("time.view")}
           </Link>

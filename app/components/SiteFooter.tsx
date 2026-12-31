@@ -256,24 +256,6 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="flex">
-          <SmartLink
-            href="https://www.zerogpt.com"
-            className="lm-zerogpt-badge lm-zerogpt-badge--mauve lm-zerogpt-badge--light"
-          >
-            <span className="lm-zerogpt-icon-wrap" aria-hidden="true">
-              <img
-                src="https://www.zerogpt.com/favicon.png"
-                alt=""
-                width={16}
-                height={16}
-                loading="lazy"
-              />
-            </span>
-            <span>{t("zerogpt_badge")}</span>
-          </SmartLink>
-        </div>
-
         <p className="text-xs leading-5 text-muted-text">
           {t("footer_payment_note")}
         </p>

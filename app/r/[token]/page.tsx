@@ -19,7 +19,7 @@ function statusKey(status: string): string {
 function statusClass(status: string): string {
   if (status === "verified") return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
   if (status === "revoked") return "bg-red-500/15 text-red-700 dark:text-red-400";
-  return "bg-accent-soft text-accent";
+  return "bg-accent-soft text-accent-text";
 }
 
 function formatSnapshot(
@@ -117,7 +117,7 @@ export default function InvoiceReceiptPage() {
         >
           <header className="flex items-start justify-between gap-6 border-b border-hairline pb-5">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-text">
                 {t("invoice")}
               </p>
               <p className="mt-1 font-mono text-lg font-bold tabular-nums">
@@ -133,7 +133,7 @@ export default function InvoiceReceiptPage() {
             </div>
             <dl className="shrink-0 text-right text-xs">
               <div>
-                <dt className="font-semibold uppercase tracking-[0.14em] text-accent">
+                <dt className="font-semibold uppercase tracking-[0.14em] text-accent-text">
                   {t("inv.amount")}
                 </dt>
                 <dd className="mt-0.5 font-mono text-base font-bold tabular-nums">
@@ -146,7 +146,7 @@ export default function InvoiceReceiptPage() {
               </div>
               {receipt.due_date_snapshot && (
                 <div className="mt-2">
-                  <dt className="font-semibold uppercase tracking-[0.14em] text-accent">
+                  <dt className="font-semibold uppercase tracking-[0.14em] text-accent-text">
                     {t("due_date")}
                   </dt>
                   <dd className="mt-0.5 font-mono tabular-nums">
@@ -159,7 +159,7 @@ export default function InvoiceReceiptPage() {
 
           <div className="mt-6 flex flex-wrap items-start gap-x-12 gap-y-4">
             <section>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
                 {t("att_from")}
               </p>
               <p className="mt-1 text-base font-semibold">
@@ -167,7 +167,7 @@ export default function InvoiceReceiptPage() {
               </p>
             </section>
             <section>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
                 {t("bill_to")}
               </p>
               <p className="mt-1 text-base font-semibold">
@@ -178,17 +178,17 @@ export default function InvoiceReceiptPage() {
 
           <section className="mt-6 grid gap-4 rounded-control border border-hairline p-4 text-sm sm:grid-cols-2">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
                 {t("approver_name")}
               </p>
               <p className="mt-1 font-semibold">{receipt.approver_name}</p>
-              <p className="mt-0.5 text-xs text-accent">
+              <p className="mt-0.5 text-xs text-accent-text">
                 {receipt.approver_email}
               </p>
             </div>
             <div className="flex flex-col gap-1 text-xs">
               <div>
-                <span className="text-accent">
+                <span className="text-accent-text">
                   {t("approval_submitted_at")}:{" "}
                 </span>
                 <span className="font-mono tabular-nums">
@@ -197,7 +197,7 @@ export default function InvoiceReceiptPage() {
               </div>
               {receipt.verified_at && (
                 <div>
-                  <span className="text-accent">
+                  <span className="text-accent-text">
                     {t("approval_verified_at")}:{" "}
                   </span>
                   <span className="font-mono tabular-nums">
@@ -208,7 +208,7 @@ export default function InvoiceReceiptPage() {
             </div>
             {receipt.approver_note && (
               <div className="sm:col-span-2">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
                   {t("approver_note")}
                 </p>
                 <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-primary-text">
@@ -220,7 +220,7 @@ export default function InvoiceReceiptPage() {
 
           <footer className="mt-10 border-t border-hairline pt-4">
             <div className="inline-flex items-center gap-1.5 text-xs">
-              <span className="text-accent">{t("made_with")}</span>
+              <span className="text-accent-text">{t("made_with")}</span>
               <img
                 src={LANCERMENTS_ICON_DATA_URI}
                 alt=""
@@ -228,7 +228,7 @@ export default function InvoiceReceiptPage() {
                 style={{ printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}
               />
               <span className="font-semibold text-primary-text">LancerMents</span>
-              <span className="font-mono text-accent">· {number}</span>
+              <span className="font-mono text-accent-text">· {number}</span>
             </div>
           </footer>
         </div>

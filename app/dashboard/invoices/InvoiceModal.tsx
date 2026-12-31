@@ -219,6 +219,7 @@ export default function InvoiceModal({
   const [unbilledTime, setUnbilledTime] = useState<TimeEntry[]>([]);
   const [timeLoading, setTimeLoading] = useState(false);
   const [timeError, setTimeError] = useState<string | null>(null);
+  const [timeReloadKey, setTimeReloadKey] = useState(0);
   const [addedEntryIds, setAddedEntryIds] = useState<string[]>([]);
   const [clientId, setClientId] = useState(invoice?.client_id ?? defaultClientId ?? "");
   const [status, setStatus] = useState(invoice?.status ?? "draft");
@@ -263,12 +264,20 @@ export default function InvoiceModal({
     }
     setTimeLoading(true);
     setTimeError(null);
-    loadTimeEntries(workspaceId, { clientId, unbilled: true, limit: 50 })
+    loadTimeEntries(workspaceId, {
+      clientId,
+      unbilled: true,
+      limit: 50,
+      throwOnMissing: true,
+    })
       .then((rows) => {
         if (active) setUnbilledTime(rows);
       })
       .catch((error) => {
-        if (active) setTimeError(rawReason(error));
+        if (active) {
+          setUnbilledTime([]);
+          setTimeError(rawReason(error));
+        }
       })
       .finally(() => {
         if (active) setTimeLoading(false);
@@ -276,7 +285,7 @@ export default function InvoiceModal({
     return () => {
       active = false;
     };
-  }, [workspaceId, clientId]);
+  }, [workspaceId, clientId, timeReloadKey]);
 
   function addTimeEntryLine(entry: TimeEntry) {
     if (addedEntryIds.includes(entry.id)) return;
@@ -290,6 +299,12 @@ export default function InvoiceModal({
       { id: String(nextLineId.current), label, qty: "1", unit_price: "" },
     ]);
     setAddedEntryIds((current) => [...current, entry.id]);
+  }
+
+  function addAllTimeEntries() {
+    unbilledTime.forEach((entry) => {
+      if (!addedEntryIds.includes(entry.id)) addTimeEntryLine(entry);
+    });
   }
 
   // Held in a ref so the effect below runs once; otherwise every keystroke in a
@@ -519,19 +534,48 @@ export default function InvoiceModal({
             </div>
 
             {clientId && (
-              <div className="rounded-control border border-hairline bg-canvas p-3">
-                <p className="text-sm font-medium text-primary-text">
-                  {t("unbilled_time")}
-                </p>
+              <div className="rounded-md border border-accent/25 bg-accent-soft p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-primary-text">
+                    {t("unbilled_time")}
+                    {!timeLoading && !timeError && unbilledTime.length > 0 && (
+                      <span className="lm-numeric ms-2 font-mono text-xs tabular-nums text-accent">
+                        {unbilledTime.length}
+                      </span>
+                    )}
+                  </p>
+                  {!timeLoading &&
+                    !timeError &&
+                    unbilledTime.length > 0 &&
+                    unbilledTime.some((entry) => !addedEntryIds.includes(entry.id)) && (
+                      <button
+                        type="button"
+                        onClick={addAllTimeEntries}
+                        className={`rounded-md px-2.5 py-1 text-[11px] font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent ${FOCUS_ROW}`}
+                      >
+                        {t("add_all_to_invoice")}
+                      </button>
+                    )}
+                </div>
+                {!timeLoading && !timeError && unbilledTime.length > 0 && (
+                  <p className={`mt-1 text-xs leading-5 ${MUTED_TEXT}`}>
+                    {t("unbilled_time_ready", { count: unbilledTime.length })}
+                  </p>
+                )}
                 {timeLoading ? (
                   <div className="mt-2 space-y-1.5">
                     <div className="h-8 animate-pulse rounded-control bg-accent-soft" />
                     <div className="h-8 animate-pulse rounded-control bg-accent-soft" />
                   </div>
                 ) : timeError ? (
-                  <p className="mt-2 break-all font-mono text-[10px] text-red-700 dark:text-red-400">
-                    {timeError}
-                  </p>
+                  <div className="mt-2">
+                    <FeedbackBanner
+                      kind="error"
+                      label={t("err_load")}
+                      raw={timeError}
+                      onRetry={() => setTimeReloadKey((current) => current + 1)}
+                    />
+                  </div>
                 ) : unbilledTime.length === 0 ? (
                   <p className={`mt-2 text-xs leading-5 ${MUTED_TEXT}`}>
                     {t("no_unbilled_time")}
@@ -543,7 +587,7 @@ export default function InvoiceModal({
                       return (
                         <li
                           key={entry.id}
-                          className="flex items-center justify-between gap-2 rounded-control border border-hairline bg-surface px-2.5 py-1.5"
+                          className="flex items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-2.5 py-1.5"
                         >
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-xs font-semibold text-primary-text">

@@ -87,7 +87,7 @@ function CompactGate({
       <span className="min-w-0 flex-1 truncate text-xs text-muted-text">{body}</span>
       <Link
         href={href}
-        className="shrink-0 text-xs font-semibold text-accent underline transition-colors duration-200 hover:text-accent-hover"
+        className="shrink-0 text-xs font-semibold text-accent-text underline transition-colors duration-200 hover:text-accent-hover"
       >
         {cta}
       </Link>

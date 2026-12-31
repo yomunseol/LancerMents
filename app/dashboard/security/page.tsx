@@ -18,55 +18,6 @@ type Method = "none" | "email";
 const fieldClass =
   "w-full rounded-control border border-hairline bg-surface px-4 py-3 text-sm text-primary-text placeholder:text-muted-text transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-accent/25";
 
-async function saveTwoFactorPreference(input: {
-  userId: string;
-  sessionId: string;
-  enabled: boolean;
-  method: Method;
-}): Promise<void> {
-  const { userId, sessionId, enabled, method } = input;
-  const { data: existing, error: selectError } = await supabase
-    .from("session_2fa")
-    .select("session_id")
-    .eq("user_id", userId)
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (selectError) throw selectError;
-
-  const patch = {
-    enabled,
-    method,
-    updated_at: new Date().toISOString(),
-  };
-
-  if (existing) {
-    const { error: updateError } = await supabase
-      .from("session_2fa")
-      .update(patch)
-      .eq("user_id", userId);
-    if (updateError) throw updateError;
-    return;
-  }
-
-  const { error: insertError } = await supabase.from("session_2fa").insert({
-    session_id: sessionId || crypto.randomUUID(),
-    user_id: userId,
-    ...patch,
-  });
-  if (insertError) {
-    if (insertError.code === "23505") {
-      const { error: retryError } = await supabase
-        .from("session_2fa")
-        .update(patch)
-        .eq("user_id", userId);
-      if (retryError) throw retryError;
-      return;
-    }
-    throw insertError;
-  }
-}
-
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-b border-hairline py-6 first:pt-0 last:border-b-0 last:pb-0">
@@ -230,20 +181,10 @@ export default function SecurityPage() {
 
       const expectedMfaMethod: "email" | "none" =
         selected === "email" ? "email" : "none";
-      const { data: updatedProfile, error: updateProfileError } =
-        selected === "email"
-          ? await supabase
-              .from("profiles")
-              .update({ mfa_method: "email" })
-              .eq("id", user.id)
-              .select("id, mfa_method")
-              .single()
-          : await supabase
-              .from("profiles")
-              .update({ mfa_method: "none" })
-              .eq("id", user.id)
-              .select("id, mfa_method")
-              .single();
+      const { data: updatedMfaMethod, error: updateProfileError } =
+        await supabase.rpc("set_my_mfa_method", {
+          p_method: expectedMfaMethod,
+        });
 
       if (updateProfileError) {
         console.error("[security] mfa_method update failed", updateProfileError);
@@ -251,16 +192,15 @@ export default function SecurityPage() {
       }
 
       const savedMfaMethod =
-        (updatedProfile as { id?: string; mfa_method?: string | null } | null)
-          ?.mfa_method ?? null;
+        typeof updatedMfaMethod === "string" ? updatedMfaMethod : null;
       if (selected === "email" && savedMfaMethod !== "email") {
         const message = `Email 2FA did not save: expected mfa_method "email" but got "${String(savedMfaMethod)}"`;
-        console.error("[security]", message, updatedProfile);
+        console.error("[security]", message, updatedMfaMethod);
         throw new Error(message);
       }
       if (savedMfaMethod !== expectedMfaMethod) {
         const message = `mfa_method mismatch: expected "${expectedMfaMethod}" but got "${String(savedMfaMethod)}"`;
-        console.error("[security]", message, updatedProfile);
+        console.error("[security]", message, updatedMfaMethod);
         throw new Error(message);
       }
 
@@ -286,19 +226,6 @@ export default function SecurityPage() {
         const message = `mfa_method persistence mismatch: expected "${expectedMfaMethod}" but DB has "${String(persistedMfaMethod)}"`;
         console.error("[security]", message, persistedProfile);
         throw new Error(message);
-      }
-
-      try {
-        await saveTwoFactorPreference({
-          userId,
-          sessionId,
-          enabled: selected !== "none",
-          method: selected,
-        });
-      } catch (secondaryError) {
-        // profiles.mfa_method is authoritative; keep it saved even if the
-        // secondary session_2fa mirror is temporarily unavailable.
-        console.error("[security] session_2fa sync failed", secondaryError);
       }
 
       setMode(persistedMfaMethod === "email" ? "email" : "none");

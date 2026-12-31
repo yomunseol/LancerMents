@@ -47,7 +47,7 @@ export default async function DocsIndexPage() {
               className="lm-card border border-hairline bg-surface p-6 transition-colors duration-200 hover:border-accent"
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-text">
                   <svg
                     width="18"
                     height="18"
@@ -81,10 +81,10 @@ export default async function DocsIndexPage() {
                   <li key={doc.slug}>
                     <Link
                       href={`/docs/${doc.slug}`}
-                      className="flex items-center justify-between gap-3 rounded-control px-2 py-1.5 text-sm font-medium text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent"
+                      className="flex items-center justify-between gap-3 rounded-control px-2 py-1.5 text-sm font-medium text-primary-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent-text"
                     >
                       <span className="min-w-0 truncate">{docTitle(doc, t)}</span>
-                      <span aria-hidden="true" className="shrink-0 text-accent">
+                      <span aria-hidden="true" className="shrink-0 text-accent-text">
                         →
                       </span>
                     </Link>
@@ -103,7 +103,7 @@ export default async function DocsIndexPage() {
         <span className="text-lg font-semibold text-primary-text">
           {t("trust_title")}
         </span>
-        <span aria-hidden="true" className="shrink-0 text-accent">
+        <span aria-hidden="true" className="shrink-0 text-accent-text">
           →
         </span>
       </Link>

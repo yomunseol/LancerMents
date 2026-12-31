@@ -731,11 +731,11 @@ export default function CollabChatPanel({
                 void refreshThreads();
               }}
               aria-label={t("back")}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-accent transition-colors duration-200 hover:bg-accent-soft"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-accent-text transition-colors duration-200 hover:bg-accent-soft"
             >
               ←
             </button>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent-text">
               {initialsOf(displayNameOf(activeThread.partner))}
             </span>
             <div className="min-w-0 flex-1">
@@ -751,7 +751,7 @@ export default function CollabChatPanel({
                   )}
               </p>
               {activeThread.partner?.business_type && (
-                <span className="mt-0.5 inline-flex rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent">
+                <span className="mt-0.5 inline-flex rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent-text">
                   {rolePill(activeThread.partner.business_type)}
                 </span>
               )}
@@ -762,7 +762,7 @@ export default function CollabChatPanel({
                 onClick={() => setNicknameTarget(activeThread.partner)}
                 aria-label={t("nickname_set")}
                 title={t("nickname_set")}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-accent transition-colors duration-200 hover:bg-accent-soft"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-accent-text transition-colors duration-200 hover:bg-accent-soft"
               >
                 <MoreVerticalIcon />
               </button>
@@ -882,7 +882,7 @@ export default function CollabChatPanel({
                       <button
                         type="button"
                         onClick={() => void loadPicker(pickerTab)}
-                        className="mt-1.5 rounded-control px-2 py-1 text-[11px] font-semibold text-accent"
+                        className="mt-1.5 rounded-control px-2 py-1 text-[11px] font-semibold text-accent-text"
                       >
                         {t("retry")}
                       </button>
@@ -940,7 +940,7 @@ export default function CollabChatPanel({
                 }}
                 aria-label={t("att_attach")}
                 aria-expanded={pickerOpen}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-surface text-accent transition-colors duration-200 hover:bg-accent-soft"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-surface text-accent-text transition-colors duration-200 hover:bg-accent-soft"
               >
                 <PlusIcon />
               </button>
@@ -1006,7 +1006,7 @@ export default function CollabChatPanel({
                   <button
                     type="button"
                     onClick={() => void refreshThreads()}
-                    className="rounded-control px-3 py-1 text-xs font-semibold text-accent"
+                    className="rounded-control px-3 py-1 text-xs font-semibold text-accent-text"
                   >
                     {t("retry")}
                   </button>
@@ -1028,7 +1028,7 @@ export default function CollabChatPanel({
                           onClick={() => setGuestRoom(room)}
                           className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent-text">
                             #
                           </span>
                           <span className="min-w-0 flex-1">
@@ -1036,7 +1036,7 @@ export default function CollabChatPanel({
                               <span className="truncate text-xs font-semibold text-primary-text">
                                 {room.title || room.room_code}
                               </span>
-                              <span className="shrink-0 rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent">
+                              <span className="shrink-0 rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent-text">
                                 {t("temp_chat_pill", { code: room.room_code })}
                               </span>
                             </span>
@@ -1108,7 +1108,7 @@ export default function CollabChatPanel({
                           onClick={() => void openThread(thread)}
                           className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-2 text-left"
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent-text">
                             {initialsOf(displayNameOf(thread.partner))}
                           </span>
                           <span className="min-w-0 flex-1">
@@ -1117,7 +1117,7 @@ export default function CollabChatPanel({
                                 {displayNameOf(thread.partner)}
                               </span>
                               {thread.partner?.business_type && (
-                                <span className="shrink-0 rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent">
+                                <span className="shrink-0 rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent-text">
                                   {rolePill(thread.partner.business_type)}
                                 </span>
                               )}
@@ -1152,7 +1152,7 @@ export default function CollabChatPanel({
                             }}
                             aria-label={t("nickname_set")}
                             title={t("nickname_set")}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-accent transition-colors duration-200 hover:bg-accent-soft sm:h-8 sm:w-8"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-accent-text transition-colors duration-200 hover:bg-accent-soft sm:h-8 sm:w-8"
                           >
                             <MoreVerticalIcon />
                           </button>
@@ -1220,7 +1220,7 @@ export default function CollabChatPanel({
                         {copied ? t("dock_copied") : t("dock_copy_link")}
                       </button>
                     </div>
-                    <p className="mt-2 font-mono text-[11px] font-semibold tracking-wider text-accent tabular-nums">
+                    <p className="mt-2 font-mono text-[11px] font-semibold tracking-wider text-accent-text tabular-nums">
                       {myCode}
                     </p>
                   </>
@@ -1236,7 +1236,7 @@ export default function CollabChatPanel({
                 )}
                 <Link
                   href="/dashboard/hub"
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-accent underline-offset-4 transition-colors duration-200 hover:underline"
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-accent-text underline-offset-4 transition-colors duration-200 hover:underline"
                 >
                   {t("dock_open_hub")} →
                 </Link>

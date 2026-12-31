@@ -113,7 +113,7 @@ export default function WorkspaceCreateForm({
       {!profileLoading && atLimit && !error && (
         <p
           className={`text-xs leading-5 ${
-            compact ? "text-accent" : "text-muted-text"
+            compact ? "text-accent-text" : "text-muted-text"
           }`}
         >
           {limitMessage}

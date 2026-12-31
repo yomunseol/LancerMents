@@ -409,7 +409,7 @@ export function TasksTabMockup() {
   }
 
   const triggerClass =
-    "relative flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:translate-y-px";
+    "relative flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent-text transition-colors duration-200 hover:bg-accent hover:text-accent-foreground active:translate-y-px";
   const badgeClass =
     "absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold tabular-nums text-accent-foreground";
 
@@ -507,7 +507,7 @@ export function TasksTabMockup() {
                   <span className="min-w-0 flex-1">
                     <span
                       className={`relative block w-fit max-w-full truncate text-sm font-semibold transition-colors duration-300 ${
-                        task.done ? "text-accent" : "text-primary-text"
+                        task.done ? "text-accent-text" : "text-primary-text"
                       }`}
                     >
                       {task.titleKey ? t(task.titleKey) : task.title}
@@ -530,7 +530,7 @@ export function TasksTabMockup() {
                     className={`shrink-0 whitespace-nowrap font-mono text-[11px] tabular-nums transition-colors duration-200 ${
                       task.done
                         ? MUTED
-                        : "text-muted-text group-hover:text-accent"
+                        : "text-muted-text group-hover:text-accent-text"
                     }`}
                   >
                     {task.due === "today" ? t("common.today") : task.due}
@@ -578,7 +578,7 @@ export function TasksTabMockup() {
                   <button
                     type="button"
                     onClick={addNote}
-                    className="inline-flex items-center gap-1 rounded-control px-2 py-1 text-[11px] font-semibold text-accent transition-colors duration-200 hover:bg-accent-soft"
+                    className="inline-flex items-center gap-1 rounded-control px-2 py-1 text-[11px] font-semibold text-accent-text transition-colors duration-200 hover:bg-accent-soft"
                   >
                     <PlusIcon />
                     {t("dock.quick_pin")}
@@ -653,7 +653,7 @@ export function TasksTabMockup() {
               <header className="flex items-center gap-2.5 border-b border-hairline px-3 py-2">
                 <span
                   aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent-text"
                 >
                   {COLLAB.rpInitials}
                 </span>
@@ -661,7 +661,7 @@ export function TasksTabMockup() {
                   <p className="truncate text-xs font-semibold text-primary-text">
                     {COLLAB.room}
                   </p>
-                  <span className="mt-0.5 inline-flex rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent">
+                  <span className="mt-0.5 inline-flex rounded-full border border-hairline px-1.5 py-0.5 text-[10px] text-accent-text">
                     {t("temp_chat_pill", { code: COLLAB.code })}
                   </span>
                 </div>
@@ -846,7 +846,7 @@ export function CollabChatMockup() {
             <div className="flex min-w-0 items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent-text"
               >
                 {COLLAB.rpInitials}
               </span>
@@ -854,7 +854,7 @@ export function CollabChatMockup() {
                 <p className="truncate text-sm font-semibold text-primary-text">
                   {COLLAB.room}
                 </p>
-                <span className="mt-0.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-medium text-accent">
+                <span className="mt-0.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-medium text-accent-text">
                   {t("temp_chat_pill", { code: COLLAB.code })}
                 </span>
               </div>
@@ -896,10 +896,10 @@ export function CollabChatMockup() {
                         className={`w-full rounded-card bg-surface-raised p-3.5 text-left transition-colors duration-200 hover:bg-accent-soft ${FOCUS_ROW}`}
                       >
                         <span className="flex items-center justify-between gap-2">
-                          <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-accent">
+                          <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-accent-text">
                             {t("invoice")} · {COLLAB.invoiceNumber}
                           </span>
-                          <span className="shrink-0 rounded-control bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                          <span className="shrink-0 rounded-control bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent-text">
                             {t("status_sent")}
                           </span>
                         </span>
@@ -910,7 +910,7 @@ export function CollabChatMockup() {
                           <span className="font-mono text-sm font-bold tabular-nums text-primary-text">
                             {invoiceTotal}
                           </span>
-                          <span className="text-[11px] font-semibold text-accent">
+                          <span className="text-[11px] font-semibold text-accent-text">
                             {t("view_invoice")}
                           </span>
                         </span>
@@ -981,14 +981,14 @@ export function CollabChatMockup() {
           >
             <header className="flex items-start justify-between gap-4 border-b border-hairline pb-5">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-text">
                   {t("invoice")}
                 </p>
                 <p className="mt-1 font-mono text-lg font-bold tabular-nums text-primary-text">
                   {COLLAB.invoiceNumber}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex rounded-control bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
+                  <span className="inline-flex rounded-control bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text">
                     {t("status_sent")}
                   </span>
                   <span className="inline-flex rounded-control bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
@@ -1008,7 +1008,7 @@ export function CollabChatMockup() {
 
             <div className="mt-5 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
               <section className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
                   {t("bill_to")}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-primary-text">
@@ -1020,7 +1020,7 @@ export function CollabChatMockup() {
               </section>
               <dl className="shrink-0 text-left text-xs sm:text-right">
                 <div>
-                  <dt className="font-semibold uppercase tracking-[0.14em] text-accent">
+                  <dt className="font-semibold uppercase tracking-[0.14em] text-accent-text">
                     {t("issue_date")}
                   </dt>
                   <dd className="mt-0.5 font-mono tabular-nums text-primary-text">
@@ -1028,7 +1028,7 @@ export function CollabChatMockup() {
                   </dd>
                 </div>
                 <div className="mt-2">
-                  <dt className="font-semibold uppercase tracking-[0.14em] text-accent">
+                  <dt className="font-semibold uppercase tracking-[0.14em] text-accent-text">
                     {t("due_date")}
                   </dt>
                   <dd className="mt-0.5 font-mono tabular-nums text-primary-text">
@@ -1041,7 +1041,7 @@ export function CollabChatMockup() {
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[320px] border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-hairline text-left text-[10px] uppercase tracking-[0.12em] text-accent">
+                  <tr className="border-b border-hairline text-left text-[10px] uppercase tracking-[0.12em] text-accent-text">
                     <th className="py-2 pe-2 font-semibold">{t("item")}</th>
                     <th className="w-10 py-2 text-right font-semibold">
                       {t("inv_qty")}
@@ -1079,7 +1079,7 @@ export function CollabChatMockup() {
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-hairline pt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-text">
                 {t("inv.total")}
               </span>
               <span className="font-mono text-2xl font-bold tabular-nums text-primary-text">
@@ -1088,7 +1088,7 @@ export function CollabChatMockup() {
             </div>
 
             <section className="mt-4 flex items-center justify-between gap-3 border-t border-hairline pt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
                 {t("approval_status")}
               </span>
               <span className="font-mono text-xs tabular-nums text-primary-text">
@@ -1097,7 +1097,7 @@ export function CollabChatMockup() {
             </section>
 
             <section className="mt-5 border-t border-hairline pt-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-text">
                 {t("additional_information")}
               </p>
               <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-primary-text/85">
@@ -1107,9 +1107,9 @@ export function CollabChatMockup() {
 
             <footer className="mt-6 border-t border-hairline pt-3">
               <p className="inline-flex flex-wrap items-center gap-1.5 text-[11px]">
-                <span className="text-accent">{t("made_with")}</span>
+                <span className="text-accent-text">{t("made_with")}</span>
                 <span className="font-semibold text-primary-text">LancerMents</span>
-                <span className="font-mono tabular-nums text-accent">
+                <span className="font-mono tabular-nums text-accent-text">
                   · {COLLAB.invoiceNumber}
                 </span>
               </p>
@@ -1133,14 +1133,14 @@ export function InvoiceMockup() {
       <div className="p-6 sm:p-8">
         <header className="flex flex-col gap-5 border-b border-hairline pb-6 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-text">
               {t("invoice")}
             </p>
             <p className="mt-1.5 font-mono text-lg font-bold leading-6 tabular-nums text-primary-text">
               {invoice.number}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="inline-flex rounded-control bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
+              <span className="inline-flex rounded-control bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text">
                 {t("status_sent")}
               </span>
               <span className="inline-flex rounded-control bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
@@ -1150,7 +1150,7 @@ export function InvoiceMockup() {
           </div>
           <dl className="shrink-0 text-left text-xs leading-5 sm:text-right">
             <div>
-              <dt className="font-semibold uppercase tracking-[0.14em] text-accent">
+              <dt className="font-semibold uppercase tracking-[0.14em] text-accent-text">
                 {t("issue_date")}
               </dt>
               <dd className="mt-1 font-mono tabular-nums text-primary-text">
@@ -1158,7 +1158,7 @@ export function InvoiceMockup() {
               </dd>
             </div>
             <div className="mt-4">
-              <dt className="font-semibold uppercase tracking-[0.14em] text-accent">
+              <dt className="font-semibold uppercase tracking-[0.14em] text-accent-text">
                 {t("due_date")}
               </dt>
               <dd className="mt-1 font-mono tabular-nums text-primary-text">
@@ -1169,7 +1169,7 @@ export function InvoiceMockup() {
         </header>
 
         <section className="mt-7">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
             {t("bill_to")}
           </p>
           <p className="mt-1.5 text-base font-semibold leading-6 text-primary-text">
@@ -1208,7 +1208,7 @@ export function InvoiceMockup() {
         <div className="mt-7 hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[420px] border-collapse text-sm leading-6">
             <thead>
-              <tr className="border-b border-hairline text-left text-[11px] uppercase tracking-[0.14em] text-accent">
+              <tr className="border-b border-hairline text-left text-[11px] uppercase tracking-[0.14em] text-accent-text">
                 <th className="py-3 pe-4 font-semibold">{t("item")}</th>
                 <th className="w-16 py-3 text-right font-semibold">
                   {t("inv_qty")}
@@ -1250,7 +1250,7 @@ export function InvoiceMockup() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-text">
             {t("inv.total")}
           </span>
           <span className="font-mono text-2xl font-bold leading-8 tabular-nums text-primary-text">
@@ -1259,7 +1259,7 @@ export function InvoiceMockup() {
         </div>
 
         <section className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-text">
             {t("approval_status")}
           </span>
           <span className="font-mono text-xs leading-5 tabular-nums text-primary-text">
@@ -1268,7 +1268,7 @@ export function InvoiceMockup() {
         </section>
 
         <section className="mt-6 border-t border-hairline pt-5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-text">
             {t("additional_information")}
           </p>
           <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-primary-text/85">
@@ -1278,9 +1278,9 @@ export function InvoiceMockup() {
 
         <footer className="mt-8 border-t border-hairline pt-5">
           <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5">
-            <span className="text-accent">{t("made_with")}</span>
+            <span className="text-accent-text">{t("made_with")}</span>
             <span className="font-semibold text-primary-text">LancerMents</span>
-            <span className="font-mono tabular-nums text-accent">
+            <span className="font-mono tabular-nums text-accent-text">
               · {invoice.number}
             </span>
           </p>

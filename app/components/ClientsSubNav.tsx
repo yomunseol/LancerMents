@@ -64,7 +64,7 @@ export default function ClientsSubNav() {
         onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
         aria-label={t("clients")}
-        className="flex w-full items-center justify-between gap-2 rounded-control px-2 py-1 text-[11px] font-semibold tracking-normal text-accent transition-colors duration-200 hover:bg-accent-soft"
+        className="flex w-full items-center justify-between gap-2 rounded-control px-2 py-1 text-[11px] font-semibold tracking-normal text-accent-text transition-colors duration-200 hover:bg-accent-soft"
       >
         <span className="truncate">{t(activeTab.key)}</span>
         <ChevronIcon open={open} />

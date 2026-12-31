@@ -335,11 +335,11 @@ function NotificationsBell() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={t("notifications")}
-        className="relative flex h-8 w-8 items-center justify-center rounded-full bg-surface text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent"
+        className="relative flex h-8 w-8 items-center justify-center rounded-full bg-mauve-surface text-mauve-muted transition-colors duration-200 hover:bg-mauve-accent-soft hover:text-mauve-accent-text"
       >
         <BellIcon />
         {count > 0 && (
-          <span className="lm-numeric absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-accent-foreground">
+          <span className="lm-numeric absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-mauve-accent px-1 font-mono text-[10px] font-bold text-mauve-accent-fg">
             {count > 9 ? "9+" : count}
           </span>
         )}
@@ -350,17 +350,17 @@ function NotificationsBell() {
           ref={popoverRef}
           role="dialog"
           aria-label={t("notifications")}
-          className="lm-card fixed left-4 top-14 z-[70] max-h-[75vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto border border-hairline bg-surface p-4 sm:left-60"
+          className="lm-card fixed left-4 top-14 z-[70] max-h-[75vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto border border-mauve-hairline bg-mauve-surface p-4 sm:left-60"
         >
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-primary-text">
+              <p className="text-xs font-semibold text-mauve-ink">
                 {t("notifications")}
               </p>
               {count > 0 && (
                 <button
                   type="button"
                   onClick={markAllRead}
-                  className="rounded-control px-2 py-1 text-[10px] font-semibold text-accent transition-colors duration-200 hover:bg-accent-soft"
+                  className="rounded-control px-2 py-1 text-[10px] font-semibold text-mauve-accent-text transition-colors duration-200 hover:bg-mauve-accent-soft"
                 >
                   {t("mark_all_read")}
                 </button>
@@ -368,7 +368,7 @@ function NotificationsBell() {
             </div>
 
             {count === 0 ? (
-              <p className="mt-2 text-xs leading-relaxed text-muted-text">
+              <p className="mt-2 text-xs leading-relaxed text-mauve-muted">
                 {t("no_alerts")}
               </p>
             ) : (
@@ -376,7 +376,7 @@ function NotificationsBell() {
                 {groups.map((group) =>
                   group.items.length === 0 ? null : (
                     <section key={group.key}>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-muted-text">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-mauve-muted">
                         {t(group.key)}
                       </p>
                       <ul className="mt-1 flex flex-col gap-1">
@@ -388,12 +388,12 @@ function NotificationsBell() {
                             <Link
                               href={item.href}
                               onClick={() => setOpen(false)}
-                              className="flex min-w-0 flex-1 items-center gap-2 rounded-control px-2 py-1.5 transition-colors duration-200 hover:bg-accent-soft"
+                              className="flex min-w-0 flex-1 items-center gap-2 rounded-control px-2 py-1.5 transition-colors duration-200 hover:bg-mauve-accent-soft"
                             >
-                              <span className="min-w-0 flex-1 truncate text-xs text-primary-text">
+                              <span className="min-w-0 flex-1 truncate text-xs text-mauve-ink">
                                 {item.title}
                               </span>
-                              <span className="lm-numeric shrink-0 font-mono text-[10px] text-muted-text">
+                              <span className="lm-numeric shrink-0 font-mono text-[10px] text-mauve-muted">
                                 {item.date.slice(5)}
                               </span>
                             </Link>
@@ -401,7 +401,7 @@ function NotificationsBell() {
                               type="button"
                               onClick={() => dismissAlert(item)}
                               aria-label={t("dismiss")}
-                              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-accent"
+                              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-control text-mauve-muted transition-colors duration-200 hover:bg-mauve-accent-soft hover:text-mauve-accent-text"
                             >
                               <span aria-hidden="true">×</span>
                             </button>
@@ -457,14 +457,14 @@ function MobileThemeToggle() {
     setTheme(mode);
   }
 
-  const active = "rounded-full bg-accent text-accent-foreground shadow-sm";
-  const idle = "rounded-full text-primary-text hover:bg-surface";
+  const active = "rounded-full bg-mauve-accent text-mauve-accent-fg shadow-sm";
+  const idle = "rounded-full text-mauve-ink hover:bg-mauve-surface";
 
   return (
     <div
       role="group"
       aria-label={dark ? t("light") : t("dark")}
-      className="flex h-11 shrink-0 items-center gap-1 rounded-full bg-accent-soft p-1"
+      className="flex h-11 shrink-0 items-center gap-1 rounded-full border border-mauve-hairline bg-mauve-raised p-1"
     >
       <button
         type="button"
@@ -527,7 +527,7 @@ function SidebarNavLinks({
         {NAV_GROUPS.map((group, index) => (
           <div key={group.labelKey} className="flex flex-col gap-1">
             <p
-              className={`px-3 pb-1 text-[11px] font-semibold text-muted-text ${
+              className={`px-3 pb-1 text-[11px] font-semibold text-mauve-muted ${
                 index === NAV_GROUPS.length - 1 ? "pt-3" : ""
               }`}
             >
@@ -547,8 +547,8 @@ function SidebarNavLinks({
                     onClick={() => onNavigate?.()}
                     className={`flex min-h-11 items-center gap-3 rounded-control px-3 py-2 text-sm transition-colors duration-200 lg:min-h-10 ${
                       active
-                        ? "bg-accent-soft font-semibold text-accent"
-                        : "font-medium text-muted-text hover:bg-accent-soft hover:text-primary-text"
+                        ? "bg-mauve-accent-soft font-semibold text-mauve-accent-text"
+                        : "font-medium text-mauve-muted hover:bg-mauve-accent-soft hover:text-mauve-ink"
                     }`}
                   >
                     <NavIconSvg icon={item.icon} />
@@ -572,10 +572,10 @@ function SidebarNavLinks({
           href="/dashboard/timer"
           onClick={() => onNavigate?.()}
           data-tooltip={t("time.sidebarHint")}
-          className="lm-tooltip relative mt-4 flex items-center justify-between gap-2 rounded-control bg-accent-soft px-3 py-2 text-xs font-semibold text-accent [--lm-tooltip-max:100%]"
+          className="lm-tooltip relative mt-4 flex items-center justify-between gap-2 rounded-control bg-mauve-accent-soft px-3 py-2 text-xs font-semibold text-mauve-accent-text [--lm-tooltip-max:100%]"
         >
           <span className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full bg-mauve-accent" aria-hidden="true" />
             {t("time.title")}
           </span>
           <span
@@ -587,7 +587,7 @@ function SidebarNavLinks({
         </Link>
       )}
 
-      <p className="mt-4 inline-flex w-fit max-w-full items-center whitespace-nowrap rounded-full bg-surface-raised px-2.5 py-1 text-[11px] font-semibold text-muted-text">
+      <p className="mt-4 inline-flex w-fit max-w-full items-center whitespace-nowrap rounded-full bg-mauve-raised px-2.5 py-1 text-[11px] font-semibold text-mauve-muted">
         {footerBadge}
       </p>
 
@@ -595,7 +595,7 @@ function SidebarNavLinks({
         <button
           type="button"
           onClick={handleLogout}
-          className="min-h-11 w-full whitespace-nowrap rounded-control px-3 py-2 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft lg:min-h-10"
+          className="min-h-11 w-full whitespace-nowrap rounded-control px-3 py-2 text-sm font-semibold text-mauve-ink transition-colors duration-200 hover:bg-mauve-accent-soft lg:min-h-10"
         >
           {t("logout")}
         </button>
@@ -606,7 +606,7 @@ function SidebarNavLinks({
           <button
             type="button"
             onClick={handleGoToDocs}
-            className="min-h-11 w-full whitespace-nowrap rounded-control px-3 py-2 text-sm font-semibold text-primary-text transition-colors duration-200 hover:bg-accent-soft lg:min-h-10"
+            className="min-h-11 w-full whitespace-nowrap rounded-control px-3 py-2 text-sm font-semibold text-mauve-ink transition-colors duration-200 hover:bg-mauve-accent-soft lg:min-h-10"
           >
             {t("go_to_docs")}
           </button>
@@ -635,12 +635,12 @@ function Sidebar({
   return (
     <aside
       style={{ width: collapsed ? 0 : `${width}px` }}
-      className={`relative sticky top-0 hidden h-screen shrink-0 overflow-hidden bg-surface lg:flex ${
+      className={`relative sticky top-0 hidden h-screen shrink-0 overflow-hidden bg-mauve-raised lg:flex ${
         resizing && !collapsed ? "" : "transition-all duration-200"
       } ${
         collapsed
           ? "w-0 overflow-hidden border-r-0 opacity-0 pointer-events-none"
-          : "border-r border-hairline opacity-100"
+          : "border-r border-mauve-hairline opacity-100"
       }`}
     >
       <div
@@ -665,7 +665,7 @@ function Sidebar({
                 }`}
               />
               <span
-                className={`whitespace-nowrap font-semibold tracking-tight text-primary-text ${
+                className={`whitespace-nowrap font-semibold tracking-tight text-mauve-ink ${
                   tight ? "text-base" : "text-xl"
                 }`}
               >
@@ -680,7 +680,7 @@ function Sidebar({
               onClick={onCollapse}
               aria-label={t("collapse_sidebar")}
               title={t("collapse_sidebar")}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-mauve-muted transition-colors duration-200 hover:bg-mauve-accent-soft hover:text-mauve-ink"
             >
               <PanelLeftClose size={16} aria-hidden="true" />
             </button>
@@ -698,7 +698,7 @@ function Sidebar({
         role="separator"
         aria-orientation="vertical"
         onPointerDown={onResizeStart}
-        className="absolute right-0 top-0 z-20 h-full w-1.5 cursor-col-resize touch-none transition-colors hover:bg-accent/40"
+        className="absolute right-0 top-0 z-20 h-full w-1.5 cursor-col-resize touch-none transition-colors hover:bg-mauve-accent/40"
       />
     </aside>
   );
@@ -735,7 +735,7 @@ function MobileDrawer({
         }`}
       />
       <aside
-        className={`absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-e border-hairline bg-surface p-5 transition-transform duration-200 ease-out motion-reduce:transition-none ${
+        className={`absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-e border-mauve-hairline bg-mauve-raised p-5 transition-transform duration-200 ease-out motion-reduce:transition-none ${
           shown ? "translate-x-0" : "-translate-x-full"
         }`}
         onClick={(event) => event.stopPropagation()}
@@ -746,7 +746,7 @@ function MobileDrawer({
           }`}
         >
           {!isDesktop && (
-            <p className="truncate text-sm font-semibold tracking-tight text-primary-text">
+            <p className="truncate text-sm font-semibold tracking-tight text-mauve-ink">
               LancerMents
             </p>
           )}
@@ -754,7 +754,7 @@ function MobileDrawer({
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-mauve-muted transition-colors duration-200 hover:bg-mauve-accent-soft hover:text-mauve-ink"
           >
             <span aria-hidden="true">×</span>
           </button>
@@ -804,6 +804,18 @@ function DashboardMfaGate({ children }: { children: React.ReactNode }) {
             return;
           }
         }
+
+        const { data: dateOfBirth, error: dobError } = await supabase.rpc(
+          "get_my_date_of_birth",
+        );
+        if (!active) return;
+        if (dobError) throw dobError;
+        if (!dateOfBirth) {
+          setAllowed(false);
+          router.replace("/complete-profile");
+          return;
+        }
+
         setAllowed(true);
       } catch (gateError) {
         console.error("[dashboard] 2FA gate check failed", gateError);
@@ -825,7 +837,7 @@ function DashboardMfaGate({ children }: { children: React.ReactNode }) {
       >
         <span
           aria-hidden="true"
-          className="h-6 w-6 animate-spin rounded-full border-2 border-accent/30 border-t-accent"
+          className="h-6 w-6 animate-spin rounded-full border-2 border-mauve-accent/30 border-t-mauve-accent"
         />
         <span className="sr-only">{t("loading")}</span>
       </div>
@@ -1088,9 +1100,9 @@ export default function DashboardLayout({
       <TimerProvider>
         <CollabDockProvider>
           {isDesktop && <WorkspaceShortcuts />}
-          <div className="min-h-screen bg-canvas text-primary-text transition-colors duration-300">
+          <div className="lm-mauve min-h-screen transition-colors duration-300">
           <header
-            className={`sticky top-0 z-40 flex h-14 items-center border-b border-hairline bg-surface/95 px-4 backdrop-blur-md lg:hidden ${
+            className={`sticky top-0 z-40 flex h-14 items-center border-b border-mauve-hairline bg-mauve-surface/95 px-4 backdrop-blur-md lg:hidden ${
               isDesktop ? "justify-center" : "justify-between"
             }`}
           >
@@ -1104,7 +1116,7 @@ export default function DashboardLayout({
                 onClick={() => setDrawerOpen(true)}
                 aria-label={t("menu")}
                 aria-expanded={drawerOpen}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-primary-text transition-colors duration-200 hover:bg-accent-soft"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-mauve-ink transition-colors duration-200 hover:bg-mauve-accent-soft"
               >
                 <MenuIcon />
               </button>
@@ -1113,7 +1125,7 @@ export default function DashboardLayout({
               ) : (
                 <Link href="/" className="flex min-w-0 items-center gap-2">
                   <LancerMentsLogoMark alt="" className="h-6 w-6 shrink-0 rounded-md object-contain" />
-                  <span className="truncate text-base font-semibold tracking-tight text-primary-text">
+                  <span className="truncate text-base font-semibold tracking-tight text-mauve-ink">
                     LancerMents
                   </span>
                 </Link>
@@ -1142,7 +1154,7 @@ export default function DashboardLayout({
             <div className="flex min-w-0 flex-1 flex-col">
               {isSidebarCollapsed && (
                 <div
-                  className={`sticky top-0 z-30 hidden items-center border-b border-hairline bg-canvas/95 px-4 py-2 backdrop-blur lg:flex ${
+                  className={`sticky top-0 z-30 hidden items-center border-b border-mauve-hairline bg-mauve-canvas/95 px-4 py-2 backdrop-blur lg:flex ${
                     isDesktop ? "justify-center" : ""
                   }`}
                 >
@@ -1151,7 +1163,7 @@ export default function DashboardLayout({
                     onClick={expandSidebar}
                     aria-label={t("expand_sidebar")}
                     title={t("expand_sidebar")}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-muted-text transition-colors duration-200 hover:bg-accent-soft hover:text-primary-text"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-mauve-muted transition-colors duration-200 hover:bg-mauve-accent-soft hover:text-mauve-ink"
                   >
                     <PanelLeftOpen size={18} aria-hidden="true" />
                   </button>
