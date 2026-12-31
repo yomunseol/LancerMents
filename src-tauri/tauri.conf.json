@@ -1,18 +1,18 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "LancerMents",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "identifier": "online.lancerments.desktop",
   "build": {
-    "frontendDist": "https://desktop-app.lancerments.online/",
-    "devUrl": "https://desktop-app.lancerments.online/"
+    "frontendDist": "https://universal-desktop-app.lancerments.online/",
+    "devUrl": "https://universal-desktop-app.lancerments.online/"
   },
   "app": {
     "windows": [
       {
         "label": "main",
         "create": false,
-        "url": "https://desktop-app.lancerments.online/",
+        "url": "https://universal-desktop-app.lancerments.online/",
         "title": "LancerMents",
         "width": 1280,
         "height": 800,
